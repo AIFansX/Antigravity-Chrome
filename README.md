@@ -21,7 +21,7 @@
 
 <p>
   <a href="#-项目简介">项目简介</a> ·
-  <a href="#-3-分钟完整安装与接入教程">安装教程</a> ·
+  <a href="#-极简安装教程">安装教程</a> ·
   <a href="#-核心痛点与精准定位">痛点</a> ·
   <a href="#-代码安全性为什么禁得起逐行审计">代码安全</a> ·
   <a href="#-项目稳定性设计告别掉线与失控">工程稳定</a> ·
@@ -44,117 +44,90 @@
 
 ---
 
-## 🚀 3 分钟完整安装与接入教程
+## 🚀 极简安装教程
 
-### 环境要求
-- **Google Chrome**（或 Chromium / Edge / Brave，支持 Manifest V3 Side Panel）
-- **Node.js ≥ 20.0.0**（无需执行 `npm install`，零外部依赖）
+> **环境要求**：Google Chrome（或 Edge / Brave） + Node.js ≥ 20（零依赖，无需 `npm install`）。
 
-### 第 1 步：下载项目文件（含 Chrome 拓展，两种方式任选其一）
+### 🌟 推荐方式：发一句话，让反重力（Antigravity）自己帮你装好
 
-#### 方式 A：直接下载压缩包（推荐新手，无需安装 Git）
+- **反重力自动代劳**：下载源码到固定目录、检查 Node.js、生成本机配对密钥、自动配置 `mcp_config.json`（不用自己敲命令、也不用改 JSON）。
+- **你只需在 Chrome 点几下**：加载插件文件夹并粘贴密钥（Chrome 安全机制禁止外部程序静默安装插件）。
 
-1. **一键直接下载**：点击 **[下载 Antigravity-Chrome.zip](https://github.com/AIFansX/Antigravity-Chrome/archive/refs/heads/main.zip)**（或点击本页面右上角绿色 **`<> Code`** 按钮 → **`Download ZIP`**）；
-2. **解压到固定目录**（建议放到长期不会移动或删除的位置）：
-   - Windows：`D:\Antigravity-Chrome`
-   - macOS / Linux：`~/Antigravity-Chrome`
-   > 💡 解压后若文件夹名为 `Antigravity-Chrome-main`，可顺手重命名为 `Antigravity-Chrome`；**请勿留在临时目录或事后删除**，因为 Chrome 会直接从这里加载拓展。
+#### 第 1 步：把下面这段话直接复制发给反重力（Antigravity）
 
-#### 方式 B：使用 Git 克隆（适合开发者）
-
-```bash
-git clone https://github.com/AIFansX/Antigravity-Chrome.git
-cd Antigravity-Chrome
+```text
+请帮我安装并配置 https://github.com/AIFansX/Antigravity-Chrome ：
+1. 检查本机 Node.js（需要 ≥ 20），并将该项目下载到一个长期固定的本地目录（如 D:\Antigravity-Chrome 或 ~/Antigravity-Chrome）；
+2. 在我的 ~/.gemini/config/mcp_config.json 中保留原有配置，新增 antigravity-chrome MCP 服务（端口 18765）；
+3. 运行 node server/index.mjs --print-token 生成本机配对密钥；
+4. 完成后把两样东西发给我：① extension 文件夹的完整路径，② 刚生成的 Pairing Token。
 ```
 
-### 第 2 步：在 Chrome 中加载「反重力 Net.Coffee 拓展版」
+#### 第 2 步：在 Chrome 里加载插件并连接（30 秒搞定）
 
-1. 打开 Chrome，地址栏输入 **`chrome://extensions/`** 并回车；
-2. 开启右上角 **开发者模式（Developer mode）**；
-3. 点击左上角 **加载未打包的扩展程序（Load unpacked）**，选择本项目中的 **`extension`** 文件夹；
-4. 点击工具栏拼图图标，将 **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** 固定（Pin）到工具栏；
-5. 点击图标打开右侧边栏，点击 **复制** 获取本机专属的 32 位 **扩展 ID（Extension ID）**。
+1. 打开 Chrome，地址栏输入 **`chrome://extensions/`** 并回车，打开右上角 **开发者模式**；
+2. 点击左上角 **加载未打包的扩展程序**，选中反重力刚才发给你的 **`extension`** 文件夹；
+3. 点击 Chrome 右上角拼图图标，把 **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** 固定（Pin）到工具栏，点击它打开右侧边栏；
+4. 在反重力里刷新 MCP（或重启一下反重力客户端）；
+5. 把反重力给你的 **Pairing Token** 粘贴到 Chrome 侧边栏 → 点击 **连接本机 MCP** → 顶部亮起绿色 **「已连接」** 即可开始使用！
 
-### 第 3 步：生成本机配对密钥（Pairing Token）
+> 🔒 **可选加固**：如果想锁定只允许你这一个插件连接，点侧边栏里的 **复制** 拿到 32 位扩展 ID，直接发给反重力说：**「帮我把这个扩展 ID 写进 `antigravity-chrome` 的 `CHROME_MCP_EXTENSION_ID` 环境变量里」**即可（扩展 ID 只是门牌号，真正需要保密的是 Pairing Token）。
 
-这串密钥相当于你电脑和 Chrome 插件之间的**专属连接密码**，只保存在你自己的电脑上。
+<details>
+<summary><b>🛠️ 展开查看：全手动安装教程 / 接入 Codex CLI、Claude Desktop、Cursor</b></summary>
 
-1. 打开刚刚解压好的 `Antigravity-Chrome` 文件夹；
-2. 在该文件夹里打开终端：
-   - **Windows**：点击文件夹顶部地址栏，输入 `cmd` 后按回车；
-   - **macOS**：右键点击该文件夹 → 选择「新建位于文件夹位置的终端窗口」；
-3. 在弹出的窗口中粘贴下面这行命令并按回车：
+#### 1. 下载项目文件（任选其一）
+- **直接下载压缩包（无需 Git）**：点击 **[下载 Antigravity-Chrome.zip](https://github.com/AIFansX/Antigravity-Chrome/archive/refs/heads/main.zip)**（或点页面右上角绿色 **`<> Code` → `Download ZIP`**），解压到长期不会移动/删除的目录（如 `D:\Antigravity-Chrome` 或 `~/Antigravity-Chrome`；若文件夹名为 `Antigravity-Chrome-main` 可顺手重命名）。
+- **Git 克隆**：
+  ```bash
+  git clone https://github.com/AIFansX/Antigravity-Chrome.git
+  cd Antigravity-Chrome
+  ```
 
+#### 2. 在 Chrome 中加载拓展
+打开 `chrome://extensions/` → 开启 **开发者模式** → 点击 **加载未打包的扩展程序** → 选择项目内的 **`extension`** 文件夹 → 固定到工具栏并打开侧边栏，可点击 **复制** 获取 32 位 **扩展 ID**。
+
+#### 3. 生成本机配对密钥（Pairing Token）
+在解压后的 `Antigravity-Chrome` 文件夹中打开终端（Windows 可在文件夹顶部地址栏输入 `cmd` 回车；macOS 右键文件夹选「新建位于文件夹位置的终端窗口」），运行：
 ```bash
 node server/index.mjs --print-token
 ```
+复制打印出的 64 位随机字符保存好（以 `0600` 权限保存在 `~/.antigravity-chrome/pairing-token`，随时可用 `node server/index.mjs --rotate-token` 换新）。
 
-4. 屏幕上会打印出一串 **64 位随机字符**（如 `a3f9c2...`），**复制保存好**，第 5 步粘贴到 Chrome 侧边栏即可配对。
+#### 4. 写入 MCP 客户端配置
 
-> 💡 密钥会自动以仅当前用户可读权限（`0600`）保存在本机 `~/.antigravity-chrome/pairing-token`，**请勿截图公开**；若不慎泄露，随时运行 `node server/index.mjs --rotate-token` 即可一键换新并作废旧密钥。
-
-### 第 4 步：接入 Antigravity（反重力）或其他 MCP 客户端
-
-#### 🟣 Antigravity（反重力）配置（推荐）
-
-编辑 `~/.gemini/config/mcp_config.json`（Windows 为 `C:\Users\<你的用户名>\.gemini\config\mcp_config.json`）：
-
-```json
-{
-  "mcpServers": {
-    "antigravity-chrome": {
-      "command": "node",
-      "args": [
-        "D:/Antigravity-Chrome/server/index.mjs"
-      ],
-      "env": {
-        "CHROME_MCP_PORT": "18765",
-        "CHROME_MCP_EXTENSION_ID": "<强烈推荐：填入第2步复制的32位扩展ID，严格锁定唯一来源>"
+- **Antigravity（`~/.gemini/config/mcp_config.json`） / Claude Desktop / Cursor（`~/.cursor/mcp.json`）**：
+  ```json
+  {
+    "mcpServers": {
+      "antigravity-chrome": {
+        "command": "node",
+        "args": ["D:/Antigravity-Chrome/server/index.mjs"],
+        "env": {
+          "CHROME_MCP_PORT": "18765",
+          "CHROME_MCP_EXTENSION_ID": "<可选但推荐：填入32位扩展ID>"
+        }
       }
     }
   }
-}
-```
+  ```
+  > 💡 Windows 路径在 JSON 中请使用正斜杠 `/`；若在 `env` 中额外传入 `"CHROME_MCP_TOKEN": "<至少16位随机密钥>"`，服务端纯内存运行，不读写磁盘密钥文件。
 
-> 💡 Windows 路径在 JSON 中请使用正斜杠 `/`；若在 `env` 中额外传入 `"CHROME_MCP_TOKEN": "<至少16位随机密钥>"`，服务端纯内存运行，完全不读写磁盘密钥文件。
+- **Codex CLI（`~/.codex/config.toml`）**：
+  ```toml
+  [mcp_servers.antigravity-chrome]
+  command = "node"
+  args = ["/path/to/Antigravity-Chrome/server/index.mjs"]
 
-<details>
-<summary><b>📘 展开查看 Codex CLI / Claude Desktop / Cursor 配置方式</b></summary>
+  [mcp_servers.antigravity-chrome.env]
+  CHROME_MCP_PORT = "18765"
+  CHROME_MCP_EXTENSION_ID = "<可选但推荐：填入32位扩展ID>"
+  ```
 
-#### Codex CLI (`~/.codex/config.toml`)
-```toml
-[mcp_servers.antigravity-chrome]
-command = "node"
-args = ["/path/to/Antigravity-Chrome/server/index.mjs"]
+#### 5. 侧边栏配对
+刷新或重启你的 MCP 客户端 → 打开 Chrome 侧边栏（右上角可切换 **中文 / EN**）→ 粘贴 **Pairing Token** → 点击 **连接本机 MCP**，绿灯 **「已连接」** 即可使用。
 
-[mcp_servers.antigravity-chrome.env]
-CHROME_MCP_PORT = "18765"
-CHROME_MCP_EXTENSION_ID = "<你的32位扩展ID>"
-```
-
-#### Claude Desktop (`claude_desktop_config.json`) / Cursor (`~/.cursor/mcp.json`)
-```json
-{
-  "mcpServers": {
-    "antigravity-chrome": {
-      "command": "node",
-      "args": ["/path/to/Antigravity-Chrome/server/index.mjs"],
-      "env": {
-        "CHROME_MCP_PORT": "18765",
-        "CHROME_MCP_EXTENSION_ID": "<你的32位扩展ID>"
-      }
-    }
-  }
-}
-```
 </details>
-
-### 第 5 步：侧边栏配对并开始控制
-
-1. 在 Antigravity 中刷新 MCP Servers（或重启客户端）；
-2. 点击 Chrome 工具栏的 **Antigravity-Chrome** 图标打开右侧边栏（右上角可一键切换 **中文 / EN**）；
-3. 粘贴第 3 步生成的 **Pairing Token** → 点击 **连接本机 MCP**；
-4. 顶部状态灯变绿显示 **「已连接」**（图标亮起绿色 `ON`）即可使用！
 
 ---
 

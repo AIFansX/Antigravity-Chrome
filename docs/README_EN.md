@@ -21,7 +21,7 @@
 
 <p>
   <a href="#-overview">Overview</a> ·
-  <a href="#-3-minute-quick-start">Quick Start</a> ·
+  <a href="#-quick-start">Quick Start</a> ·
   <a href="#-pain-points--positioning">Pain Points</a> ·
   <a href="#-code-security-built-for-line-by-line-audits">Security</a> ·
   <a href="#-engineering-stability-no-dropouts-no-flaky-clicks">Stability</a> ·
@@ -44,115 +44,90 @@
 
 ---
 
-## 🚀 3-Minute Quick Start
+## 🚀 Quick Start
 
-### Prerequisites
-- **Google Chrome** (or Chromium / Edge / Brave with MV3 Side Panel support)
-- **Node.js ≥ 20.0.0** (no `npm install` required)
+> **Requirements**: Google Chrome (or Edge / Brave) + Node.js ≥ 20 (zero dependencies, no `npm install`).
 
-### Step 1: Download the Project (Includes Chrome Extension — Pick Either Option)
+### 🌟 Recommended: Let Antigravity Install It for You (2 Simple Steps)
 
-#### Option A: Direct ZIP Download (Recommended for Beginners, No Git Needed)
+- **Antigravity handles automatically**: Downloading the repo to a permanent folder, checking Node.js, generating your Pairing Token, and updating `mcp_config.json` (no terminal commands or JSON editing needed).
+- **You only click twice in Chrome**: Loading the unpacked `extension` folder and pasting the token (Chrome blocks external apps from silently installing extensions).
 
-1. **One-click download**: Click **[Download Antigravity-Chrome.zip](https://github.com/AIFansX/Antigravity-Chrome/archive/refs/heads/main.zip)** (or click the green **`<> Code`** button at the top-right → **`Download ZIP`**).
-2. **Extract to a permanent folder** you won't move or delete:
-   - Windows: `D:\Antigravity-Chrome`
-   - macOS / Linux: `~/Antigravity-Chrome`
-   > 💡 If the extracted folder is named `Antigravity-Chrome-main`, rename it to `Antigravity-Chrome`. **Do not leave it in a temporary folder or delete it later**—Chrome loads the unpacked extension directly from here.
+#### Step 1: Copy & Paste This Prompt into Antigravity
 
-#### Option B: Clone with Git (For Developers)
-
-```bash
-git clone https://github.com/AIFansX/Antigravity-Chrome.git
-cd Antigravity-Chrome
+```text
+Please install and configure https://github.com/AIFansX/Antigravity-Chrome for me:
+1. Check that Node.js >= 20 is available and download this repo to a permanent local folder (e.g., D:\Antigravity-Chrome or ~/Antigravity-Chrome);
+2. Add the antigravity-chrome MCP server (port 18765) to my ~/.gemini/config/mcp_config.json while preserving all existing entries;
+3. Run `node server/index.mjs --print-token` to generate my local pairing token;
+4. Reply with: (1) the full path to the `extension` folder, and (2) the generated Pairing Token.
 ```
 
-### Step 2: Load the Chrome Extension (`extension/`)
+#### Step 2: Load the Extension in Chrome & Pair (30 Seconds)
 
-1. Open `chrome://extensions/` in Chrome.
-2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** (top-left) and select the **`extension`** folder.
-4. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** to your toolbar and click it to open the Side Panel.
-5. Click **Copy** next to **Extension ID** to optionally pin your exact 32-char ID in Step 4.
+1. Open `chrome://extensions/` in Chrome and toggle **Developer mode** (top-right).
+2. Click **Load unpacked** (top-left) and pick the **`extension`** folder path Antigravity gave you.
+3. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** to your toolbar and click it to open the Side Panel.
+4. Reload MCP servers in Antigravity (or restart the client).
+5. Paste the **Pairing Token** into the Side Panel → click **Connect Local MCP** → once the status badge turns green (**Connected**), you're ready!
 
-### Step 3: Generate Your Local Pairing Key (Pairing Token)
+> 🔒 **Optional Hardening**: Click **Copy** next to the 32-char Extension ID in the Side Panel and tell Antigravity: *"Pin this Extension ID into `CHROME_MCP_EXTENSION_ID` for `antigravity-chrome`."* (The Extension ID is just an allowlist identifier; only the Pairing Token is secret.)
 
-This key acts as a **private password** between your computer and the Chrome extension—stored strictly on your own machine.
+<details>
+<summary><b>🛠️ Expand for Manual Setup / Codex CLI, Claude Desktop & Cursor</b></summary>
 
-1. Open the extracted `Antigravity-Chrome` folder.
-2. Open a terminal inside that folder:
-   - **Windows**: Click the folder's top address bar, type `cmd`, and press Enter.
-   - **macOS**: Right-click the folder → **New Terminal at Folder**.
-3. Paste and run:
+#### 1. Download the Project (Pick Either Option)
+- **Direct ZIP Download (No Git Needed)**: Click **[Download Antigravity-Chrome.zip](https://github.com/AIFansX/Antigravity-Chrome/archive/refs/heads/main.zip)** (or **`<> Code` → `Download ZIP`**) and extract to a permanent folder you won't move or delete (e.g., `D:\Antigravity-Chrome` or `~/Antigravity-Chrome`).
+- **Clone with Git**:
+  ```bash
+  git clone https://github.com/AIFansX/Antigravity-Chrome.git
+  cd Antigravity-Chrome
+  ```
 
+#### 2. Load the Chrome Extension
+Open `chrome://extensions/` → enable **Developer mode** → click **Load unpacked** → select the **`extension`** folder → pin to toolbar and open the Side Panel (optionally copy the 32-char **Extension ID**).
+
+#### 3. Generate Your Local Pairing Token
+Open a terminal inside the `Antigravity-Chrome` folder (Windows: type `cmd` in the folder address bar and press Enter; macOS: right-click folder → **New Terminal at Folder**) and run:
 ```bash
 node server/index.mjs --print-token
 ```
+Copy the printed 64-character random key (saved locally at `~/.antigravity-chrome/pairing-token` with `0600` perms; rotate anytime with `node server/index.mjs --rotate-token`).
 
-4. Copy the **64-character random key** printed on screen (e.g., `a3f9c2...`)—you will paste it into the Chrome Side Panel in Step 5.
+#### 4. Configure Your MCP Client
 
-> 💡 Stored locally at `~/.antigravity-chrome/pairing-token` (`0600` permissions). **Never share it publicly**; if it ever leaks, run `node server/index.mjs --rotate-token` anytime to rotate and revoke the old key immediately.
-
-### Step 4: Configure Antigravity (or Any MCP Host)
-
-#### 🟣 Antigravity (`~/.gemini/config/mcp_config.json`)
-
-```json
-{
-  "mcpServers": {
-    "antigravity-chrome": {
-      "command": "node",
-      "args": [
-        "/absolute/path/to/Antigravity-Chrome/server/index.mjs"
-      ],
-      "env": {
-        "CHROME_MCP_PORT": "18765",
-        "CHROME_MCP_EXTENSION_ID": "<recommended: 32-char extension ID copied from Side Panel>"
+- **Antigravity (`~/.gemini/config/mcp_config.json`) / Claude Desktop / Cursor (`~/.cursor/mcp.json`)**:
+  ```json
+  {
+    "mcpServers": {
+      "antigravity-chrome": {
+        "command": "node",
+        "args": ["/absolute/path/to/Antigravity-Chrome/server/index.mjs"],
+        "env": {
+          "CHROME_MCP_PORT": "18765",
+          "CHROME_MCP_EXTENSION_ID": "<optional but recommended: 32-char extension ID>"
+        }
       }
     }
   }
-}
-```
+  ```
+  > 💡 Set `CHROME_MCP_TOKEN` in `env` for pure in-memory token configuration with zero disk writes.
 
-> 💡 Set `CHROME_MCP_TOKEN` in `env` for pure in-memory token configuration with zero disk writes.
+- **Codex CLI (`~/.codex/config.toml`)**:
+  ```toml
+  [mcp_servers.antigravity-chrome]
+  command = "node"
+  args = ["/absolute/path/to/Antigravity-Chrome/server/index.mjs"]
 
-<details>
-<summary><b>📘 Codex CLI / Claude Desktop / Cursor Configuration</b></summary>
+  [mcp_servers.antigravity-chrome.env]
+  CHROME_MCP_PORT = "18765"
+  CHROME_MCP_EXTENSION_ID = "<optional but recommended: 32-char extension ID>"
+  ```
 
-#### Codex CLI (`~/.codex/config.toml`)
-```toml
-[mcp_servers.antigravity-chrome]
-command = "node"
-args = ["/absolute/path/to/Antigravity-Chrome/server/index.mjs"]
+#### 5. Pair & Control
+Reload or restart your MCP client → open the Chrome Side Panel (toggle **EN / 中文** in the top-right) → paste your **Pairing Token** → click **Connect Local MCP** until the badge turns green (**Connected**).
 
-[mcp_servers.antigravity-chrome.env]
-CHROME_MCP_PORT = "18765"
-CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
-```
-
-#### Claude Desktop / Cursor
-```json
-{
-  "mcpServers": {
-    "antigravity-chrome": {
-      "command": "node",
-      "args": ["/absolute/path/to/Antigravity-Chrome/server/index.mjs"],
-      "env": {
-        "CHROME_MCP_PORT": "18765",
-        "CHROME_MCP_EXTENSION_ID": "<32-char-extension-id>"
-      }
-    }
-  }
-}
-```
 </details>
-
-### Step 5: Pair & Control
-
-1. Reload MCP servers in Antigravity (or restart your MCP client).
-2. Open the **Antigravity-Chrome** Side Panel (toggle **EN / 中文** in the top-right anytime).
-3. Paste your **Pairing Token** and click **Connect Local MCP**.
-4. Once the badge turns green (**Connected**), ask Antigravity to inspect, navigate, fill forms, or screenshot any allowed tab!
 
 ---
 
