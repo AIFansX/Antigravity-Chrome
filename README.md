@@ -300,13 +300,13 @@ npm test
 
 ## 🤝 Contributors & 致谢
 
-本项目由 **AIFansX（Net.Coffee）** 开源发起，特别感谢以下生态与智能体平台在架构设计、安全审计与工程协同中的贡献与支持：
+感谢以下生态与智能体平台在架构设计、安全审计与工程协同中的贡献与支持：
 
 <div align="center">
 
 | Contributor / Ecosystem | Role |
 | :---: | :--- |
-| **AIFansX · Net.Coffee** | 项目发起人、安全需求定义与开源维护（反重力 Net.Coffee 拓展版） |
+| **AIFansX** | 项目发起人、安全需求定义与开源维护（反重力 Net.Coffee 拓展版） |
 | **Google** | Chrome Manifest V3 平台、Web 安全标准与开放开发者生态 |
 | **Gemini** | 多模态推理与代码安全审计模型支持 |
 | **Antigravity（反重力）** | 核心架构设计、零依赖 MCP 服务端实现、自动化安全测试与双语文档共创 |

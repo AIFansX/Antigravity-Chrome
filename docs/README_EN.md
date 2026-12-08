@@ -293,13 +293,13 @@ Every commit automatically runs [Security & Protocol CI](https://github.com/AIFa
 
 ## 🤝 Contributors & Acknowledgments
 
-Initiated and maintained by **AIFansX (Net.Coffee)**, with gratitude to the platforms and AI engineering ecosystem that made this extension possible:
+With gratitude to the platforms and AI engineering ecosystem that made this extension possible:
 
 <div align="center">
 
 | Contributor / Ecosystem | Role |
 | :---: | :--- |
-| **AIFansX · Net.Coffee** | Creator, security vision, and open-source maintainer (Antigravity Net.Coffee Extension) |
+| **AIFansX** | Creator, security vision, and open-source maintainer (Antigravity Net.Coffee Extension) |
 | **Google** | Chrome Manifest V3 platform, web security standards, and open developer ecosystem |
 | **Gemini** | Multimodal intelligence and security architecture reasoning |
 | **Antigravity** | Core engineering, zero-dependency MCP implementation, automated security audit & bilingual docs |
