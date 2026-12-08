@@ -24,8 +24,9 @@
 </p>
 
 <p>
-  <a href="#-overview-why-antigravity-chrome">Overview</a> ·
+  <a href="#-overview">Overview</a> ·
   <a href="#-3-minute-quick-start">Quick Start</a> ·
+  <a href="#-pain-points--positioning">Pain Points</a> ·
   <a href="#-code-security-built-for-line-by-line-audits">Security</a> ·
   <a href="#-engineering-stability-no-dropouts-no-flaky-clicks">Stability</a> ·
   <a href="#-all-20-structured-mcp-tools">20 Tools</a> ·
@@ -36,25 +37,11 @@
 
 ---
 
-## ✨ Overview: Why Antigravity-Chrome?
+## ✨ Overview
 
-While **Antigravity** includes an isolated built-in browser for stateless browsing, power users quickly hit a major everyday bottleneck:
+**Antigravity-Chrome (Antigravity Net.Coffee Extension)** is a zero-dependency, security-hardened local Chrome controller built for **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, **Cursor**, and any MCP-compatible AI agent.
 
-> **Your primary desktop Google Chrome holds your enterprise SSO sessions, SaaS admin panels, cloud consoles, developer dashboards, and active tabs—and Antigravity cannot natively drive your real Chrome profile out of the box.**
-
-Existing workarounds typically force uncomfortable security trade-offs:
-- **Launching Chrome with `--remote-debugging-port`**: Exposes a wide-open CDP debugging port that any local process or malicious site could abuse to hijack sessions or read `HttpOnly` cookies.
-- **Installing full-machine remote-control / public-tunnel agents**: Often defaults to full-disk access, unrestricted shell execution, unsigned background auto-updates, and third-party public proxies that terminate TLS in plaintext.
-
-**Antigravity-Chrome (Antigravity Net.Coffee Extension)** fills this high-demand gap safely and cleanly:
-
-| Dimension | Isolated Built-in Browser | Remote Desktop / Full-CDP Bridges | **Antigravity-Chrome (This Project)** |
-| :--- | :---: | :---: | :---: |
-| **Reuse real Chrome logins & active tabs** | ✕ Clean-room profile, repeat logins | ✓ Yes | **✓ Direct control of your live Chrome** |
-| **No `--remote-debugging-port` flag** | ✓ | ✕ Often required | **✓ Load unpacked extension and go** |
-| **Host OS safety (zero computer damage)** | ✓ | ✕ Exposes shell / disk / OS | **✓ Zero shell, zero file writes, HTTP(S) tabs only** |
-| **Supply-chain auditability** | — | ✕ Dozens/hundreds of deps | **✓ 0 external npm deps — audit in 10 min** |
-| **Real-time human control & kill switch** | Limited | ✕ Hard to interrupt | **✓ Instant Red Kill Switch + 3 modes + Denylist** |
+Without external npm packages, public tunnels, or risky debugging flags, it lets your AI safely reuse your active desktop Chrome (keeping real logins intact with structured snapshots, screenshots, form filling, and auto-login) while keeping a red Kill Switch one click away.
 
 <p align="center">
   <img src="assets/sidepanel-preview.svg" alt="Antigravity-Chrome Side Panel and On-Page HUD Preview" width="100%" />
@@ -154,6 +141,22 @@ CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
 2. Open the **Antigravity-Chrome** Side Panel (toggle **EN / 中文** in the top-right anytime).
 3. Paste your **Pairing Token** and click **Connect Local MCP**.
 4. Once the badge turns green (**Connected**), ask Antigravity to inspect, navigate, fill forms, or screenshot any allowed tab!
+
+---
+
+## 🎯 Pain Points & Positioning
+
+- **The Reality**: Antigravity ships with an isolated built-in browser ideal for stateless web search and testing, yet by default it cannot directly attach to and reuse your primary desktop Google Chrome—where your enterprise SSO, internal dashboards, cloud consoles, long-lived SaaS sessions, and active work tabs already live.
+- **The Industry Pain Point**: Existing workarounds to drive real Chrome typically swing to unsafe extremes—either exposing an unguarded `--remote-debugging-port` or installing full-machine agents with full-disk access, unrestricted shell execution, unsigned silent auto-updaters, and third-party public tunnels.
+- **Our Positioning**: **Antigravity-Chrome (Antigravity Net.Coffee Extension)** cleanly fills the high-demand gap of **safely reusing your real, logged-in local Chrome**—while strictly enforcing **zero host OS access, zero external dependencies, zero public network exposure, and a codebase auditable line-by-line in under 10 minutes**.
+
+| Dimension | Isolated Built-in Browser | Remote Desktop / Full-CDP Bridges | **Antigravity-Chrome (This Project)** |
+| :--- | :---: | :---: | :---: |
+| **Reuse real Chrome logins & active tabs** | ✕ Clean-room profile, repeat logins | ✓ Yes | **✓ Direct control of your live Chrome** |
+| **No `--remote-debugging-port` flag** | ✓ | ✕ Often required | **✓ Load unpacked extension and go** |
+| **Host OS safety (zero computer damage)** | ✓ | ✕ Exposes shell / disk / OS | **✓ Zero shell, zero file writes, HTTP(S) tabs only** |
+| **Supply-chain auditability** | — | ✕ Dozens/hundreds of deps | **✓ 0 external npm deps — audit in 10 min** |
+| **Real-time human control & kill switch** | Limited | ✕ Hard to interrupt | **✓ Instant Red Kill Switch + 3 modes + Denylist** |
 
 ---
 
