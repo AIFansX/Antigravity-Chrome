@@ -61,6 +61,14 @@ const I18N = {
     savePolicy: "保存安全策略",
     saved: "✓ 已保存",
     secAudit: "本地审计日志",
+    auditRetention: "自动清理",
+    ret1h: "保留 1 小时",
+    ret8h: "保留 8 小时",
+    ret1d: "保留 1 天",
+    ret7d: "保留 7 天",
+    ret30d: "保留 30 天",
+    retManual: "手动清理",
+    auditRetentionSaved: "密码字段自动脱敏 · 已更新自动清理",
     exportLogs: "导出",
     clearLogs: "清空",
     emptyLogs: "暂无调用记录。AI 每次操作都会在此留痕。",
@@ -120,6 +128,14 @@ const I18N = {
     savePolicy: "Save Safety Policy",
     saved: "✓ Saved",
     secAudit: "Local audit log",
+    auditRetention: "Auto-clean",
+    ret1h: "Keep 1h",
+    ret8h: "Keep 8h",
+    ret1d: "Keep 1d",
+    ret7d: "Keep 7d",
+    ret30d: "Keep 30d",
+    retManual: "Manual only",
+    auditRetentionSaved: "Password fields redacted · Retention updated",
     exportLogs: "Export",
     clearLogs: "Clear",
     emptyLogs: "No tool calls yet. Every AI action is logged locally here.",
@@ -186,6 +202,8 @@ const els = {
   btnSavePolicy: document.getElementById("btn-save-policy"),
   policySaved: document.getElementById("policy-saved"),
   secAudit: document.getElementById("sec-audit"),
+  lblAuditRetention: document.getElementById("lbl-audit-retention"),
+  selectAuditRetention: document.getElementById("select-audit-retention"),
   btnExportLogs: document.getElementById("btn-export-logs"),
   btnClearLogs: document.getElementById("btn-clear-logs"),
   auditList: document.getElementById("audit-list"),
@@ -261,6 +279,14 @@ function applyLanguage() {
   els.lblDenylist.textContent = t("denylist");
   els.btnSavePolicy.textContent = t("savePolicy");
   els.secAudit.textContent = t("secAudit");
+  els.lblAuditRetention.textContent = t("auditRetention");
+  els.selectAuditRetention.setAttribute("aria-label", t("auditRetention"));
+  els.selectAuditRetention.options[0].textContent = t("ret1h");
+  els.selectAuditRetention.options[1].textContent = t("ret8h");
+  els.selectAuditRetention.options[2].textContent = t("ret1d");
+  els.selectAuditRetention.options[3].textContent = t("ret7d");
+  els.selectAuditRetention.options[4].textContent = t("ret30d");
+  els.selectAuditRetention.options[5].textContent = t("retManual");
   els.btnExportLogs.textContent = t("exportLogs");
   els.btnClearLogs.textContent = t("clearLogs");
   els.footerText.textContent = t("footer");
@@ -366,6 +392,7 @@ function renderState(payload) {
     els.chkTabGroup.checked = settings.autoTabGroup !== false;
     els.chkHud.checked = settings.showHud !== false;
     els.chkPaymentGuard.checked = settings.protectPaymentPages !== false;
+    els.selectAuditRetention.value = String(settings.auditRetentionHours ?? 168);
     els.textareaDenylist.value = Array.isArray(settings.denylist) ? settings.denylist.join("\n") : "";
   }
 
@@ -434,6 +461,20 @@ function renderState(payload) {
 }
 
 els.selectMode.addEventListener("change", updateModeDescription);
+
+els.selectAuditRetention.addEventListener("change", async () => {
+  const hours = Number(els.selectAuditRetention.value);
+  const res = await sendBg({
+    type: "SAVE_SETTINGS",
+    payload: { auditRetentionHours: hours },
+  });
+  if (res?.ok) {
+    els.auditNote.textContent = t("auditRetentionSaved");
+    setTimeout(() => {
+      els.auditNote.textContent = t("auditNote");
+    }, 2000);
+  }
+});
 
 els.btnLang.addEventListener("click", async () => {
   activeLang = activeLang === "zh" ? "en" : "zh";

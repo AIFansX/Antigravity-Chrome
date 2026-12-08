@@ -35,10 +35,13 @@ const DEFAULT_SETTINGS = {
   showHud: true,
   autoTabGroup: true,
   protectPaymentPages: true,
+  auditRetentionHours: 168, // 0 = manual, 1, 8, 24, 168 (7d), 720 (30d)
   dismissedQuickstart: false,
   denylist: [],
   uiLang: "auto", // "auto" | "zh" | "en"
 };
+
+const ALLOWED_AUDIT_RETENTION_HOURS = new Set([0, 1, 8, 24, 168, 720]);
 
 const READ_ONLY_TOOLS = new Set([
   "browser_status",
@@ -69,6 +72,7 @@ const BUILTIN_PAYMENT_HOSTS = [
 const BUILTIN_PAYMENT_PATHS = ["/checkout", "/cashier", "/pay/", "/payment", "/billing/pay"];
 
 const RECONNECT_ALARM = "chrome-mcp-pilot-watchdog";
+const AUDIT_PRUNE_ALARM = "antigravity-chrome-audit-prune";
 const MAX_AUDIT_ENTRIES = 200;
 
 let socket = null;
@@ -101,6 +105,12 @@ function sanitizeSettingsPatch(raw = {}) {
   }
   if (raw.protectPaymentPages !== undefined) {
     clean.protectPaymentPages = Boolean(raw.protectPaymentPages);
+  }
+  if (raw.auditRetentionHours !== undefined) {
+    const hrs = Number(raw.auditRetentionHours);
+    if (ALLOWED_AUDIT_RETENTION_HOURS.has(hrs)) {
+      clean.auditRetentionHours = hrs;
+    }
   }
   if (raw.dismissedQuickstart !== undefined) {
     clean.dismissedQuickstart = Boolean(raw.dismissedQuickstart);
@@ -186,16 +196,44 @@ async function updateActionBadge(state) {
   } catch {}
 }
 
-async function appendAuditLog(entry) {
+function pruneAuditLogs(logs = [], retentionHours = 168, nowMs = Date.now()) {
+  if (!Array.isArray(logs)) return [];
+  if (!retentionHours || retentionHours <= 0) return logs;
+  const cutoff = nowMs - retentionHours * 3_600_000;
+  return logs.filter((entry) => {
+    const ts = Date.parse(entry?.time || "");
+    return Number.isFinite(ts) && ts >= cutoff;
+  });
+}
+
+async function pruneStoredAuditLogs(retentionHoursOverride = null) {
+  const settings = retentionHoursOverride === null ? await getSettings() : null;
+  const retentionHours =
+    retentionHoursOverride !== null ? retentionHoursOverride : settings.auditRetentionHours;
   const { auditLogs = [] } = await chrome.storage.local.get({ auditLogs: [] });
-  const next = [
-    {
-      id: crypto.randomUUID(),
-      time: new Date().toISOString(),
-      ...entry,
-    },
-    ...auditLogs,
-  ].slice(0, MAX_AUDIT_ENTRIES);
+  const pruned = pruneAuditLogs(auditLogs, retentionHours);
+  if (pruned.length !== auditLogs.length) {
+    await chrome.storage.local.set({ auditLogs: pruned });
+  }
+  return pruned;
+}
+
+async function appendAuditLog(entry) {
+  const [settings, { auditLogs = [] }] = await Promise.all([
+    getSettings(),
+    chrome.storage.local.get({ auditLogs: [] }),
+  ]);
+  const next = pruneAuditLogs(
+    [
+      {
+        id: crypto.randomUUID(),
+        time: new Date().toISOString(),
+        ...entry,
+      },
+      ...auditLogs,
+    ],
+    settings.auditRetentionHours
+  ).slice(0, MAX_AUDIT_ENTRIES);
   await chrome.storage.local.set({ auditLogs: next });
   await broadcastState();
 }
@@ -1055,9 +1093,13 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (!settings) {
     await chrome.storage.local.set({ settings: DEFAULT_SETTINGS });
   }
+  await chrome.alarms.create(AUDIT_PRUNE_ALARM, { periodInMinutes: 30 }).catch(() => {});
+  await pruneStoredAuditLogs().catch(() => {});
 });
 
 chrome.runtime.onStartup.addListener(async () => {
+  await chrome.alarms.create(AUDIT_PRUNE_ALARM, { periodInMinutes: 30 }).catch(() => {});
+  await pruneStoredAuditLogs().catch(() => {});
   const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
   if (!state.killSwitchActive && settings.autoConnect && settings.token) {
     await connectBridge().catch(() => {});
@@ -1065,6 +1107,14 @@ chrome.runtime.onStartup.addListener(async () => {
 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name === AUDIT_PRUNE_ALARM) {
+    const before = (await chrome.storage.local.get({ auditLogs: [] })).auditLogs.length;
+    const after = (await pruneStoredAuditLogs()).length;
+    if (after !== before) {
+      await broadcastState();
+    }
+    return;
+  }
   if (alarm.name !== RECONNECT_ALARM) return;
   const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
   if (state.killSwitchActive || !settings.autoConnect || !settings.token) return;
@@ -1083,11 +1133,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   (async () => {
     try {
       if (message?.type === "GET_STATE") {
-        const [settings, runtimeState, { auditLogs = [] }] = await Promise.all([
+        const [settings, runtimeState] = await Promise.all([
           getSettings(),
           getRuntimeState(),
-          chrome.storage.local.get({ auditLogs: [] }),
         ]);
+        const auditLogs = await pruneStoredAuditLogs(settings.auditRetentionHours);
         sendResponse({
           ok: true,
           settings: {
@@ -1103,6 +1153,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
       if (message?.type === "SAVE_SETTINGS") {
         const next = await saveSettings(message.payload || {});
+        if (message.payload?.auditRetentionHours !== undefined) {
+          await pruneStoredAuditLogs(next.auditRetentionHours);
+          await broadcastState();
+        }
         sendResponse({ ok: true, settings: publicSettingsView(next) });
         return;
       }
