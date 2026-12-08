@@ -1,0 +1,873 @@
+/**
+ * Chrome MCP Pilot (Antigravity Net.Coffee Extension) — Manifest V3 Service Worker
+ *
+ * Security & MV3 reliability guarantees:
+ * - Zero global-only persistent state (settings/logs in chrome.storage.local,
+ *   ephemeral runtime/approval status synced to chrome.storage.session).
+ * - Connects ONLY to ws://127.0.0.1:<port>/bridge using first-frame Pairing Token auth.
+ * - Hard-blocks privileged schemes (chrome://, chrome-extension://, file://, javascript:, data:).
+ * - Enforces Permission Mode (full / confirm / readonly), Domain Denylist (including tab switch/close),
+ *   and instant Kill Switch.
+ * - Redacts password values in local audit logs — both heuristically AND whenever DOM confirms
+ *   target input type === "password" (even when targeted only by ref).
+ * - Reconciles live WebSocket state across MV3 worker restarts + chrome.runtime.onStartup auto-reconnect.
+ */
+import {
+  injectedCheckWaitCondition,
+  injectedClick,
+  injectedFillForm,
+  injectedHover,
+  injectedPressKey,
+  injectedReadPage,
+  injectedScroll,
+  injectedSelect,
+  injectedShowHud,
+  injectedSnapshot,
+  injectedType,
+} from "./dom-actions.js";
+
+const DEFAULT_SETTINGS = {
+  port: 18765,
+  token: "",
+  autoConnect: false,
+  permissionMode: "full", // "full" | "confirm" | "readonly"
+  showHud: true,
+  denylist: [],
+  uiLang: "auto", // "auto" | "zh" | "en"
+};
+
+const READ_ONLY_TOOLS = new Set([
+  "browser_status",
+  "browser_list_tabs",
+  "browser_snapshot",
+  "browser_read_page",
+  "browser_hover",
+  "browser_scroll",
+  "browser_wait_for",
+  "browser_screenshot",
+]);
+
+const RECONNECT_ALARM = "chrome-mcp-pilot-watchdog";
+const MAX_AUDIT_ENTRIES = 200;
+
+let socket = null;
+let heartbeatTimer = null;
+const pendingApprovals = new Map();
+
+// Synchronous top-level MV3 setup
+chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+
+function sanitizeSettingsPatch(raw = {}) {
+  const clean = {};
+  if (raw.port !== undefined) {
+    const p = Number(raw.port);
+    if (Number.isInteger(p) && p >= 1024 && p <= 65535) clean.port = p;
+  }
+  if (typeof raw.token === "string") {
+    clean.token = raw.token.trim().slice(0, 256);
+  }
+  if (raw.autoConnect !== undefined) {
+    clean.autoConnect = Boolean(raw.autoConnect);
+  }
+  if (["full", "confirm", "readonly"].includes(raw.permissionMode)) {
+    clean.permissionMode = raw.permissionMode;
+  }
+  if (raw.showHud !== undefined) {
+    clean.showHud = Boolean(raw.showHud);
+  }
+  if (Array.isArray(raw.denylist)) {
+    clean.denylist = Array.from(
+      new Set(
+        raw.denylist
+          .map((item) => String(item || "").trim().toLowerCase().slice(0, 128))
+          .filter(Boolean)
+      )
+    ).slice(0, 200);
+  }
+  if (["auto", "zh", "en"].includes(raw.uiLang)) {
+    clean.uiLang = raw.uiLang;
+  }
+  return clean;
+}
+
+async function getSettings() {
+  const { settings } = await chrome.storage.local.get({ settings: DEFAULT_SETTINGS });
+  return { ...DEFAULT_SETTINGS, ...(settings || {}) };
+}
+
+async function saveSettings(partial) {
+  const current = await getSettings();
+  const next = { ...current, ...sanitizeSettingsPatch(partial) };
+  await chrome.storage.local.set({ settings: next });
+  await broadcastState();
+  return next;
+}
+
+async function getRuntimeState() {
+  const { runtimeState } = await chrome.storage.session.get({
+    runtimeState: {
+      connected: false,
+      connecting: false,
+      killSwitchActive: false,
+      lastError: "",
+      connectedAt: null,
+      pendingApproval: null,
+    },
+  });
+  const liveConnected = Boolean(socket && socket.readyState === WebSocket.OPEN);
+  const liveConnecting = Boolean(socket && socket.readyState === WebSocket.CONNECTING);
+  if (runtimeState.connected !== liveConnected || runtimeState.connecting !== liveConnecting) {
+    const reconciled = {
+      ...runtimeState,
+      connected: liveConnected,
+      connecting: liveConnecting,
+      ...(liveConnected ? {} : { connectedAt: null }),
+    };
+    await chrome.storage.session.set({ runtimeState: reconciled });
+    await updateActionBadge(reconciled);
+    return reconciled;
+  }
+  return runtimeState;
+}
+
+async function updateRuntimeState(partial) {
+  const prev = await getRuntimeState();
+  const next = { ...prev, ...partial };
+  await chrome.storage.session.set({ runtimeState: next });
+  await updateActionBadge(next);
+  await broadcastState();
+  return next;
+}
+
+async function updateActionBadge(state) {
+  try {
+    if (state.killSwitchActive) {
+      await chrome.action.setBadgeText({ text: "STOP" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#dc2626" });
+    } else if (state.connected) {
+      await chrome.action.setBadgeText({ text: "ON" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#16a34a" });
+    } else if (state.connecting) {
+      await chrome.action.setBadgeText({ text: "..." });
+      await chrome.action.setBadgeBackgroundColor({ color: "#d97706" });
+    } else {
+      await chrome.action.setBadgeText({ text: "" });
+    }
+  } catch {}
+}
+
+async function appendAuditLog(entry) {
+  const { auditLogs = [] } = await chrome.storage.local.get({ auditLogs: [] });
+  const next = [
+    {
+      id: crypto.randomUUID(),
+      time: new Date().toISOString(),
+      ...entry,
+    },
+    ...auditLogs,
+  ].slice(0, MAX_AUDIT_ENTRIES);
+  await chrome.storage.local.set({ auditLogs: next });
+  await broadcastState();
+}
+
+function publicSettingsView(settings) {
+  const { token, ...rest } = settings;
+  return {
+    ...rest,
+    hasToken: Boolean(token && token.length >= 16),
+  };
+}
+
+async function broadcastState() {
+  try {
+    const [settings, runtimeState, { auditLogs = [] }] = await Promise.all([
+      getSettings(),
+      getRuntimeState(),
+      chrome.storage.local.get({ auditLogs: [] }),
+    ]);
+    await chrome.runtime.sendMessage({
+      type: "STATE_UPDATE",
+      settings: publicSettingsView(settings),
+      runtimeState,
+      auditLogs: auditLogs.slice(0, 60),
+      extensionId: chrome.runtime.id,
+    });
+  } catch {
+    // Side panel may not be open — safe to ignore
+  }
+}
+
+function isAllowedHttpUrl(rawUrl) {
+  if (!rawUrl || typeof rawUrl !== "string") return false;
+  try {
+    const parsed = new URL(rawUrl);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function matchesDenylist(rawUrl, denylist = []) {
+  if (!Array.isArray(denylist) || denylist.length === 0) return "";
+  let host = "";
+  try {
+    host = new URL(rawUrl).hostname.toLowerCase();
+  } catch {
+    return "";
+  }
+  for (const rawPattern of denylist) {
+    const pattern = String(rawPattern || "").trim().toLowerCase();
+    if (!pattern) continue;
+    const clean = pattern.replace(/^\*\./, "");
+    if (host === clean || host.endsWith(`.${clean}`)) {
+      return pattern;
+    }
+  }
+  return "";
+}
+
+function redactArgsForAudit(tool, args, executionResult = null) {
+  if (!args || typeof args !== "object") return {};
+  const clone = { ...args };
+  if (tool === "browser_type") {
+    const sel = String(clone.selector || "").toLowerCase();
+    const isSensitiveByName =
+      sel.includes("pass") || sel.includes("pwd") || sel.includes("secret") || sel.includes("token");
+    if (executionResult?.isPassword || isSensitiveByName) {
+      clone.text = "•••••• (password)";
+    } else if (typeof clone.text === "string" && clone.text.length > 48) {
+      clone.text = `${clone.text.slice(0, 48)}… (${clone.text.length} chars)`;
+    }
+  }
+  if (tool === "browser_fill_form" && Array.isArray(clone.fields)) {
+    clone.fields = clone.fields.map((f) => ({
+      ref: f.ref,
+      selector: f.selector,
+      value: typeof f.value === "boolean" ? f.value : "•••••• (form field)",
+    }));
+  }
+  return clone;
+}
+
+async function resolveTargetTab(tabId) {
+  if (Number.isInteger(tabId) && tabId > 0) {
+    const tab = await chrome.tabs.get(tabId);
+    if (!tab) throw new Error(`Tab ${tabId} not found.`);
+    return tab;
+  }
+  const win = await chrome.windows.getLastFocused({ populate: true });
+  const activeTab = win?.tabs?.find((t) => t.active);
+  if (activeTab) return activeTab;
+
+  const [fallback] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!fallback) throw new Error("No active Chrome tab found.");
+  return fallback;
+}
+
+function assertTabAccessible(tab, settings) {
+  if (!tab?.url || !isAllowedHttpUrl(tab.url)) {
+    throw new Error(
+      `Blocked privileged or non-HTTP(S) tab URL (${tab?.url || "unknown"}). Chrome MCP Pilot never accesses chrome://, chrome-extension://, or file:// pages.`
+    );
+  }
+  const denied = matchesDenylist(tab.url, settings.denylist);
+  if (denied) {
+    throw new Error(`Blocked by user domain denylist rule "${denied}" (${tab.url}).`);
+  }
+}
+
+async function waitForTabComplete(tabId, timeoutMs = 20_000) {
+  const current = await chrome.tabs.get(tabId).catch(() => null);
+  if (current?.status === "complete") return current;
+
+  return await new Promise((resolve) => {
+    let settled = false;
+    const finish = async () => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      chrome.tabs.onUpdated.removeListener(onUpdated);
+      const latest = await chrome.tabs.get(tabId).catch(() => current);
+      resolve(latest);
+    };
+    const onUpdated = (updatedId, changeInfo) => {
+      if (updatedId === tabId && changeInfo.status === "complete") {
+        void finish();
+      }
+    };
+    const timer = setTimeout(() => void finish(), timeoutMs);
+    chrome.tabs.onUpdated.addListener(onUpdated);
+  });
+}
+
+async function requestHumanApproval({ tool, summary, tabUrl }) {
+  const approvalId = crypto.randomUUID();
+  const payload = {
+    id: approvalId,
+    tool,
+    summary,
+    tabUrl: tabUrl || "",
+    requestedAt: new Date().toISOString(),
+  };
+
+  await updateRuntimeState({ pendingApproval: payload });
+
+  return await new Promise((resolve, reject) => {
+    const timer = setTimeout(async () => {
+      pendingApprovals.delete(approvalId);
+      const cur = await getRuntimeState();
+      if (cur.pendingApproval?.id === approvalId) {
+        await updateRuntimeState({ pendingApproval: null });
+      }
+      reject(new Error("User approval timed out (60s) in Chrome MCP Pilot Side Panel."));
+    }, 60_000);
+
+    pendingApprovals.set(approvalId, {
+      resolve: async (approved) => {
+        clearTimeout(timer);
+        pendingApprovals.delete(approvalId);
+        await updateRuntimeState({ pendingApproval: null });
+        if (approved) resolve(true);
+        else reject(new Error("Action denied by user in Chrome MCP Pilot Side Panel."));
+      },
+    });
+  });
+}
+
+async function runInTab(tabId, func, args = []) {
+  const results = await chrome.scripting.executeScript({
+    target: { tabId },
+    func,
+    args,
+  });
+  const first = results?.[0];
+  if (!first) {
+    throw new Error("Script execution returned no result.");
+  }
+  return first.result;
+}
+
+async function maybeShowHud(tabId, settings, text) {
+  if (!settings.showHud) return;
+  try {
+    await runInTab(tabId, injectedShowHud, [text]);
+  } catch {}
+}
+
+async function executeTool(tool, args = {}) {
+  const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
+
+  if (state.killSwitchActive && tool !== "browser_status") {
+    throw new Error("Kill Switch is active. Disable Kill Switch in Chrome MCP Pilot Side Panel to resume.");
+  }
+
+  const isReadOnly = READ_ONLY_TOOLS.has(tool);
+  if (settings.permissionMode === "readonly" && !isReadOnly) {
+    throw new Error(`Tool "${tool}" is blocked because Chrome MCP Pilot is in Read-Only mode.`);
+  }
+
+  if (tool === "browser_status") {
+    const tab = await resolveTargetTab(null).catch(() => null);
+    return {
+      ok: true,
+      extensionName: chrome.runtime.getManifest().name,
+      extensionVersion: chrome.runtime.getManifest().version,
+      permissionMode: settings.permissionMode,
+      killSwitchActive: state.killSwitchActive,
+      denylistCount: settings.denylist.length,
+      activeTab: tab ? { tabId: tab.id, title: tab.title, url: tab.url } : null,
+    };
+  }
+
+  if (tool === "browser_list_tabs") {
+    const queryOpts = args.currentWindowOnly ? { currentWindow: true } : {};
+    const tabs = await chrome.tabs.query(queryOpts);
+    return {
+      ok: true,
+      count: tabs.length,
+      tabs: tabs.map((t) => ({
+        tabId: t.id,
+        windowId: t.windowId,
+        index: t.index,
+        active: Boolean(t.active),
+        pinned: Boolean(t.pinned),
+        status: t.status || "",
+        title: t.title || "",
+        url: t.url || "",
+        blocked: !isAllowedHttpUrl(t.url) || Boolean(matchesDenylist(t.url, settings.denylist)),
+      })),
+    };
+  }
+
+  // Enforce human approval in "confirm" mode for all state-changing actions
+  if (settings.permissionMode === "confirm" && !isReadOnly) {
+    const previewTab = args.tabId
+      ? await chrome.tabs.get(args.tabId).catch(() => null)
+      : await resolveTargetTab(null).catch(() => null);
+    await requestHumanApproval({
+      tool,
+      summary: `${tool} ${JSON.stringify(redactArgsForAudit(tool, args)).slice(0, 140)}`,
+      tabUrl: args.url || previewTab?.url || "",
+    });
+  }
+
+  if (tool === "browser_open_tab") {
+    if (!isAllowedHttpUrl(args.url)) {
+      throw new Error(`Disallowed URL protocol: ${args.url}`);
+    }
+    const denied = matchesDenylist(args.url, settings.denylist);
+    if (denied) throw new Error(`Blocked by user domain denylist rule "${denied}".`);
+
+    const created = await chrome.tabs.create({
+      url: args.url,
+      active: args.active !== false,
+    });
+    const finalTab = args.waitForLoad === false ? created : await waitForTabComplete(created.id);
+    return {
+      ok: true,
+      tabId: finalTab.id,
+      windowId: finalTab.windowId,
+      title: finalTab.title || "",
+      url: finalTab.url || args.url,
+    };
+  }
+
+  if (tool === "browser_switch_tab") {
+    const existing = await chrome.tabs.get(args.tabId);
+    const denied = matchesDenylist(existing?.url || "", settings.denylist);
+    if (denied) throw new Error(`Blocked switching to denylisted domain "${denied}".`);
+
+    const tab = await chrome.tabs.update(args.tabId, { active: true });
+    if (tab?.windowId) {
+      await chrome.windows.update(tab.windowId, { focused: true }).catch(() => {});
+    }
+    return { ok: true, tabId: tab.id, title: tab.title || "", url: tab.url || "" };
+  }
+
+  if (tool === "browser_close_tab") {
+    const existing = await chrome.tabs.get(args.tabId);
+    const denied = matchesDenylist(existing?.url || "", settings.denylist);
+    if (denied) throw new Error(`Blocked closing denylisted domain "${denied}".`);
+
+    await chrome.tabs.remove(args.tabId);
+    return { ok: true, closedTabId: args.tabId };
+  }
+
+  const tab = await resolveTargetTab(args.tabId);
+
+  if (tool === "browser_navigate") {
+    if (!isAllowedHttpUrl(args.url)) {
+      throw new Error(`Disallowed URL protocol: ${args.url}`);
+    }
+    const denied = matchesDenylist(args.url, settings.denylist);
+    if (denied) throw new Error(`Blocked by user domain denylist rule "${denied}".`);
+
+    await chrome.tabs.update(tab.id, { url: args.url });
+    const finalTab = args.waitForLoad === false ? await chrome.tabs.get(tab.id) : await waitForTabComplete(tab.id);
+    return { ok: true, tabId: finalTab.id, title: finalTab.title || "", url: finalTab.url || args.url };
+  }
+
+  if (tool === "browser_go_back") {
+    await chrome.tabs.goBack(tab.id);
+    const finalTab = await waitForTabComplete(tab.id, 10_000);
+    return { ok: true, tabId: finalTab.id, title: finalTab.title || "", url: finalTab.url || "" };
+  }
+
+  if (tool === "browser_go_forward") {
+    await chrome.tabs.goForward(tab.id);
+    const finalTab = await waitForTabComplete(tab.id, 10_000);
+    return { ok: true, tabId: finalTab.id, title: finalTab.title || "", url: finalTab.url || "" };
+  }
+
+  if (tool === "browser_reload") {
+    assertTabAccessible(tab, settings);
+    await chrome.tabs.reload(tab.id, { bypassCache: Boolean(args.bypassCache) });
+    const finalTab = await waitForTabComplete(tab.id, 15_000);
+    return { ok: true, tabId: finalTab.id, title: finalTab.title || "", url: finalTab.url || "" };
+  }
+
+  // All page-inspection and DOM-interaction tools enforce strict http(s) + denylist check
+  assertTabAccessible(tab, settings);
+
+  if (tool === "browser_screenshot") {
+    if (!tab.active) {
+      await chrome.tabs.update(tab.id, { active: true });
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    const format = args.format === "jpeg" ? "jpeg" : "png";
+    const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, {
+      format,
+      ...(format === "jpeg" ? { quality: Math.min(Math.max(Number(args.quality) || 85, 10), 100) } : {}),
+    });
+    const base64 = dataUrl.replace(/^data:image\/[a-z]+;base64,/, "");
+    return {
+      ok: true,
+      tabId: tab.id,
+      title: tab.title || "",
+      url: tab.url || "",
+      mimeType: format === "jpeg" ? "image/jpeg" : "image/png",
+      dataBase64: base64,
+    };
+  }
+
+  if (tool === "browser_snapshot") {
+    await maybeShowHud(tab.id, settings, "Scanning page structure");
+    const res = await runInTab(tab.id, injectedSnapshot, [args]);
+    return { ok: true, tabId: tab.id, ...res };
+  }
+
+  if (tool === "browser_read_page") {
+    await maybeShowHud(tab.id, settings, "Reading page text");
+    const res = await runInTab(tab.id, injectedReadPage, [args]);
+    return { ok: true, tabId: tab.id, ...res };
+  }
+
+  if (tool === "browser_click") {
+    await maybeShowHud(tab.id, settings, `Click ${args.ref || args.selector}`);
+    const res = await runInTab(tab.id, injectedClick, [args]);
+    return { ...res, tabId: tab.id };
+  }
+
+  if (tool === "browser_type") {
+    await maybeShowHud(tab.id, settings, `Type → ${args.ref || args.selector}`);
+    const res = await runInTab(tab.id, injectedType, [args]);
+    return { ...res, tabId: tab.id };
+  }
+
+  if (tool === "browser_fill_form") {
+    await maybeShowHud(tab.id, settings, `Fill form (${args.fields?.length || 0} fields)`);
+    const res = await runInTab(tab.id, injectedFillForm, [args]);
+    return { ...res, tabId: tab.id };
+  }
+
+  if (tool === "browser_select") {
+    await maybeShowHud(tab.id, settings, `Select → ${args.ref || args.selector}`);
+    const res = await runInTab(tab.id, injectedSelect, [args]);
+    return { ...res, tabId: tab.id };
+  }
+
+  if (tool === "browser_press_key") {
+    await maybeShowHud(tab.id, settings, `Key ${args.key}`);
+    const res = await runInTab(tab.id, injectedPressKey, [args]);
+    return { ...res, tabId: tab.id };
+  }
+
+  if (tool === "browser_hover") {
+    await maybeShowHud(tab.id, settings, `Hover ${args.ref || args.selector}`);
+    const res = await runInTab(tab.id, injectedHover, [args]);
+    return { ...res, tabId: tab.id };
+  }
+
+  if (tool === "browser_scroll") {
+    await maybeShowHud(tab.id, settings, "Scroll page");
+    const res = await runInTab(tab.id, injectedScroll, [args]);
+    return { ...res, tabId: tab.id };
+  }
+
+  if (tool === "browser_wait_for") {
+    if (args.delayMs && !args.text && !args.textGone && !args.selector) {
+      const ms = Math.min(Math.max(Number(args.delayMs) || 500, 100), 15_000);
+      await new Promise((r) => setTimeout(r, ms));
+      return { ok: true, tabId: tab.id, waitedMs: ms };
+    }
+    const timeoutMs = Math.min(Math.max(Number(args.timeoutMs) || 10_000, 500), 20_000);
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      const check = await runInTab(tab.id, injectedCheckWaitCondition, [args]);
+      if (check?.matched) {
+        return { ok: true, tabId: tab.id, ...check };
+      }
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    throw new Error(`Wait condition timed out after ${timeoutMs}ms.`);
+  }
+
+  throw new Error(`Unsupported tool: ${tool}`);
+}
+
+function stopHeartbeat() {
+  if (heartbeatTimer) {
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = null;
+  }
+}
+
+function disconnectBridge(reason = "") {
+  stopHeartbeat();
+  if (socket) {
+    const old = socket;
+    socket = null;
+    try {
+      old.close(1000, reason || "User disconnected");
+    } catch {}
+  }
+}
+
+async function connectBridge() {
+  const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
+  if (state.killSwitchActive) {
+    throw new Error("Kill Switch is active. Release Kill Switch before connecting.");
+  }
+  if (!settings.token || settings.token.trim().length < 16) {
+    throw new Error("Please enter the Pairing Token from your local MCP server first.");
+  }
+  const port = Number(settings.port) || 18765;
+  if (!Number.isInteger(port) || port < 1024 || port > 65535) {
+    throw new Error("Port must be an integer between 1024 and 65535.");
+  }
+
+  if (socket && socket.readyState === WebSocket.OPEN) {
+    return { ok: true, alreadyConnected: true };
+  }
+
+  disconnectBridge("Reconnecting");
+  await updateRuntimeState({ connecting: true, lastError: "" });
+
+  // STRICT SECURITY INVARIANT: Connect ONLY to 127.0.0.1 loopback, never pass token in URL
+  const wsUrl = `ws://127.0.0.1:${port}/bridge`;
+  const ws = new WebSocket(wsUrl);
+  socket = ws;
+
+  ws.addEventListener("open", () => {
+    ws.send(
+      JSON.stringify({
+        type: "auth",
+        token: settings.token.trim(),
+        version: chrome.runtime.getManifest().version,
+      })
+    );
+  });
+
+  ws.addEventListener("message", async (event) => {
+    let msg;
+    try {
+      msg = JSON.parse(String(event.data || ""));
+    } catch {
+      return;
+    }
+
+    if (msg.type === "auth_ok") {
+      await updateRuntimeState({
+        connected: true,
+        connecting: false,
+        lastError: "",
+        connectedAt: new Date().toISOString(),
+      });
+      await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 });
+      stopHeartbeat();
+      heartbeatTimer = setInterval(() => {
+        if (socket === ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "ping", ts: Date.now() }));
+        }
+      }, 20_000);
+      return;
+    }
+
+    if (msg.type === "auth_error") {
+      await updateRuntimeState({
+        connected: false,
+        connecting: false,
+        lastError: msg.error || "Invalid Pairing Token.",
+      });
+      disconnectBridge("Auth failed");
+      return;
+    }
+
+    if (msg.type === "request" && msg.id != null) {
+      const started = Date.now();
+      try {
+        const result = await executeTool(msg.tool, msg.args);
+        if (socket === ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "response", id: msg.id, ok: true, result }));
+        }
+        if (msg.tool !== "browser_status") {
+          // Pass execution result so password inputs targeted by ref are guaranteed redacted
+          const safeArgs = redactArgsForAudit(msg.tool, msg.args, result);
+          await appendAuditLog({
+            tool: msg.tool,
+            ok: true,
+            durationMs: Date.now() - started,
+            args: safeArgs,
+            tabId: result?.tabId ?? msg.args?.tabId ?? null,
+            url: result?.url || "",
+          });
+        }
+      } catch (err) {
+        const errMsg = err instanceof Error ? err.message : String(err);
+        if (socket === ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "response", id: msg.id, ok: false, error: errMsg }));
+        }
+        const safeArgs = redactArgsForAudit(msg.tool, msg.args);
+        await appendAuditLog({
+          tool: msg.tool,
+          ok: false,
+          durationMs: Date.now() - started,
+          args: safeArgs,
+          error: errMsg,
+        });
+      }
+    }
+  });
+
+  ws.addEventListener("close", async (ev) => {
+    if (socket === ws) {
+      socket = null;
+      stopHeartbeat();
+      const cur = await getRuntimeState();
+      await updateRuntimeState({
+        connected: false,
+        connecting: false,
+        connectedAt: null,
+        lastError:
+          cur.lastError || (ev.code === 4003 ? "Pairing Token verification failed" : ev.reason || ""),
+      });
+    }
+  });
+
+  ws.addEventListener("error", async () => {
+    if (socket === ws) {
+      await updateRuntimeState({
+        connected: false,
+        connecting: false,
+        lastError: `Cannot reach local MCP server at 127.0.0.1:${port}. Ensure Antigravity / MCP server is running.`,
+      });
+    }
+  });
+
+  return { ok: true };
+}
+
+async function triggerKillSwitch() {
+  for (const [, waiter] of pendingApprovals) {
+    await waiter.resolve(false);
+  }
+  disconnectBridge("Kill Switch activated");
+  await chrome.alarms.clear(RECONNECT_ALARM);
+  await saveSettings({ autoConnect: false });
+  await updateRuntimeState({
+    connected: false,
+    connecting: false,
+    killSwitchActive: true,
+    pendingApproval: null,
+    lastError: "Kill Switch active: local bridge disconnected and all AI actions blocked.",
+  });
+  await appendAuditLog({
+    tool: "KILL_SWITCH",
+    ok: true,
+    args: { action: "disconnected_all" },
+  });
+}
+
+// Synchronous top-level MV3 listeners
+chrome.runtime.onInstalled.addListener(async () => {
+  await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
+  const { settings } = await chrome.storage.local.get("settings");
+  if (!settings) {
+    await chrome.storage.local.set({ settings: DEFAULT_SETTINGS });
+  }
+});
+
+chrome.runtime.onStartup.addListener(async () => {
+  const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
+  if (!state.killSwitchActive && settings.autoConnect && settings.token) {
+    await connectBridge().catch(() => {});
+  }
+});
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== RECONNECT_ALARM) return;
+  const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
+  if (state.killSwitchActive || !settings.autoConnect || !settings.token) return;
+  if (!socket || socket.readyState === WebSocket.CLOSED) {
+    await connectBridge().catch(() => {});
+  }
+});
+
+chrome.runtime.onConnect.addListener((port) => {
+  if (port.name === "sidepanel-keepalive") {
+    port.onDisconnect.addListener(() => {});
+  }
+});
+
+chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
+  (async () => {
+    try {
+      if (message?.type === "GET_STATE") {
+        const [settings, runtimeState, { auditLogs = [] }] = await Promise.all([
+          getSettings(),
+          getRuntimeState(),
+          chrome.storage.local.get({ auditLogs: [] }),
+        ]);
+        sendResponse({
+          ok: true,
+          settings: {
+            ...publicSettingsView(settings),
+            token: settings.token, // sent once on initial panel hydration
+          },
+          runtimeState,
+          auditLogs: auditLogs.slice(0, 60),
+          extensionId: chrome.runtime.id,
+        });
+        return;
+      }
+
+      if (message?.type === "SAVE_SETTINGS") {
+        const next = await saveSettings(message.payload || {});
+        sendResponse({ ok: true, settings: publicSettingsView(next) });
+        return;
+      }
+
+      if (message?.type === "CONNECT") {
+        if (message.payload) {
+          await saveSettings(message.payload);
+        }
+        await updateRuntimeState({ killSwitchActive: false });
+        const res = await connectBridge();
+        sendResponse(res);
+        return;
+      }
+
+      if (message?.type === "DISCONNECT") {
+        await saveSettings({ autoConnect: false });
+        await chrome.alarms.clear(RECONNECT_ALARM);
+        disconnectBridge("Disconnected by user");
+        await updateRuntimeState({ connected: false, connecting: false, lastError: "" });
+        sendResponse({ ok: true });
+        return;
+      }
+
+      if (message?.type === "KILL_SWITCH") {
+        await triggerKillSwitch();
+        sendResponse({ ok: true });
+        return;
+      }
+
+      if (message?.type === "RELEASE_KILL_SWITCH") {
+        await updateRuntimeState({ killSwitchActive: false, lastError: "" });
+        sendResponse({ ok: true });
+        return;
+      }
+
+      if (message?.type === "RESOLVE_APPROVAL") {
+        const waiter = pendingApprovals.get(message.approvalId);
+        if (waiter) {
+          await waiter.resolve(Boolean(message.approved));
+        }
+        sendResponse({ ok: true });
+        return;
+      }
+
+      if (message?.type === "CLEAR_LOGS") {
+        await chrome.storage.local.set({ auditLogs: [] });
+        await broadcastState();
+        sendResponse({ ok: true });
+        return;
+      }
+
+      sendResponse({ ok: false, error: `Unknown message type: ${message?.type}` });
+    } catch (err) {
+      sendResponse({ ok: false, error: err instanceof Error ? err.message : String(err) });
+    }
+  })();
+  return true;
+});

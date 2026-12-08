@@ -1,0 +1,43 @@
+{
+  "name": "chrome-mcp-pilot",
+  "version": "1.0.0",
+  "description": "Chrome MCP Pilot (Antigravity Net.Coffee Extension / 反重力 Net.Coffee 拓展) — Zero-dependency, security-hardened local MCP server & Manifest V3 Chrome extension for safe AI browser control.",
+  "license": "MIT",
+  "type": "module",
+  "author": "AIFansX (Net.Coffee)",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/AIFansX/chrome-mcp-pilot.git"
+  },
+  "homepage": "https://github.com/AIFansX/chrome-mcp-pilot#readme",
+  "bugs": {
+    "url": "https://github.com/AIFansX/chrome-mcp-pilot/issues"
+  },
+  "bin": {
+    "chrome-mcp-pilot": "./server/index.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "token": "node server/index.mjs --print-token",
+    "token:rotate": "node server/index.mjs --rotate-token",
+    "test": "node --test tests/security-and-protocol.test.mjs",
+    "generate:icons": "node scripts/generate-icons.mjs",
+    "verify": "npm test"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "chrome-extension",
+    "manifest-v3",
+    "antigravity",
+    "net-coffee",
+    "gemini",
+    "codex",
+    "browser-automation",
+    "security-first",
+    "zero-dependency"
+  ]
+}

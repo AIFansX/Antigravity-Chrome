@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chrome MCP Pilot · 反重力 Net.Coffee 拓展</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <img src="../icons/icon-48.png" width="28" height="28" alt="Chrome MCP Pilot icon" class="brand-icon">
+        <div>
+          <h1 class="brand-title">Chrome MCP Pilot</h1>
+          <p id="brand-sub" class="brand-sub">反重力 Net.Coffee 拓展 · 仅本机回环</p>
+        </div>
+      </div>
+      <div class="mini-actions">
+        <button id="btn-lang" type="button" class="btn btn-ghost" title="Switch language / 切换语言">EN</button>
+        <span id="status-pill" class="status-pill status-offline" role="status" aria-live="polite">
+          <span class="dot" aria-hidden="true"></span>
+          <span id="status-text">未连接</span>
+        </span>
+      </div>
+    </header>
+
+    <section class="kill-bar" aria-label="Emergency Stop">
+      <button id="btn-kill" type="button" class="btn btn-danger">
+        一键急停（立即切断 AI 控制）
+      </button>
+      <button id="btn-release-kill" type="button" class="btn btn-secondary hidden">
+        解除急停状态
+      </button>
+    </section>
+
+    <section id="approval-card" class="card card-warning hidden" aria-live="assertive">
+      <div class="card-header">
+        <h2 id="lbl-approval-title">待人工审批操作</h2>
+        <span id="lbl-approval-badge" class="badge badge-warn">需确认</span>
+      </div>
+      <p id="approval-tool" class="mono small"></p>
+      <p id="approval-url" class="muted small truncate"></p>
+      <div class="btn-row">
+        <button id="btn-approve" type="button" class="btn btn-primary">允许执行</button>
+        <button id="btn-deny" type="button" class="btn btn-danger-outline">拒绝</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sec-conn">
+      <div class="card-header">
+        <h2 id="sec-conn">本机 MCP 配对连接</h2>
+        <span class="badge">127.0.0.1</span>
+      </div>
+
+      <div class="field-grid">
+        <label class="field">
+          <span id="lbl-port">回环端口</span>
+          <input id="input-port" type="number" min="1024" max="65535" value="18765" inputmode="numeric">
+        </label>
+        <label class="field">
+          <span id="lbl-ext-id">扩展 ID（可选绑定）</span>
+          <div class="input-with-btn">
+            <input id="input-ext-id" type="text" readonly aria-label="Chrome Extension ID">
+            <button id="btn-copy-ext-id" type="button" class="btn btn-ghost">复制</button>
+          </div>
+        </label>
+      </div>
+
+      <label class="field">
+        <span id="lbl-token">256-bit Pairing Token（通过 <code>--print-token</code> 获取）</span>
+        <div class="input-with-btn">
+          <input id="input-token" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴本机 MCP Server 的 Pairing Token">
+          <button id="btn-toggle-token" type="button" class="btn btn-ghost">显示</button>
+        </div>
+      </label>
+
+      <label class="toggle-row">
+        <span id="lbl-autoconnect">断线时自动尝试重连本机 MCP</span>
+        <input id="chk-autoconnect" type="checkbox" role="switch">
+      </label>
+
+      <p id="conn-error" class="error-text hidden" role="alert"></p>
+
+      <div class="btn-row">
+        <button id="btn-connect" type="button" class="btn btn-primary">连接本机 MCP</button>
+        <button id="btn-disconnect" type="button" class="btn btn-secondary hidden">断开连接</button>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sec-guard">
+      <div class="card-header">
+        <h2 id="sec-guard">安全策略与权限护栏</h2>
+      </div>
+
+      <label class="field">
+        <span id="lbl-mode">控制权限模式</span>
+        <select id="select-mode">
+          <option value="full">完全控制（允许点击、输入、自动登录与标签管理）</option>
+          <option value="confirm">操作前审批（读页免审批，点击/输入/导航需人工点允许）</option>
+          <option value="readonly">只读观察（仅允许读页、快照与截图，禁止交互）</option>
+        </select>
+      </label>
+
+      <label class="toggle-row">
+        <span id="lbl-hud">操作页面时显示右上角 AI 提示角标</span>
+        <input id="chk-hud" type="checkbox" role="switch" checked>
+      </label>
+
+      <label class="field">
+        <span id="lbl-denylist">域名黑名单（每行一个域名，禁止 AI 访问与操作）</span>
+        <textarea id="textarea-denylist" rows="3" spellcheck="false" placeholder="bank.example.com&#10;vault.bitwarden.com"></textarea>
+      </label>
+
+      <div class="btn-row">
+        <button id="btn-save-policy" type="button" class="btn btn-secondary">保存安全策略</button>
+        <span id="policy-saved" class="saved-hint" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="sec-audit">
+      <div class="card-header">
+        <h2 id="sec-audit">本地审计日志（密码自动脱敏）</h2>
+        <div class="mini-actions">
+          <button id="btn-export-logs" type="button" class="btn btn-ghost">导出</button>
+          <button id="btn-clear-logs" type="button" class="btn btn-ghost">清空</button>
+        </div>
+      </div>
+      <ul id="audit-list" class="audit-list" aria-live="polite"></ul>
+    </section>
+
+    <footer class="footer">
+      <p id="footer-text">安全硬边界：零 Shell · 零文件写入 · 零动态求值 · 零公网穿透 · 零自动热更新</p>
+    </footer>
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
