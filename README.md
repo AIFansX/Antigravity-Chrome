@@ -71,7 +71,7 @@ cd Antigravity-Chrome
 
 1. 打开 Chrome，地址栏输入 **`chrome://extensions/`** 并回车；
 2. 开启右上角 **开发者模式（Developer mode）**；
-3. 点击左上角 **加载已解压的扩展程序（Load unpacked）**，选择本项目中的 **`extension`** 文件夹；
+3. 点击左上角 **加载未打包的扩展程序（Load unpacked）**，选择本项目中的 **`extension`** 文件夹；
 4. 点击工具栏拼图图标，将 **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** 固定（Pin）到工具栏；
 5. 点击图标打开右侧边栏，点击 **复制** 获取本机专属的 32 位 **扩展 ID（Extension ID）**。
 
