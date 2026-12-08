@@ -1,17 +1,17 @@
-# Chrome Web Store Listing — Chrome MCP Pilot
+# Chrome Web Store Listing — Antigravity-Chrome
 
 > Last Updated: 2026-12-08
 
 ## Store Listing
 
 **Extension Name** [REQUIRED]
-Chrome MCP Pilot · 反重力 Net.Coffee 拓展
+Antigravity-Chrome · 反重力 Net.Coffee 拓展
 
 **Short Description** [REQUIRED]
 Connect local AI assistants to your active Chrome tabs with transparent visual alerts, domain denylists, audit logs, and a one-click kill switch.
 
 **Detailed Description** [REQUIRED]
-Chrome MCP Pilot connects your local AI assistant directly to your active Chrome browser so it can read web pages, fill forms, navigate tabs, and capture screenshots—while keeping you in complete control.
+Antigravity-Chrome connects your local AI assistant directly to your active Chrome browser so it can read web pages, fill forms, navigate tabs, and capture screenshots—while keeping you in complete control.
 
 Key features:
 Navigate, list, switch, and close tabs cleanly from your local AI workflow
@@ -25,12 +25,12 @@ Local, password-masked activity log that you can inspect, export, or clear anyti
 
 How to use it:
 1. Run the open-source local companion bridge on your computer and copy the generated pairing token.
-2. Click the Chrome MCP Pilot toolbar icon to open the side panel.
+2. Click the Antigravity-Chrome toolbar icon to open the side panel.
 3. Paste your pairing token and click Connect.
 4. Use the side panel at any time to switch safety modes, edit blocked domains, review activity logs, or trigger the Kill Switch.
 
 Privacy and security:
-Chrome MCP Pilot only talks to your own computer on localhost (127.0.0.1). It collects zero analytics, sends zero data to external servers, never accesses browser settings or local files, and never stores plaintext passwords in logs.
+Antigravity-Chrome only talks to your own computer on localhost (127.0.0.1). It collects zero analytics, sends zero data to external servers, never accesses browser settings or local files, and never stores plaintext passwords in logs.
 
 Support and source code:
 Full open-source code and documentation are available on GitHub.
@@ -80,7 +80,7 @@ All page snapshots, screenshots, and interaction commands are exchanged exclusiv
 ## Privacy Policy
 
 **Privacy Policy URL** [REQUIRED]
-Host a static page (e.g., via GitHub Pages) stating that Chrome MCP Pilot collects zero data, transmits zero telemetry, and communicates strictly over local `127.0.0.1`.
+Host a static page (e.g., via GitHub Pages) stating that Antigravity-Chrome collects zero data, transmits zero telemetry, and communicates strictly over local `127.0.0.1`.
 
 ## Distribution
 

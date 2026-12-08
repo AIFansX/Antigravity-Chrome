@@ -37,7 +37,7 @@ export function injectedShowHud(label) {
     (document.documentElement || document.body)?.appendChild(host);
   }
   if (host.__mcpText) {
-    host.__mcpText.textContent = `Chrome MCP Pilot · ${String(label || "Active")}`;
+    host.__mcpText.textContent = `Antigravity-Chrome · ${String(label || "Active")}`;
   }
   if (host.__mcpBox) {
     host.__mcpBox.style.opacity = "1";

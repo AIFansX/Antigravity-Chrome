@@ -1,7 +1,7 @@
 <div align="center">
 
 <p>
-  <img src="assets/banner.svg" alt="Chrome MCP Pilot — Antigravity Net.Coffee Extension" width="100%" />
+  <img src="assets/banner.svg" alt="Antigravity-Chrome — Antigravity Net.Coffee Extension" width="100%" />
 </p>
 
 <h3>Antigravity Net.Coffee Extension · Security-Hardened Local Chrome AI Controller</h3>
@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/AIFansX/chrome-mcp-pilot/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/chrome-mcp-pilot/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
+  <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
   <img src="https://img.shields.io/badge/Dependencies-0%20External-10b981?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 20" />
@@ -38,9 +38,9 @@
 
 ## ✨ Overview
 
-**Chrome MCP Pilot (Antigravity Net.Coffee Extension)** connects **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, **Cursor**, and any MCP-compatible AI agent to your **real, active local Google Chrome browser**—keeping your logged-in sessions intact while strictly isolating your operating system from harm.
+**Antigravity-Chrome (Antigravity Net.Coffee Extension)** connects **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, **Cursor**, and any MCP-compatible AI agent to your **real, active local Google Chrome browser**—keeping your logged-in sessions intact while strictly isolating your operating system from harm.
 
-Unlike remote-control wrappers that expose shell access, full-disk file writes, third-party public tunnels, or silent auto-updaters, Chrome MCP Pilot enforces hard architectural safety boundaries:
+Unlike remote-control wrappers that expose shell access, full-disk file writes, third-party public tunnels, or silent auto-updaters, Antigravity-Chrome enforces hard architectural safety boundaries:
 
 - **Controls your real Chrome tabs** with deterministic interactive snapshots (`e1`, `e2`, ...), screenshots, React/Vue/Angular-compatible typing, and batch form filling / auto-login (`browser_fill_form`).
 - **Cannot damage your computer**: zero shell execution, zero filesystem writes, zero public tunnels, zero auto-updaters, and zero arbitrary JavaScript evaluation.
@@ -66,7 +66,7 @@ flowchart LR
 
 ### Security Audit Comparison
 
-| Security Dimension | Typical Full-Access Bridges / Tunnel Tools | Chrome MCP Pilot (Antigravity Net.Coffee Extension) |
+| Security Dimension | Typical Full-Access Bridges / Tunnel Tools | Antigravity-Chrome (Antigravity Net.Coffee Extension) |
 | :--- | :--- | :--- |
 | **Supply Chain** | Dozens to hundreds of npm packages | **0 third-party runtime dependencies** (100% stdlib) |
 | **Network Exposure** | Public tunnels / 3rd-party TLS-terminating proxies | **Stdio MCP + `127.0.0.1` loopback only**, zero external network calls |
@@ -87,7 +87,7 @@ flowchart LR
 The unpacked Chrome Manifest V3 extension (`extension/`)—including exact 16×16, 48×48, and 128×128 PNG icons—and the zero-dependency MCP server (`server/`) are ready to run straight from the repository without any build step:
 
 ```text
-chrome-mcp-pilot/
+Antigravity-Chrome/
 ├── extension/                       # 🧩 Load this folder directly in chrome://extensions/
 │   ├── manifest.json                #    Manifest V3 (Antigravity Net.Coffee Extension · Minimal perms)
 │   ├── icons/                       #    Exact 16x16 / 48x48 / 128x128 PNG icons
@@ -121,8 +121,8 @@ chrome-mcp-pilot/
 ### Step 1: Clone or Download the Repository
 
 ```bash
-git clone https://github.com/AIFansX/chrome-mcp-pilot.git
-cd chrome-mcp-pilot
+git clone https://github.com/AIFansX/Antigravity-Chrome.git
+cd Antigravity-Chrome
 ```
 
 Or click **`Code` → `Download ZIP`** on GitHub and extract it to a permanent folder.
@@ -132,7 +132,7 @@ Or click **`Code` → `Download ZIP`** on GitHub and extract it to a permanent f
 1. Open `chrome://extensions/` in Chrome.
 2. Enable **Developer mode** (top-right toggle).
 3. Click **Load unpacked** (top-left) and select the **`extension`** folder inside this repository.
-4. Pin **Chrome MCP Pilot · 反重力 Net.Coffee 拓展** to your toolbar and click it to open the Side Panel.
+4. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展** to your toolbar and click it to open the Side Panel.
 5. Click **Copy** next to **Extension ID** (you can optionally pin this 32-char ID in Step 4 for maximum origin security).
 
 ### Step 3: Generate Your Local 256-bit Pairing Token
@@ -141,7 +141,7 @@ Or click **`Code` → `Download ZIP`** on GitHub and extract it to a permanent f
 node server/index.mjs --print-token
 ```
 
-This creates and prints a 64-char hex Pairing Token stored locally at `~/.chrome-mcp-pilot/pairing-token` (`0600`). Rotate anytime with `node server/index.mjs --rotate-token`.
+This creates and prints a 64-char hex Pairing Token stored locally at `~/.Antigravity-Chrome/pairing-token` (`0600`). Rotate anytime with `node server/index.mjs --rotate-token`.
 
 ### Step 4: Configure Antigravity (or Any MCP Host)
 
@@ -150,10 +150,10 @@ This creates and prints a 64-char hex Pairing Token stored locally at `~/.chrome
 ```json
 {
   "mcpServers": {
-    "chrome-mcp-pilot": {
+    "antigravity-chrome": {
       "command": "node",
       "args": [
-        "/absolute/path/to/chrome-mcp-pilot/server/index.mjs"
+        "/absolute/path/to/Antigravity-Chrome/server/index.mjs"
       ],
       "env": {
         "CHROME_MCP_PORT": "18765",
@@ -171,11 +171,11 @@ This creates and prints a 64-char hex Pairing Token stored locally at `~/.chrome
 
 #### Codex CLI (`~/.codex/config.toml`)
 ```toml
-[mcp_servers.chrome-mcp-pilot]
+[mcp_servers.antigravity-chrome]
 command = "node"
-args = ["/absolute/path/to/chrome-mcp-pilot/server/index.mjs"]
+args = ["/absolute/path/to/Antigravity-Chrome/server/index.mjs"]
 
-[mcp_servers.chrome-mcp-pilot.env]
+[mcp_servers.antigravity-chrome.env]
 CHROME_MCP_PORT = "18765"
 CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
 ```
@@ -184,9 +184,9 @@ CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
 ```json
 {
   "mcpServers": {
-    "chrome-mcp-pilot": {
+    "antigravity-chrome": {
       "command": "node",
-      "args": ["/absolute/path/to/chrome-mcp-pilot/server/index.mjs"],
+      "args": ["/absolute/path/to/Antigravity-Chrome/server/index.mjs"],
       "env": {
         "CHROME_MCP_PORT": "18765",
         "CHROME_MCP_EXTENSION_ID": "<32-char-extension-id>"
@@ -200,7 +200,7 @@ CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
 ### Step 5: Pair & Control
 
 1. Reload MCP servers in Antigravity (or restart your AI client).
-2. Open the **Chrome MCP Pilot** Side Panel (use the top-right **EN / 中文** button to switch language anytime).
+2. Open the **Antigravity-Chrome** Side Panel (use the top-right **EN / 中文** button to switch language anytime).
 3. Paste your **Pairing Token** and click **Connect Local MCP**.
 4. Once the status pill turns green (**Connected**), ask Antigravity to inspect, navigate, fill forms, or screenshot any allowed tab!
 

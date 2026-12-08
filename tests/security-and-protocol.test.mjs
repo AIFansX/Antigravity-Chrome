@@ -294,7 +294,7 @@ test("End-to-end: WebSocket auth enforcement and MCP JSON-RPC 2.0 tool execution
       method: "initialize",
       params: { protocolVersion: "2025-03-26", clientInfo: { name: "test-client", version: "1.0" } },
     });
-    assert.equal(initRes.result.serverInfo.name, "chrome-mcp-pilot");
+    assert.equal(initRes.result.serverInfo.name, "antigravity-chrome");
 
     const listRes = await handleRpc({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} });
     assert.equal(listRes.result.tools.length, TOOL_DEFINITIONS.length);

@@ -1,7 +1,7 @@
 <div align="center">
 
 <p>
-  <img src="docs/assets/banner.svg" alt="Chrome MCP Pilot — 反重力 Net.Coffee 拓展" width="100%" />
+  <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 拓展" width="100%" />
 </p>
 
 <h3>反重力 Net.Coffee 拓展 · 安全可控的本地 Chrome AI 控制器</h3>
@@ -11,7 +11,7 @@
 </p>
 
 <p>
-  <a href="https://github.com/AIFansX/chrome-mcp-pilot/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/chrome-mcp-pilot/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
+  <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
   <img src="https://img.shields.io/badge/Dependencies-0%20External-10b981?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 20" />
@@ -38,7 +38,7 @@
 
 ## ✨ 项目简介
 
-**Chrome MCP Pilot（反重力 Net.Coffee 拓展）** 是一款专为 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 等 MCP 智能体打造的**本地真实 Chrome 浏览器安全控制器**。
+**Antigravity-Chrome（反重力 Net.Coffee 拓展）** 是一款专为 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 等 MCP 智能体打造的**本地真实 Chrome 浏览器安全控制器**。
 
 传统方案要么新开一个无登录态的临时无头浏览器，要么通过全权远程桌面/第三方免费隧道暴露整台电脑的 Shell 与全盘权限。本项目反其道而行之：
 
@@ -66,7 +66,7 @@ flowchart LR
 
 ### 核心安全不变量对比
 
-| 安全维度 | 常见全权代理 / 远程穿透工具 | Chrome MCP Pilot（反重力 Net.Coffee 拓展） |
+| 安全维度 | 常见全权代理 / 远程穿透工具 | Antigravity-Chrome（反重力 Net.Coffee 拓展） |
 | :--- | :--- | :--- |
 | **第三方依赖链** | 数十至数百个 npm 包，供应链风险高 | **0 个第三方运行时依赖**（100% 原生 Node.js + 浏览器标准 API） |
 | **网络暴露面** | 开放公网隧道 / 第三方代理终结 TLS | **纯 `stdio` MCP + 仅监听 `127.0.0.1`**，零公网监听、零遥测外联 |
@@ -87,7 +87,7 @@ flowchart LR
 本仓库已直接包含完整的 **Chrome Manifest V3 拓展文件（`extension/` 目录，含 16/48/128 像素 PNG 图标）** 与 **零依赖本地 MCP 服务端（`server/` 目录）**，克隆或下载 ZIP 后无需构建即可直接加载使用：
 
 ```text
-chrome-mcp-pilot/
+Antigravity-Chrome/
 ├── extension/                       # 🧩 Chrome Manifest V3 拓展目录（加载解压拓展时直接选此目录！）
 │   ├── manifest.json                #    MV3 清单（反重力 Net.Coffee 拓展 · 最小权限 · 严格 CSP）
 │   ├── icons/                       #    精确尺寸 PNG 图标（16x16 / 48x48 / 128x128）
@@ -124,8 +124,8 @@ chrome-mcp-pilot/
 ### 第 1 步：获取项目源码（含 Chrome 拓展文件）
 
 ```bash
-git clone https://github.com/AIFansX/chrome-mcp-pilot.git
-cd chrome-mcp-pilot
+git clone https://github.com/AIFansX/Antigravity-Chrome.git
+cd Antigravity-Chrome
 ```
 
 > 不使用 Git 的用户也可以直接点击仓库右上角绿色 **`Code` → `Download ZIP`** 下载并解压到本地任意稳定目录（如 `D:\chrome-mcp-pilot` 或 `~/chrome-mcp-pilot`）。
@@ -138,7 +138,7 @@ cd chrome-mcp-pilot
 2. 打开页面右上角的 **开发者模式（Developer mode）** 开关；
 3. 点击左上角的 **加载已解压的扩展程序（Load unpacked）**；
 4. 选择本项目内的 **`extension`** 文件夹（即包含 `manifest.json` 的目录）；
-5. 建议点击地址栏右侧拼图图标，将 **Chrome MCP Pilot · 反重力 Net.Coffee 拓展** 固定（Pin）到工具栏；
+5. 建议点击地址栏右侧拼图图标，将 **Antigravity-Chrome · 反重力 Net.Coffee 拓展** 固定（Pin）到工具栏；
 6. 点击该图标，即可在浏览器右侧呼出控制台，并可点击 **复制** 获取本机专属的 32 位 **扩展 ID（Extension ID）**。
 
 ---
@@ -151,7 +151,7 @@ cd chrome-mcp-pilot
 node server/index.mjs --print-token
 ```
 
-终端会输出一个 64 位随机十六进制 **Pairing Token**（自动以 `0600` 权限保存在 `~/.chrome-mcp-pilot/pairing-token`）。  
+终端会输出一个 64 位随机十六进制 **Pairing Token**（自动以 `0600` 权限保存在 `~/.Antigravity-Chrome/pairing-token`）。  
 随时可运行 `node server/index.mjs --rotate-token` 轮换新密钥。
 
 ---
@@ -165,10 +165,10 @@ node server/index.mjs --print-token
 ```json
 {
   "mcpServers": {
-    "chrome-mcp-pilot": {
+    "antigravity-chrome": {
       "command": "node",
       "args": [
-        "D:/chrome-mcp-pilot/server/index.mjs"
+        "D:/Antigravity-Chrome/server/index.mjs"
       ],
       "env": {
         "CHROME_MCP_PORT": "18765",
@@ -179,7 +179,7 @@ node server/index.mjs --print-token
 }
 ```
 
-> 💡 **路径提示**：请将 `D:/chrome-mcp-pilot/server/index.mjs` 替换为你本机实际存放路径（Windows 路径在 JSON 中建议使用正斜杠 `/`）。  
+> 💡 **路径提示**：请将 `D:/Antigravity-Chrome/server/index.mjs` 替换为你本机实际存放路径（Windows 路径在 JSON 中建议使用正斜杠 `/`）。  
 > 💡 **无盘密钥模式**：若在 `env` 中额外设置 `"CHROME_MCP_TOKEN": "你自定义的至少16位随机密钥"`，服务端将纯内存运行，完全不读写磁盘密钥文件。
 
 <details>
@@ -187,11 +187,11 @@ node server/index.mjs --print-token
 
 #### Codex CLI (`~/.codex/config.toml`)
 ```toml
-[mcp_servers.chrome-mcp-pilot]
+[mcp_servers.antigravity-chrome]
 command = "node"
-args = ["/path/to/chrome-mcp-pilot/server/index.mjs"]
+args = ["/path/to/Antigravity-Chrome/server/index.mjs"]
 
-[mcp_servers.chrome-mcp-pilot.env]
+[mcp_servers.antigravity-chrome.env]
 CHROME_MCP_PORT = "18765"
 CHROME_MCP_EXTENSION_ID = "<你的32位扩展ID>"
 ```
@@ -200,9 +200,9 @@ CHROME_MCP_EXTENSION_ID = "<你的32位扩展ID>"
 ```json
 {
   "mcpServers": {
-    "chrome-mcp-pilot": {
+    "antigravity-chrome": {
       "command": "node",
-      "args": ["/path/to/chrome-mcp-pilot/server/index.mjs"],
+      "args": ["/path/to/Antigravity-Chrome/server/index.mjs"],
       "env": {
         "CHROME_MCP_PORT": "18765",
         "CHROME_MCP_EXTENSION_ID": "<你的32位扩展ID>"
@@ -218,7 +218,7 @@ CHROME_MCP_EXTENSION_ID = "<你的32位扩展ID>"
 ### 第 5 步：侧边栏配对并开始使用
 
 1. 在 Antigravity 中刷新或重启会话以加载 `chrome-mcp-pilot` MCP 服务；
-2. 点击 Chrome 工具栏上的 **Chrome MCP Pilot** 图标打开右侧边栏（右上角可一键切换 **中文 / EN**）；
+2. 点击 Chrome 工具栏上的 **Antigravity-Chrome** 图标打开右侧边栏（右上角可一键切换 **中文 / EN**）；
 3. 粘贴第 3 步生成的 **Pairing Token**，点击 **连接本机 MCP**；
 4. 顶部状态灯变绿显示 **「已连接」**（图标角标亮起绿色 `ON`）即可直接对话控制浏览器：
 

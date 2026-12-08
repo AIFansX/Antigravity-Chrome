@@ -390,7 +390,7 @@ export class ExtensionBridge {
   async callExtension(tool, args = {}, { timeoutMs = 35_000 } = {}) {
     if (!this.activeClient || this.activeClient.closed) {
       throw new Error(
-        "Chrome MCP Pilot extension is not connected. Open Chrome, click the Chrome MCP Pilot icon to open the Side Panel, paste your Pairing Token, and click Connect."
+        "Antigravity-Chrome extension is not connected. Open Chrome, click the Antigravity-Chrome icon to open the Side Panel, paste your Pairing Token, and click Connect."
       );
     }
     const id = String(++this.requestSeq);

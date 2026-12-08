@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Chrome MCP Pilot (Antigravity Net.Coffee Extension) — Zero-Dependency Local MCP Server.
+ * Antigravity-Chrome (Antigravity Net.Coffee Extension) — Zero-Dependency Local MCP Server.
  *
  * Security invariants:
  * - Zero third-party npm packages (100% auditable Node.js stdlib).
@@ -18,7 +18,7 @@ import { fileURLToPath } from "node:url";
 import { TOOL_DEFINITIONS, validateToolCall } from "./tools-schema.mjs";
 import { ExtensionBridge } from "./ws-bridge.mjs";
 
-const SERVER_NAME = "chrome-mcp-pilot";
+const SERVER_NAME = "antigravity-chrome";
 const SERVER_VERSION = "1.0.0";
 const SUPPORTED_PROTOCOL_VERSION = "2025-03-26";
 
@@ -27,7 +27,7 @@ function logErr(msg) {
 }
 
 function getTokenFilePath() {
-  return path.join(os.homedir(), ".chrome-mcp-pilot", "pairing-token");
+  return path.join(os.homedir(), ".antigravity-chrome", "pairing-token");
 }
 
 export function resolveOrCreatePairingToken({ env = process.env, rotate = false } = {}) {
@@ -87,7 +87,7 @@ export function createMcpMessageHandler({ bridge, protocolVersion = SUPPORTED_PR
               version: SERVER_VERSION,
             },
             instructions:
-              "Chrome MCP Pilot (Antigravity Net.Coffee Extension) controls the user's real local Chrome browser via an explicit, audited Manifest V3 extension. " +
+              "Antigravity-Chrome (Antigravity Net.Coffee Extension) controls the user's real local Chrome browser via an explicit, audited Manifest V3 extension. " +
               "Always call browser_snapshot before browser_click or browser_type to get reliable element refs (e1, e2, ...). " +
               "Use browser_fill_form for multi-field login or form submission. " +
               "If a site is blocked by the user's denylist or kill switch is active, respect the block and inform the user.",
@@ -220,7 +220,7 @@ export function createMcpMessageHandler({ bridge, protocolVersion = SUPPORTED_PR
 function printHelp() {
   process.stdout.write(
     [
-      `Chrome MCP Pilot v${SERVER_VERSION} (Antigravity Net.Coffee Extension)`,
+      `Antigravity-Chrome v${SERVER_VERSION} (反重力 Net.Coffee 拓展)`,
       "",
       "Usage:",
       "  node server/index.mjs                 Start stdio MCP server + 127.0.0.1 WebSocket bridge",

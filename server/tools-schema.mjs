@@ -46,7 +46,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "browser_status",
     description:
-      "Check Chrome MCP Pilot extension connection status, active permission mode, kill-switch state, and active tab summary.",
+      "Check Antigravity-Chrome extension connection status, active permission mode, kill-switch state, and active tab summary.",
     inputSchema: {
       type: "object",
       properties: {},

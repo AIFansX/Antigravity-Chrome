@@ -1,6 +1,6 @@
 # Security Architecture & Audit Guide
 
-Chrome MCP Pilot is designed from day one to be **auditable line-by-line** and **incapable of damaging the host computer**.
+Antigravity-Chrome is designed from day one to be **auditable line-by-line** and **incapable of damaging the host computer**.
 
 ## 1. Threat Model & Hard Invariants
 

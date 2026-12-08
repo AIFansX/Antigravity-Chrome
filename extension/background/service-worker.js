@@ -1,5 +1,5 @@
 /**
- * Chrome MCP Pilot (Antigravity Net.Coffee Extension) — Manifest V3 Service Worker
+ * Antigravity-Chrome (Antigravity Net.Coffee Extension) — Manifest V3 Service Worker
  *
  * Security & MV3 reliability guarantees:
  * - Zero global-only persistent state (settings/logs in chrome.storage.local,
@@ -267,7 +267,7 @@ async function resolveTargetTab(tabId) {
 function assertTabAccessible(tab, settings) {
   if (!tab?.url || !isAllowedHttpUrl(tab.url)) {
     throw new Error(
-      `Blocked privileged or non-HTTP(S) tab URL (${tab?.url || "unknown"}). Chrome MCP Pilot never accesses chrome://, chrome-extension://, or file:// pages.`
+      `Blocked privileged or non-HTTP(S) tab URL (${tab?.url || "unknown"}). Antigravity-Chrome never accesses chrome://, chrome-extension://, or file:// pages.`
     );
   }
   const denied = matchesDenylist(tab.url, settings.denylist);
@@ -319,7 +319,7 @@ async function requestHumanApproval({ tool, summary, tabUrl }) {
       if (cur.pendingApproval?.id === approvalId) {
         await updateRuntimeState({ pendingApproval: null });
       }
-      reject(new Error("User approval timed out (60s) in Chrome MCP Pilot Side Panel."));
+      reject(new Error("User approval timed out (60s) in Antigravity-Chrome Side Panel."));
     }, 60_000);
 
     pendingApprovals.set(approvalId, {
@@ -328,7 +328,7 @@ async function requestHumanApproval({ tool, summary, tabUrl }) {
         pendingApprovals.delete(approvalId);
         await updateRuntimeState({ pendingApproval: null });
         if (approved) resolve(true);
-        else reject(new Error("Action denied by user in Chrome MCP Pilot Side Panel."));
+        else reject(new Error("Action denied by user in Antigravity-Chrome Side Panel."));
       },
     });
   });
@@ -358,12 +358,12 @@ async function executeTool(tool, args = {}) {
   const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
 
   if (state.killSwitchActive && tool !== "browser_status") {
-    throw new Error("Kill Switch is active. Disable Kill Switch in Chrome MCP Pilot Side Panel to resume.");
+    throw new Error("Kill Switch is active. Disable Kill Switch in Antigravity-Chrome Side Panel to resume.");
   }
 
   const isReadOnly = READ_ONLY_TOOLS.has(tool);
   if (settings.permissionMode === "readonly" && !isReadOnly) {
-    throw new Error(`Tool "${tool}" is blocked because Chrome MCP Pilot is in Read-Only mode.`);
+    throw new Error(`Tool "${tool}" is blocked because Antigravity-Chrome is in Read-Only mode.`);
   }
 
   if (tool === "browser_status") {
