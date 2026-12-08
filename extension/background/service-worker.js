@@ -34,6 +34,7 @@ const DEFAULT_SETTINGS = {
   permissionMode: "full", // "full" | "confirm" | "readonly"
   showHud: true,
   autoTabGroup: true,
+  protectPaymentPages: true,
   dismissedQuickstart: false,
   denylist: [],
   uiLang: "auto", // "auto" | "zh" | "en"
@@ -44,11 +45,28 @@ const READ_ONLY_TOOLS = new Set([
   "browser_list_tabs",
   "browser_snapshot",
   "browser_read_page",
+  "browser_batch_read",
   "browser_hover",
   "browser_scroll",
   "browser_wait_for",
   "browser_screenshot",
 ]);
+
+const BUILTIN_PAYMENT_HOSTS = [
+  "alipay.com",
+  "pay.weixin.qq.com",
+  "wx.tenpay.com",
+  "checkout.stripe.com",
+  "paypal.com",
+  "icbc.com.cn",
+  "cmbchina.com",
+  "ccb.com",
+  "abchina.com",
+  "boc.cn",
+  "bankcomm.com",
+];
+
+const BUILTIN_PAYMENT_PATHS = ["/checkout", "/cashier", "/pay/", "/payment", "/billing/pay"];
 
 const RECONNECT_ALARM = "chrome-mcp-pilot-watchdog";
 const MAX_AUDIT_ENTRIES = 200;
@@ -80,6 +98,9 @@ function sanitizeSettingsPatch(raw = {}) {
   }
   if (raw.autoTabGroup !== undefined) {
     clean.autoTabGroup = Boolean(raw.autoTabGroup);
+  }
+  if (raw.protectPaymentPages !== undefined) {
+    clean.protectPaymentPages = Boolean(raw.protectPaymentPages);
   }
   if (raw.dismissedQuickstart !== undefined) {
     clean.dismissedQuickstart = Boolean(raw.dismissedQuickstart);
@@ -235,6 +256,47 @@ function matchesDenylist(rawUrl, denylist = []) {
   return "";
 }
 
+function matchesPaymentGuard(rawUrl, settings) {
+  if (settings?.protectPaymentPages === false) return "";
+  let parsed;
+  try {
+    parsed = new URL(rawUrl);
+  } catch {
+    return "";
+  }
+  const host = parsed.hostname.toLowerCase();
+  const pathname = parsed.pathname.toLowerCase();
+  for (const domain of BUILTIN_PAYMENT_HOSTS) {
+    if (host === domain || host.endsWith(`.${domain}`)) {
+      return `payment host "${domain}"`;
+    }
+  }
+  for (const prefix of BUILTIN_PAYMENT_PATHS) {
+    if (pathname === prefix || pathname.startsWith(prefix)) {
+      return `checkout route "${prefix}"`;
+    }
+  }
+  return "";
+}
+
+function assertUrlPermitted(rawUrl, settings) {
+  if (!isAllowedHttpUrl(rawUrl)) {
+    throw new Error(
+      `Blocked privileged or non-HTTP(S) URL (${rawUrl || "unknown"}). Antigravity-Chrome only accesses http:// and https:// pages.`
+    );
+  }
+  const denied = matchesDenylist(rawUrl, settings.denylist);
+  if (denied) {
+    throw new Error(`Blocked by user domain denylist rule "${denied}" (${rawUrl}).`);
+  }
+  const paymentHit = matchesPaymentGuard(rawUrl, settings);
+  if (paymentHit) {
+    throw new Error(
+      `Blocked by built-in Payment & Checkout Guard (${paymentHit}). Disable this guard in Antigravity-Chrome Side Panel only if you intentionally want AI on payment pages.`
+    );
+  }
+}
+
 function redactArgsForAudit(tool, args, executionResult = null) {
   if (!args || typeof args !== "object") return {};
   const clone = { ...args };
@@ -253,6 +315,12 @@ function redactArgsForAudit(tool, args, executionResult = null) {
       ref: f.ref,
       selector: f.selector,
       value: typeof f.value === "boolean" ? f.value : "•••••• (form field)",
+    }));
+  }
+  if (tool === "browser_run_workflow" && Array.isArray(clone.steps)) {
+    clone.steps = clone.steps.map((s) => ({
+      action: s.action,
+      params: redactArgsForAudit(`browser_${s.action}`, s.params || {}),
     }));
   }
   return clone;
@@ -274,15 +342,7 @@ async function resolveTargetTab(tabId) {
 }
 
 function assertTabAccessible(tab, settings) {
-  if (!tab?.url || !isAllowedHttpUrl(tab.url)) {
-    throw new Error(
-      `Blocked privileged or non-HTTP(S) tab URL (${tab?.url || "unknown"}). Antigravity-Chrome never accesses chrome://, chrome-extension://, or file:// pages.`
-    );
-  }
-  const denied = matchesDenylist(tab.url, settings.denylist);
-  if (denied) {
-    throw new Error(`Blocked by user domain denylist rule "${denied}" (${tab.url}).`);
-  }
+  assertUrlPermitted(tab?.url || "", settings);
 }
 
 async function waitForTabComplete(tabId, timeoutMs = 20_000) {
@@ -437,14 +497,17 @@ async function clearHudOnActiveTabs() {
   } catch {}
 }
 
-async function executeTool(tool, args = {}) {
+async function executeTool(tool, args = {}, { skipApproval = false } = {}) {
   const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
 
   if (state.killSwitchActive && tool !== "browser_status") {
     throw new Error("Kill Switch is active. Disable Kill Switch in Antigravity-Chrome Side Panel to resume.");
   }
 
-  const isReadOnly = READ_ONLY_TOOLS.has(tool);
+  const isReadOnly =
+    tool === "browser_run_workflow"
+      ? Array.isArray(args.steps) && args.steps.every((s) => READ_ONLY_TOOLS.has(`browser_${s.action}`))
+      : READ_ONLY_TOOLS.has(tool);
   if (settings.permissionMode === "readonly" && !isReadOnly) {
     throw new Error(`Tool "${tool}" is blocked because Antigravity-Chrome is in Read-Only mode.`);
   }
@@ -456,6 +519,8 @@ async function executeTool(tool, args = {}) {
       extensionName: chrome.runtime.getManifest().name,
       extensionVersion: chrome.runtime.getManifest().version,
       permissionMode: settings.permissionMode,
+      protectPaymentPages: settings.protectPaymentPages !== false,
+      autoTabGroup: settings.autoTabGroup !== false,
       killSwitchActive: state.killSwitchActive,
       denylistCount: settings.denylist.length,
       activeTab: tab ? { tabId: tab.id, title: tab.title, url: tab.url } : null,
@@ -477,29 +542,157 @@ async function executeTool(tool, args = {}) {
         status: t.status || "",
         title: t.title || "",
         url: t.url || "",
-        blocked: !isAllowedHttpUrl(t.url) || Boolean(matchesDenylist(t.url, settings.denylist)),
+        blocked:
+          !isAllowedHttpUrl(t.url) ||
+          Boolean(matchesDenylist(t.url, settings.denylist)) ||
+          Boolean(matchesPaymentGuard(t.url, settings)),
       })),
     };
   }
 
   // Enforce human approval in "confirm" mode for all state-changing actions
-  if (settings.permissionMode === "confirm" && !isReadOnly) {
+  if (!skipApproval && settings.permissionMode === "confirm" && !isReadOnly) {
     const previewTab = args.tabId
       ? await chrome.tabs.get(args.tabId).catch(() => null)
       : await resolveTargetTab(null).catch(() => null);
+    const workflowHint =
+      tool === "browser_run_workflow" && Array.isArray(args.steps)
+        ? `workflow(${args.steps.map((s) => s.action).join(" -> ")})`
+        : `${tool} ${JSON.stringify(redactArgsForAudit(tool, args)).slice(0, 140)}`;
     await requestHumanApproval({
       tool,
-      summary: `${tool} ${JSON.stringify(redactArgsForAudit(tool, args)).slice(0, 140)}`,
+      summary: workflowHint,
       tabUrl: args.url || previewTab?.url || "",
     });
   }
 
-  if (tool === "browser_open_tab") {
-    if (!isAllowedHttpUrl(args.url)) {
-      throw new Error(`Disallowed URL protocol: ${args.url}`);
+  if (tool === "browser_run_workflow") {
+    const steps = Array.isArray(args.steps) ? args.steps : [];
+    const stopOnError = args.stopOnError !== false;
+    const compactOutput = args.compactOutput !== false;
+    const baseTab = await resolveTargetTab(args.tabId);
+    let currentTabId = baseTab.id;
+
+    const summaries = [];
+    let lastContentResult = null;
+    let lastMeta = { title: baseTab.title || "", url: baseTab.url || "" };
+
+    for (let i = 0; i < steps.length; i += 1) {
+      const liveState = await getRuntimeState();
+      if (liveState.killSwitchActive) {
+        throw new Error(`Workflow aborted at step #${i + 1} because Kill Switch / Esc stop was triggered.`);
+      }
+      const step = steps[i];
+      const subTool = `browser_${step.action}`;
+      const subArgs = { ...(step.params || {}), tabId: step.params?.tabId || currentTabId };
+
+      try {
+        const res = await executeTool(subTool, subArgs, { skipApproval: true });
+        if (res?.tabId) currentTabId = res.tabId;
+        if (res?.url) lastMeta.url = res.url;
+        if (res?.title) lastMeta.title = res.title;
+
+        const isPayloadStep = step.action === "snapshot" || step.action === "read_page";
+        if (isPayloadStep) {
+          lastContentResult = res;
+        }
+        summaries.push({
+          step: i + 1,
+          action: step.action,
+          ok: true,
+          ...(compactOutput ? {} : { result: res }),
+        });
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : String(err);
+        summaries.push({ step: i + 1, action: step.action, ok: false, error: msg });
+        if (stopOnError) {
+          return {
+            ok: false,
+            tabId: currentTabId,
+            completedSteps: i,
+            totalSteps: steps.length,
+            failedStep: i + 1,
+            error: msg,
+            steps: summaries,
+            ...lastMeta,
+          };
+        }
+      }
     }
-    const denied = matchesDenylist(args.url, settings.denylist);
-    if (denied) throw new Error(`Blocked by user domain denylist rule "${denied}".`);
+
+    return {
+      ok: summaries.every((s) => s.ok),
+      tabId: currentTabId,
+      completedSteps: summaries.filter((s) => s.ok).length,
+      totalSteps: steps.length,
+      ...lastMeta,
+      steps: summaries,
+      ...(lastContentResult ? { finalOutput: lastContentResult.compactText || lastContentResult } : {}),
+    };
+  }
+
+  if (tool === "browser_batch_read") {
+    const urls = Array.isArray(args.urls) ? args.urls : [];
+    for (const u of urls) {
+      assertUrlPermitted(u, settings);
+    }
+    const maxChars = Math.min(Math.max(Number(args.maxCharsPerUrl) || 4000, 500), 15000);
+    const concurrency = Math.min(Math.max(Math.floor(Number(args.concurrency) || 2), 1), 3);
+    const selector = args.selector || "";
+    const results = new Array(urls.length);
+    let cursor = 0;
+
+    const worker = async () => {
+      while (cursor < urls.length) {
+        const idx = cursor;
+        cursor += 1;
+        const targetUrl = urls[idx];
+        const liveState = await getRuntimeState();
+        if (liveState.killSwitchActive) {
+          results[idx] = { url: targetUrl, ok: false, error: "Aborted by Kill Switch." };
+          return;
+        }
+        let createdTab = null;
+        try {
+          createdTab = await chrome.tabs.create({ url: targetUrl, active: false });
+          await ensureAntigravityTabGroup(createdTab.id, settings);
+          const loaded = await waitForTabComplete(createdTab.id, 18_000);
+          assertTabAccessible(loaded, settings);
+          const extracted = await runInTab(createdTab.id, injectedReadPage, [
+            { selector, maxChars, offset: 0 },
+          ]);
+          results[idx] = {
+            ok: true,
+            url: extracted.url || targetUrl,
+            title: extracted.title || "",
+            returnedChars: extracted.returnedChars,
+            truncated: extracted.truncated,
+            text: extracted.text,
+          };
+        } catch (err) {
+          results[idx] = {
+            ok: false,
+            url: targetUrl,
+            error: err instanceof Error ? err.message : String(err),
+          };
+        } finally {
+          if (createdTab?.id) {
+            await chrome.tabs.remove(createdTab.id).catch(() => {});
+          }
+        }
+      }
+    };
+
+    await Promise.all(Array.from({ length: Math.min(concurrency, urls.length) }, () => worker()));
+    return {
+      ok: true,
+      count: results.length,
+      pages: results,
+    };
+  }
+
+  if (tool === "browser_open_tab") {
+    assertUrlPermitted(args.url, settings);
 
     const created = await chrome.tabs.create({
       url: args.url,
@@ -541,11 +734,7 @@ async function executeTool(tool, args = {}) {
   const tab = await resolveTargetTab(args.tabId);
 
   if (tool === "browser_navigate") {
-    if (!isAllowedHttpUrl(args.url)) {
-      throw new Error(`Disallowed URL protocol: ${args.url}`);
-    }
-    const denied = matchesDenylist(args.url, settings.denylist);
-    if (denied) throw new Error(`Blocked by user domain denylist rule "${denied}".`);
+    assertUrlPermitted(args.url, settings);
 
     await ensureAntigravityTabGroup(tab.id, settings);
     await chrome.tabs.update(tab.id, { url: args.url });
@@ -938,7 +1127,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         return;
       }
 
-      if (message?.type === "KILL_SWITCH") {
+      if (message?.type === "KILL_SWITCH" || message?.type === "HUD_ABORT") {
         await triggerKillSwitch();
         sendResponse({ ok: true });
         return;

@@ -167,11 +167,19 @@ export const TOOL_DEFINITIONS = [
   {
     name: "browser_snapshot",
     description:
-      "Capture a lightweight, structured interactive DOM & accessibility snapshot of the page. Assigns deterministic element refs (e1, e2, ...) to buttons, links, inputs, password fields, selects, and checkboxes for reliable clicking and typing. Always call this before browser_click or browser_type.",
+      "Capture a lightweight, structured interactive DOM & accessibility snapshot of the page. Assigns deterministic element refs (e1, e2, ...) to buttons, links, inputs, password fields, selects, and checkboxes. Pass 'selector' (e.g. 'main' or 'dialog[open]') and 'compact: true' to cut snapshot token usage by ~70% on complex pages.",
     inputSchema: {
       type: "object",
       properties: {
         tabId: { type: "integer", description: "Optional tab ID (defaults to active tab)." },
+        selector: {
+          type: "string",
+          description: "Optional CSS selector to scope indexing to a container (e.g., 'main', 'form', 'dialog[open]') to save tokens.",
+        },
+        compact: {
+          type: "boolean",
+          description: "Return ultra-compact one-line-per-element text instead of verbose JSON with bounding boxes (recommended: true to save tokens).",
+        },
         maxElements: {
           type: "integer",
           minimum: 10,
@@ -411,7 +419,111 @@ export const TOOL_DEFINITIONS = [
     },
     annotations: { readOnlyHint: true, destructiveHint: false },
   },
+  {
+    name: "browser_run_workflow",
+    description:
+      "Execute a multi-step browser pipeline (up to 15 sequential actions: navigate, click, type, fill_form, select, press_key, scroll, wait_for, snapshot, read_page) in ONE MCP round-trip. Dramatically reduces conversation turns, wall-clock latency, and token usage.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        tabId: { type: "integer", description: "Optional target tab ID (defaults to active tab)." },
+        stopOnError: {
+          type: "boolean",
+          description: "Abort remaining steps immediately if a step fails (default: true).",
+        },
+        compactOutput: {
+          type: "boolean",
+          description: "Return concise step summaries plus only the last snapshot/read payload to save tokens (default: true).",
+        },
+        steps: {
+          type: "array",
+          minItems: 1,
+          maxItems: 15,
+          description: "Ordered list of browser actions to execute sequentially in one round-trip.",
+          items: {
+            type: "object",
+            properties: {
+              action: {
+                type: "string",
+                enum: [
+                  "navigate",
+                  "click",
+                  "type",
+                  "fill_form",
+                  "select",
+                  "press_key",
+                  "scroll",
+                  "wait_for",
+                  "snapshot",
+                  "read_page",
+                ],
+                description: "Action name (maps to the corresponding browser_<action> tool).",
+              },
+              params: {
+                type: "object",
+                description: "Parameters matching the chosen browser_<action> tool schema.",
+              },
+            },
+            required: ["action"],
+            additionalProperties: false,
+          },
+        },
+      },
+      required: ["steps"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: false, destructiveHint: true, openWorldHint: true },
+  },
+  {
+    name: "browser_batch_read",
+    description:
+      "Quietly open up to 6 http(s) URLs in background tabs, extract clean readable page text from each, and automatically close the temporary tabs. Saves multiple turns when gathering context across pages.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        urls: {
+          type: "array",
+          minItems: 1,
+          maxItems: 6,
+          items: { type: "string" },
+          description: "List of 1 to 6 http:// or https:// URLs to read.",
+        },
+        selector: {
+          type: "string",
+          description: "Optional CSS selector to scope text extraction on each page (e.g. 'main' or 'article').",
+        },
+        maxCharsPerUrl: {
+          type: "integer",
+          minimum: 500,
+          maximum: 15000,
+          description: "Maximum text characters extracted per URL (default: 4000).",
+        },
+        concurrency: {
+          type: "integer",
+          minimum: 1,
+          maximum: 3,
+          description: "Maximum background tabs processed in parallel (default: 2).",
+        },
+      },
+      required: ["urls"],
+      additionalProperties: false,
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+  },
 ];
+
+const WORKFLOW_ACTIONS = new Set([
+  "navigate",
+  "click",
+  "type",
+  "fill_form",
+  "select",
+  "press_key",
+  "scroll",
+  "wait_for",
+  "snapshot",
+  "read_page",
+]);
 
 const TOOL_MAP = new Map(TOOL_DEFINITIONS.map((t) => [t.name, t]));
 
@@ -472,6 +584,35 @@ export function validateToolCall(name, rawArgs) {
   if (name === "browser_press_key") {
     if (typeof args.key !== "string" || !args.key.trim() || args.key.length > 32) {
       throw new Error("browser_press_key requires a valid key name.");
+    }
+  }
+
+  if (name === "browser_run_workflow") {
+    if (!Array.isArray(args.steps) || args.steps.length === 0 || args.steps.length > 15) {
+      throw new Error("browser_run_workflow requires 'steps' array with 1 to 15 items.");
+    }
+    args.steps = args.steps.map((step, index) => {
+      if (!step || typeof step !== "object" || typeof step.action !== "string") {
+        throw new Error(`Workflow step #${index + 1} must be an object with a valid 'action'.`);
+      }
+      if (!WORKFLOW_ACTIONS.has(step.action)) {
+        throw new Error(`Unsupported workflow action "${step.action}" at step #${index + 1}.`);
+      }
+      const validatedParams = validateToolCall(`browser_${step.action}`, step.params || {});
+      return { action: step.action, params: validatedParams };
+    });
+  }
+
+  if (name === "browser_batch_read") {
+    if (!Array.isArray(args.urls) || args.urls.length === 0 || args.urls.length > 6) {
+      throw new Error("browser_batch_read requires 'urls' array with 1 to 6 http(s) URLs.");
+    }
+    args.urls = args.urls.map((u) => assertSafeHttpUrl(u));
+    if (args.maxCharsPerUrl !== undefined) {
+      args.maxCharsPerUrl = Math.min(Math.max(Number(args.maxCharsPerUrl) || 4000, 500), 15000);
+    }
+    if (args.concurrency !== undefined) {
+      args.concurrency = Math.min(Math.max(Math.floor(Number(args.concurrency) || 2), 1), 3);
     }
   }
 

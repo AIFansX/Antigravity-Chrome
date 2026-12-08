@@ -49,7 +49,8 @@ const I18N = {
     modeConfirm: "操作前审批（读页免审批，点击/输入/导航需人工点允许）",
     modeReadonly: "只读观察（仅允许读页、快照与截图，禁止交互）",
     tabGroup: "自动归入「Antigravity」专属标签组",
-    hud: "操作页面时显示窗口光晕边框与顶部横幅提示",
+    hud: "操作页面时显示光晕边框与顶部停止横幅（按 Esc 急停）",
+    paymentGuard: "内置支付与收银台保护（默认拦截网银/收银台路由）",
     denylist: "域名黑名单（每行一个域名，禁止 AI 访问与操作）",
     savePolicy: "保存安全策略",
     saved: "✓ 已保存",
@@ -101,7 +102,8 @@ const I18N = {
     modeConfirm: "Confirm Before Action (human approval for writes/nav)",
     modeReadonly: "Read-Only (snapshot, read page, screenshot only)",
     tabGroup: 'Auto-group tabs into "Antigravity" tab group',
-    hud: "Show glowing viewport border & top automation banner",
+    hud: "Show glowing border & top Stop banner (press Esc to abort)",
+    paymentGuard: "Built-in payment & checkout guard (blocks banks & /checkout)",
     denylist: "Domain Denylist (one domain per line, strictly blocked)",
     savePolicy: "Save Safety Policy",
     saved: "✓ Saved",
@@ -159,10 +161,12 @@ const els = {
   lblMode: document.getElementById("lbl-mode"),
   lblTabGroup: document.getElementById("lbl-tabgroup"),
   lblHud: document.getElementById("lbl-hud"),
+  lblPaymentGuard: document.getElementById("lbl-payment-guard"),
   lblDenylist: document.getElementById("lbl-denylist"),
   selectMode: document.getElementById("select-mode"),
   chkTabGroup: document.getElementById("chk-tabgroup"),
   chkHud: document.getElementById("chk-hud"),
+  chkPaymentGuard: document.getElementById("chk-payment-guard"),
   textareaDenylist: document.getElementById("textarea-denylist"),
   btnSavePolicy: document.getElementById("btn-save-policy"),
   policySaved: document.getElementById("policy-saved"),
@@ -228,6 +232,7 @@ function applyLanguage() {
   els.selectMode.options[2].textContent = t("modeReadonly");
   els.lblTabGroup.textContent = t("tabGroup");
   els.lblHud.textContent = t("hud");
+  els.lblPaymentGuard.textContent = t("paymentGuard");
   els.lblDenylist.textContent = t("denylist");
   els.btnSavePolicy.textContent = t("savePolicy");
   els.secAudit.textContent = t("secAudit");
@@ -334,6 +339,7 @@ function renderState(payload) {
     els.selectMode.value = settings.permissionMode || "full";
     els.chkTabGroup.checked = settings.autoTabGroup !== false;
     els.chkHud.checked = settings.showHud !== false;
+    els.chkPaymentGuard.checked = settings.protectPaymentPages !== false;
     els.textareaDenylist.value = Array.isArray(settings.denylist) ? settings.denylist.join("\n") : "";
   }
 
@@ -495,6 +501,7 @@ els.btnSavePolicy.addEventListener("click", async () => {
       permissionMode: els.selectMode.value,
       autoTabGroup: els.chkTabGroup.checked,
       showHud: els.chkHud.checked,
+      protectPaymentPages: els.chkPaymentGuard.checked,
       denylist,
       autoConnect: els.chkAutoconnect.checked,
     },

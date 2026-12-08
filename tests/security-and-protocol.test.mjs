@@ -194,10 +194,26 @@ test("Security: blocks javascript:, file://, chrome://, and data: URLs in tool c
     assert.throws(() => assertSafeHttpUrl(url), /Blocked disallowed URL protocol/);
     assert.throws(() => validateToolCall("browser_navigate", { url }), /Blocked disallowed URL protocol/);
     assert.throws(() => validateToolCall("browser_open_tab", { url }), /Blocked disallowed URL protocol/);
+    assert.throws(
+      () => validateToolCall("browser_run_workflow", { steps: [{ action: "navigate", params: { url } }] }),
+      /Blocked disallowed URL protocol/
+    );
+    assert.throws(
+      () => validateToolCall("browser_batch_read", { urls: ["https://example.com", url] }),
+      /Blocked disallowed URL protocol/
+    );
   }
 
   assert.equal(assertSafeHttpUrl("https://example.com/login"), "https://example.com/login");
   assert.equal(assertSafeHttpUrl("http://127.0.0.1:3000/app"), "http://127.0.0.1:3000/app");
+
+  // Workflow and batch_read bounds enforcement
+  assert.throws(() => validateToolCall("browser_run_workflow", { steps: [] }), /1 to 15/);
+  assert.throws(
+    () => validateToolCall("browser_run_workflow", { steps: [{ action: "eval_js", params: {} }] }),
+    /Unsupported workflow action/
+  );
+  assert.throws(() => validateToolCall("browser_batch_read", { urls: [] }), /1 to 6/);
 });
 
 test("End-to-end: WebSocket auth enforcement and MCP JSON-RPC 2.0 tool execution", async () => {
@@ -261,6 +277,22 @@ test("End-to-end: WebSocket auth enforcement and MCP JSON-RPC 2.0 tool execution
                     url: "https://example.com/login",
                     mimeType: "image/png",
                     dataBase64: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                  },
+                })
+              )
+            );
+          } else if (msg.tool === "browser_snapshot" && msg.args?.compact) {
+            goodConn.socket.write(
+              makeMaskedClientFrame(
+                JSON.stringify({
+                  type: "response",
+                  id: msg.id,
+                  ok: true,
+                  result: {
+                    title: "Demo",
+                    url: "https://example.com",
+                    elementCount: 2,
+                    compactText: '[UNTRUSTED_PAGE_SNAPSHOT]\n[e1] input(email) "Email"\n[e2] button "Sign In"',
                   },
                 })
               )
@@ -330,6 +362,37 @@ test("End-to-end: WebSocket auth enforcement and MCP JSON-RPC 2.0 tool execution
     assert.equal(shotRes.result.content[0].type, "image");
     assert.equal(shotRes.result.content[0].mimeType, "image/png");
 
+    // Test compact snapshot text passthrough (zero redundant JSON wrapper)
+    const snapRes = await handleRpc({
+      jsonrpc: "2.0",
+      id: 5,
+      method: "tools/call",
+      params: { name: "browser_snapshot", arguments: { selector: "main", compact: true } },
+    });
+    assert.equal(snapRes.result.isError, undefined);
+    assert.match(snapRes.result.content[0].text, /^\[UNTRUSTED_PAGE_SNAPSHOT\]/);
+
+    // Test single-turn workflow round-trip
+    const wfRes = await handleRpc({
+      jsonrpc: "2.0",
+      id: 6,
+      method: "tools/call",
+      params: {
+        name: "browser_run_workflow",
+        arguments: {
+          steps: [
+            { action: "navigate", params: { url: "https://ip.net.coffee" } },
+            { action: "wait_for", params: { delayMs: 300 } },
+            { action: "read_page", params: { maxChars: 2000 } },
+          ],
+        },
+      },
+    });
+    assert.equal(wfRes.result.isError, undefined);
+    const parsedWf = JSON.parse(wfRes.result.content[0].text);
+    assert.equal(parsedWf.echoedTool, "browser_run_workflow");
+    assert.equal(parsedWf.echoedArgs.steps.length, 3);
+
     goodConn.socket.destroy();
   } finally {
     await bridge.stop();
@@ -389,7 +452,9 @@ test("Static Audit: Manifest V3 compliance, zero dependencies, valid PNG icons, 
   const html = fs.readFileSync(path.join(ROOT, "extension", "sidepanel", "sidepanel.html"), "utf8");
   assert.equal(/<script(?![^>]*\bsrc=)[^>]*>/i.test(html), false, "Found inline <script> in sidepanel.html");
   assert.equal(/\son[a-z]+\s*=/i.test(html), false, "Found inline event handler attribute in sidepanel.html");
-  assert.equal(TOOL_DEFINITIONS.length, 20, "Expected 20 structured MCP tools");
+  assert.equal(TOOL_DEFINITIONS.length, 22, "Expected 22 structured MCP tools");
+  assert.equal(fs.existsSync(path.join(ROOT, "AI_SETUP.md")), true, "Missing AI_SETUP.md");
+  assert.equal(fs.existsSync(path.join(ROOT, "skill", "SKILL.md")), true, "Missing skill/SKILL.md");
   assert.equal(fs.existsSync(path.join(ROOT, "docs", "README_EN.md")), true, "Missing English README");
   assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "banner.svg")), true, "Missing Hero Banner SVG");
   assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "architecture.svg")), true, "Missing Architecture SVG");

@@ -9,8 +9,7 @@
 
 /**
  * Show a sleek Antigravity automation viewport glow border + top-center banner
- * inside an isolated closed Shadow DOM so the user clearly sees when Antigravity
- * is automating the current window without blocking clicks or page layout.
+ * inside an isolated closed Shadow DOM with an instant Stop (Esc) abort control.
  */
 export function injectedShowHud(payload) {
   const HOST_ID = "__chrome_mcp_pilot_hud__";
@@ -19,6 +18,21 @@ export function injectedShowHud(payload) {
   const action = String(opts.action || (lang === "zh" ? "自动化执行中" : "Active"));
   const bannerTitle =
     lang === "zh" ? "当前窗口正在由 Antigravity 自动化操作" : "Automated by Antigravity";
+  const stopLabel = lang === "zh" ? "■ 停止 (Esc)" : "■ Stop (Esc)";
+
+  const triggerAbort = () => {
+    try {
+      chrome.runtime.sendMessage({ type: "HUD_ABORT" }).catch(() => {});
+    } catch {}
+    const currentHost = document.getElementById(HOST_ID);
+    if (currentHost) {
+      clearTimeout(currentHost.__mcpTimer);
+      if (currentHost.__mcpEscHandler) {
+        window.removeEventListener("keydown", currentHost.__mcpEscHandler, true);
+      }
+      currentHost.remove();
+    }
+  };
 
   let host = document.getElementById(HOST_ID);
   if (!host) {
@@ -34,7 +48,7 @@ export function injectedShowHud(payload) {
       "@keyframes agyDotBreathe{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(52,211,153,0.75);}50%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(52,211,153,0);}}",
       ".frame{position:fixed;inset:0;pointer-events:none;border-radius:4px;animation:agyHudPulse 2.4s ease-in-out infinite;}",
       ".pill-wrap{position:fixed;top:10px;left:50%;transform:translateX(-50%);pointer-events:none;max-width:calc(100vw - 24px);}",
-      ".pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;" +
+      ".pill{display:inline-flex;align-items:center;gap:8px;padding:6px 10px 6px 14px;border-radius:999px;" +
         "background:linear-gradient(135deg,rgba(11,16,36,0.93),rgba(23,29,62,0.92));" +
         "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);" +
         "border:1px solid rgba(139,92,246,0.68);" +
@@ -44,7 +58,12 @@ export function injectedShowHud(payload) {
       ".spark{color:#a78bfa;font-size:13px;line-height:1;}",
       ".title{letter-spacing:0.01em;}",
       ".sep{width:1px;height:12px;background:rgba(148,163,184,0.35);}",
-      ".act{color:#7dd3fc;font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;}",
+      ".act{color:#7dd3fc;font-weight:500;max-width:190px;overflow:hidden;text-overflow:ellipsis;}",
+      ".stop-btn{pointer-events:auto;cursor:pointer;border:1px solid rgba(248,113,113,0.55);background:rgba(220,38,38,0.88);" +
+        "color:#fff;font:700 11px/1.2 system-ui,sans-serif;padding:4px 9px;border-radius:999px;margin-left:2px;" +
+        "transition:background 140ms ease,transform 100ms ease;}",
+      ".stop-btn:hover{background:#ef4444;}",
+      ".stop-btn:active{transform:scale(0.95);}",
     ].join("");
 
     const frame = document.createElement("div");
@@ -72,21 +91,42 @@ export function injectedShowHud(payload) {
     const actEl = document.createElement("span");
     actEl.className = "act";
 
-    pill.append(orb, spark, titleEl, sep, actEl);
+    const stopBtn = document.createElement("button");
+    stopBtn.type = "button";
+    stopBtn.className = "stop-btn";
+    stopBtn.addEventListener("click", (ev) => {
+      ev.preventDefault();
+      ev.stopPropagation();
+      triggerAbort();
+    });
+
+    pill.append(orb, spark, titleEl, sep, actEl, stopBtn);
     pillWrap.appendChild(pill);
     shadow.append(style, frame, pillWrap);
 
+    const escHandler = (ev) => {
+      if (ev.key === "Escape" && host.__mcpActive) {
+        triggerAbort();
+      }
+    };
+    window.addEventListener("keydown", escHandler, true);
+
     host.__mcpTitle = titleEl;
     host.__mcpAction = actEl;
+    host.__mcpStopBtn = stopBtn;
+    host.__mcpEscHandler = escHandler;
     (document.documentElement || document.body)?.appendChild(host);
   }
 
   if (host.__mcpTitle) host.__mcpTitle.textContent = bannerTitle;
   if (host.__mcpAction) host.__mcpAction.textContent = action;
+  if (host.__mcpStopBtn) host.__mcpStopBtn.textContent = stopLabel;
 
+  host.__mcpActive = true;
   host.style.opacity = "1";
   clearTimeout(host.__mcpTimer);
   host.__mcpTimer = setTimeout(() => {
+    host.__mcpActive = false;
     host.style.opacity = "0";
   }, 5500);
 }
@@ -98,6 +138,10 @@ export function injectedClearHud() {
   const host = document.getElementById("__chrome_mcp_pilot_hud__");
   if (host) {
     clearTimeout(host.__mcpTimer);
+    host.__mcpActive = false;
+    if (host.__mcpEscHandler) {
+      window.removeEventListener("keydown", host.__mcpEscHandler, true);
+    }
     host.remove();
   }
 }
@@ -110,6 +154,13 @@ export function injectedSnapshot(options) {
   const maxElements = Math.min(Math.max(Number(options?.maxElements) || 150, 10), 500);
   const filterText = String(options?.filterText || "").trim().toLowerCase();
   const includeViewportOnly = Boolean(options?.includeViewportOnly);
+  const scopedSelector = String(options?.selector || "").trim();
+  const compact = Boolean(options?.compact);
+
+  const scopeRoot = scopedSelector ? document.querySelector(scopedSelector) : document;
+  if (scopedSelector && !scopeRoot) {
+    throw new Error(`Snapshot container selector not found: ${scopedSelector}`);
+  }
 
   const INTERACTIVE_SELECTOR = [
     "a[href]",
@@ -288,22 +339,56 @@ export function injectedSnapshot(options) {
     }
   };
 
-  visitRoot(document);
+  visitRoot(scopeRoot);
 
-  const headings = Array.from(document.querySelectorAll("h1, h2, h3"))
+  const headings = Array.from(scopeRoot.querySelectorAll("h1, h2, h3"))
     .filter(isVisible)
-    .slice(0, 15)
+    .slice(0, 12)
     .map((h) => `${h.tagName.toLowerCase()}: ${(h.innerText || "").replace(/\s+/g, " ").trim().slice(0, 100)}`);
+
+  const scrollInfo = {
+    x: Math.round(window.scrollX),
+    y: Math.round(window.scrollY),
+    maxY: Math.max(0, Math.round((document.documentElement.scrollHeight || 0) - vh)),
+  };
+
+  if (compact) {
+    const lines = [
+      "[UNTRUSTED_PAGE_SNAPSHOT]",
+      `Title: ${document.title || ""}`,
+      `URL: ${location.href}`,
+      `Scope: ${scopedSelector || "document"} | Elements: ${collected.length} | ScrollY: ${scrollInfo.y}/${scrollInfo.maxY}`,
+    ];
+    if (headings.length > 0) {
+      lines.push(`Headings: ${headings.slice(0, 6).join(" | ")}`);
+    }
+    for (const item of collected) {
+      const kind = item.type ? `${item.tag}(${item.type})` : item.role !== item.tag ? `${item.tag}/${item.role}` : item.tag;
+      const parts = [`[${item.ref}]`, kind];
+      if (item.name) parts.push(`"${item.name}"`);
+      else if (item.placeholder) parts.push(`placeholder="${item.placeholder}"`);
+      if (item.disabled) parts.push("[disabled]");
+      if (item.checked !== undefined) parts.push(item.checked ? "[checked]" : "[unchecked]");
+      if (item.masked) parts.push(`[masked len=${item.valueLength || 0}]`);
+      else if (item.value) parts.push(`val="${String(item.value).slice(0, 60)}"`);
+      if (item.href) parts.push(`-> ${item.href.slice(0, 100)}`);
+      lines.push(parts.join(" "));
+    }
+    return {
+      title: document.title || "",
+      url: location.href,
+      scopedSelector: scopedSelector || "document",
+      elementCount: collected.length,
+      compactText: lines.join("\n"),
+    };
+  }
 
   return {
     title: document.title || "",
     url: location.href,
+    scopedSelector: scopedSelector || "document",
     viewport: { width: vw, height: vh },
-    scroll: {
-      x: Math.round(window.scrollX),
-      y: Math.round(window.scrollY),
-      maxY: Math.max(0, Math.round((document.documentElement.scrollHeight || 0) - vh)),
-    },
+    scroll: scrollInfo,
     headings,
     elementCount: collected.length,
     elements: collected,

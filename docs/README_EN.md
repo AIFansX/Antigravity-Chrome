@@ -4,12 +4,12 @@
   <img src="assets/banner.svg" alt="Antigravity-Chrome — Antigravity Net.Coffee Extension" width="100%" />
 </p>
 
-<h3>Antigravity Net.Coffee Extension · Security-Hardened Local Real-Chrome AI Controller</h3>
+<h3>Antigravity Net.Coffee Extension · Reuse Your Live Signed-In Chrome, Save Tokens with Single-Turn Workflows</h3>
 
 <p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
   <img src="https://img.shields.io/badge/Dependencies-0%20External-10b981?style=flat-square" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3" />
+  <img src="https://img.shields.io/badge/Chrome-MV3%20%C2%B7%20Zero%20Debugger-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3 Zero Debugger" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 20" />
   <img src="https://img.shields.io/badge/Antigravity-Net.Coffee%20Extension-8b5cf6?style=flat-square" alt="Antigravity Net.Coffee Extension" />
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
@@ -23,11 +23,14 @@
   <a href="#-overview">Overview</a> ·
   <a href="#-quick-start">Quick Start</a> ·
   <a href="#-pain-points--positioning">Pain Points</a> ·
+  <a href="#-token-saving-engine-multi-step-flows-in-one-turn">Token Saving</a> ·
   <a href="#-code-security-built-for-line-by-line-audits">Security</a> ·
   <a href="#-engineering-stability-no-dropouts-no-flaky-clicks">Stability</a> ·
-  <a href="#-all-20-structured-mcp-tools">20 Tools</a> ·
+  <a href="#-all-22-structured-mcp-tools">22 Tools</a> ·
   <a href="#-contributors--acknowledgments">Contributors</a>
 </p>
+
+<sub>Independent open-source community project, not affiliated with Google LLC · Zero external npm dependencies</sub>
 
 </div>
 
@@ -35,12 +38,16 @@
 
 ## ✨ Overview
 
-**Antigravity-Chrome (Antigravity Net.Coffee Extension)** connects **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** to your live desktop Google Chrome—automatically organizing AI-controlled tabs into a purple **`Antigravity` Tab Group** with a live glowing viewport border & automation banner, plus interactive DOM snapshots, screenshots, form filling, auto-login, a one-click Kill Switch, and password-redacted local audit logs.
+Let **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** directly operate your **already signed-in desktop Google Chrome**—no more re-typing passwords, scanning 2FA QR codes, or re-configuring proxies inside a blank sandbox browser.
+
+- **Token-Saving Workflows & Compact Snapshots**: Run multi-step sequences (`navigate → wait → fill → click → read`) in **1 turn** via `browser_run_workflow`, pair with scoped compact snapshots (`compact: true`) and background `browser_batch_read` to dramatically reduce context bloat.
+- **Zero `debugger` Permission, Zero Yellow Banner**: Pure Manifest V3 (`scripting` + `tabGroups`)—no Chrome launch flags and no intrusive *"started debugging this browser"* infobar.
+- **Visible & Instantly Stoppable**: Controlled tabs automatically group into a purple **`Antigravity`** Tab Group with a glowing viewport border & top **`■ Stop (Esc)`** banner; includes built-in banking/checkout route guards and password-redacted local audit logs.
 
 <p align="center">
   <img src="assets/sidepanel-preview.svg" alt="Antigravity-Chrome Tab Group, Live Automation Banner, and Side Panel Preview" width="100%" />
 </p>
-<p align="center"><sub>Visual Preview: Purple Antigravity Tab Group · Glowing Automation Viewport Border &amp; Top Banner · Connected Breathing Light &amp; Quick-Try Prompt · Kill Switch · Redacted Audit Log</sub></p>
+<p align="center"><sub>Visual Preview: Purple Antigravity Tab Group · Glowing Automation Border &amp; Top Esc Abort Banner · Connected Breathing Light &amp; Quick-Try Prompt · Payment Guard · Redacted Audit Log</sub></p>
 
 ---
 
@@ -56,11 +63,7 @@
 #### Step 1: Copy & Paste This Prompt into Antigravity
 
 ```text
-Please install and configure https://github.com/AIFansX/Antigravity-Chrome for me:
-1. Check that Node.js >= 20 is available and download this repo to a permanent local folder (e.g., D:\Antigravity-Chrome or ~/Antigravity-Chrome);
-2. Add the antigravity-chrome MCP server (port 18765) to my ~/.gemini/config/mcp_config.json while preserving all existing entries;
-3. Run `node server/index.mjs --print-token` to generate my local pairing token;
-4. Reply with: (1) the full path to the `extension` folder, and (2) the generated Pairing Token.
+Please follow https://github.com/AIFansX/Antigravity-Chrome/blob/main/AI_SETUP.md to install and configure Antigravity-Chrome for me (including the optional token-saving skill/SKILL.md), then send me the full path to the extension folder and my Pairing Token.
 ```
 
 #### Step 2: Load the Extension in Chrome & Pair (30 Seconds)
@@ -142,12 +145,30 @@ Reload or restart your MCP client → open the Chrome Side Panel (toggle **EN / 
 - **The Industry Pain Point**: Existing workarounds to drive real Chrome typically swing to unsafe extremes—either exposing an unguarded `--remote-debugging-port` or installing full-machine agents with full-disk access, unrestricted shell execution, unsigned silent auto-updaters, and third-party public tunnels.
 - **Our Positioning**: **Antigravity-Chrome (Antigravity Net.Coffee Extension)** fills the high-demand gap of **safely reusing your real, logged-in local Chrome**—with zero startup flags, zero host OS access, and zero external dependencies.
 
-| Dimension | Isolated Built-in Browser | Remote / Full-CDP Bridges | **Antigravity-Chrome** |
+| Dimension | Isolated Built-in Browser | Remote / CDP Bridges | **Antigravity-Chrome** |
 | :--- | :---: | :---: | :---: |
 | **Reuse live Chrome logins** | ✕ Clean-room sandbox | ✓ | **✓ Native attach** |
-| **No `--remote-debugging-port`** | ✓ | ✕ Often required | **✓ Load extension & go** |
-| **Host OS isolation** | ✓ | ✕ Exposes shell / disk | **✓ HTTP(S) tabs only** |
-| **Instant human cutoff** | Limited | ✕ Hard to interrupt | **✓ Kill Switch + 3 modes + Denylist** |
+| **No flags / No yellow debug bar** | ✓ | ✕ Needs CDP / `debugger` | **✓ Pure MV3 & zero flags** |
+| **Host OS isolation** | ✓ | ✕ Often exposes shell / disk | **✓ HTTP(S) tabs only** |
+| **Token-saving execution** | ✕ 1 action per turn | ✕ Heavy screenshots | **✓ Workflows + compact snapshots** |
+| **Instant human cutoff** | Limited | ✕ Hard to interrupt | **✓ `Esc` / Kill Switch + Payment Guard** |
+
+---
+
+## ⚡ Token-Saving Engine: Multi-Step Flows in One Turn
+
+Traditional browser agents burn massive context tokens for two reasons: **1-click-per-turn round-trips** (re-sending the full conversation history every step) and **bloated full-page DOM JSON / screenshots**. `v1.2` builds three protocol-level optimizations directly in (paired with [skill/SKILL.md](../skill/SKILL.md)):
+
+1. **Single-Turn Workflow (`browser_run_workflow`)**: Chain up to 15 sequential actions (navigate → wait → fill → click → snapshot/read) inside Chrome in **1 MCP round-trip**, collapsing a 6-step flow from **6 turns to 1 turn (-83% turns)**.
+2. **Scoped Compact Snapshot (`browser_snapshot`)**: Pass `selector` (e.g. `"main"`, `"form"`, `"dialog[open]"`) plus `compact: true` to strip nav/footer clutter, bounding boxes, and redundant JSON keys.
+3. **Quiet Batch Reader (`browser_batch_read`)**: Read up to 6 URLs concurrently in background tabs and auto-close them afterward with zero orphan tabs.
+
+| Measured Benchmark (80-Element Page / 6-Step Flow) | Standard Mode | **Antigravity-Chrome Token-Saver** | Measured Savings |
+| :--- | :---: | :---: | :---: |
+| **Full-page element snapshot payload** | JSON `18,469` chars | `compact: true` `3,505` chars | **-81% payload size** |
+| **Scoped container snapshot (`main` 25/80)** | JSON `18,469` chars | `selector + compact` `1,203` chars | **-93% payload size** |
+| **6-step navigate / form / read pipeline** | 6 model turns | `browser_run_workflow` **1 turn** | **-83% round-trips** |
+| **Read & compare 4 web pages** | 4–8 open/read/close turns | `browser_batch_read` **1 turn** | **0 leftover tabs** |
 
 ---
 
@@ -177,10 +198,11 @@ Every upgrade request on `/bridge` passes **four mandatory checks**:
 ### 4. Minimal MV3 Permissions & Zero Arbitrary Code Evaluation
 - **Never requests high-risk permissions**: Declares only `tabs`, `tabGroups`, `scripting`, `storage`, `sidePanel`, `alarms`—**never `debugger`, `cookies`, `downloads`, `history`, `bookmarks`, `nativeMessaging`, `userScripts`, or `management`**.
 - **Zero dynamic code evaluation**: No `browser_eval`, no `eval()`, no `new Function()`. Every page action uses fixed parameterized DOM helpers in [dom-actions.js](../extension/background/dom-actions.js).
-- **Dual-layer protocol blocking**: Both server and extension hard-block `chrome://`, `chrome-extension://`, `edge://`, `file://`, `javascript:`, `data:`, `about:`, and `blob:`.
-- **Two-layer password protection**: `browser_snapshot` never echoes password field values (returns `masked: true` + `valueLength`), and local audit logs automatically redact password inputs to `•••••• (password)`—even when targeted only by snapshot `ref`.
+- **Dual-layer protocol blocking & Built-in Payment Guard**: Both server and extension hard-block `chrome://`, `chrome-extension://`, `edge://`, `file://`, `javascript:`, `data:`, `about:`, and `blob:`; the extension also enables a **Payment & Checkout Guard** by default (blocking major banking portals, Stripe/PayPal/Alipay/WeChat Pay, and `/checkout`, `/pay/`, `/payment` routes).
+- **In-Page `Esc` Instant Abort**: The glowing top automation banner includes a live **`■ Stop (Esc)`** button—press `Esc` or click it anytime to trigger the Kill Switch immediately without switching to the Side Panel.
+- **Two-layer password protection**: `browser_snapshot` never echoes password field values (returns `masked: true` + `valueLength`), and local audit logs automatically redact password inputs to `•••••• (password)`—even when targeted only by snapshot `ref` or inside `browser_run_workflow`.
 
-> Full threat model and audit checklist: [SECURITY.md](../SECURITY.md).
+> ℹ️ **Honest Boundary Note**: Built-in URL rules guard banking/checkout gateways automatically, but cannot identify arbitrary business actions (like refunds or deletions) inside normal admin dashboards. Use **Confirm Before Action** mode or a separate Chrome profile for high-stakes financial accounts. Full threat model: [SECURITY.md](../SECURITY.md).
 
 ---
 
@@ -217,11 +239,14 @@ Antigravity-Chrome/
 ├── server/                          # 🔌 Zero-Dependency Local MCP Server (Node.js >= 20)
 │   ├── index.mjs                    #    MCP JSON-RPC 2.0 over stdio entrypoint
 │   ├── ws-bridge.mjs                #    Native RFC 6455 hardened WebSocket bridge (127.0.0.1 only)
-│   └── tools-schema.mjs             #    20 tool schemas & server-side input/protocol guards
+│   └── tools-schema.mjs             #    22 tool schemas & server-side input/protocol guards
+├── skill/
+│   └── SKILL.md                     # ⚡ Antigravity token-saving automation skill
+├── AI_SETUP.md                      # 🤖 Deterministic AI auto-install runbook
 ├── tests/
 │   └── security-and-protocol.test.mjs # ✅ Live attack simulations + E2E MCP + static MV3 audit
 ├── scripts/
-│   └── generate-icons.mjs           #    Pure Node.js reproducible PNG icon generator
+│   └── generate-icons.mjs           #    Pure Node.js 4x supersampled Antigravity icon generator
 ├── docs/assets/                     #    Vector SVG banner, architecture/UI diagrams & setup screenshots
 ├── SECURITY.md                      #    Security architecture & audit guide
 └── CHROMEWEBSTORE.md                #    Chrome Web Store submission metadata & justifications
@@ -229,17 +254,24 @@ Antigravity-Chrome/
 
 ---
 
-## 🧰 All 20 Structured MCP Tools
+## 🧰 All 22 Structured MCP Tools
 
 > Every tool uses strict parameterized schemas with **zero `eval` / zero arbitrary JS execution**; password fields are never echoed and automatically redacted in audit logs.
+
+#### ⚡ Token-Saving Pipelines & Batch Reading (2)
+
+| Tool | Description | Access |
+| :--- | :--- | :---: |
+| `browser_run_workflow` | Execute up to 15 sequential actions in ONE MCP round-trip to cut turns & tokens | Pipeline |
+| `browser_batch_read` | Quietly read up to 6 URLs in background tabs and auto-close temporary worker tabs | Read |
 
 #### 📑 Status & Tabs (5)
 
 | Tool | Description | Access |
 | :--- | :--- | :---: |
-| `browser_status` | Inspect bridge connection, safety mode, kill switch & active tab | Read |
-| `browser_list_tabs` | List open tabs with denylist & protected-page indicators | Read |
-| `browser_open_tab` | Open a new tab at an `http(s)://` URL | Action |
+| `browser_status` | Inspect bridge connection, safety mode, payment guard, kill switch & active tab | Read |
+| `browser_list_tabs` | List open tabs with denylist, payment-guard & protected-page indicators | Read |
+| `browser_open_tab` | Open a new tab at an `http(s)://` URL (auto-grouped in purple `Antigravity` group) | Action |
 | `browser_switch_tab` | Focus an existing tab by ID (respects denylist) | Action |
 | `browser_close_tab` | Close a tab by ID (respects denylist) | Action |
 
@@ -256,8 +288,8 @@ Antigravity-Chrome/
 
 | Tool | Description | Access |
 | :--- | :--- | :---: |
-| `browser_snapshot` | Interactive DOM tree with `e1, e2...` refs (open Shadow DOM; passwords never echoed) | Read |
-| `browser_read_page` | Extract clean visible page title & body text (paginated) | Read |
+| `browser_snapshot` | Interactive DOM tree (`selector` scoping + `compact` token-saving mode; passwords never echoed) | Read |
+| `browser_read_page` | Extract clean visible page title & body text (scoped & paginated) | Read |
 | `browser_screenshot` | Capture visible viewport and return native MCP PNG/JPEG image | Read |
 
 #### 🖱 Interaction & Auto-Login (8)

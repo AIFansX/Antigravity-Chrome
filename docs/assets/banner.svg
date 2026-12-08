@@ -101,7 +101,7 @@
 
     <!-- Subtitle -->
     <text x="2" y="136" fill="#94a3b8" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="18.5" font-weight="500">
-      安全可控的本地真实 Chrome AI 控制器 · Antigravity 专属标签组 &amp; 零外部依赖
+      直接复用已登录主力 Chrome · 单轮批处理省 Token · 零 debugger 权限与零外部依赖
     </text>
 
     <!-- Sleek Feature Chips -->
@@ -109,17 +109,17 @@
       <rect x="0" y="0" width="154" height="32" rx="9" fill="#1b1638" stroke="#a855f7" stroke-opacity="0.5"/>
       <text x="77" y="20.5" text-anchor="middle" fill="#d8b4fe">✦ Antigravity 标签组</text>
 
-      <rect x="166" y="0" width="140" height="32" rx="9" fill="#0d2638" stroke="#38bdf8" stroke-opacity="0.48"/>
-      <text x="236" y="20.5" text-anchor="middle" fill="#7dd3fc">0 External Deps</text>
+      <rect x="166" y="0" width="154" height="32" rx="9" fill="#0d2638" stroke="#38bdf8" stroke-opacity="0.48"/>
+      <text x="243" y="20.5" text-anchor="middle" fill="#7dd3fc">⚡ 批处理省 Token</text>
 
-      <rect x="318" y="0" width="136" height="32" rx="9" fill="#0b2a23" stroke="#34d399" stroke-opacity="0.48"/>
-      <text x="386" y="20.5" text-anchor="middle" fill="#6ee7b7">127.0.0.1 Only</text>
+      <rect x="332" y="0" width="136" height="32" rx="9" fill="#0b2a23" stroke="#34d399" stroke-opacity="0.48"/>
+      <text x="400" y="20.5" text-anchor="middle" fill="#6ee7b7">零 debugger 横幅</text>
 
-      <rect x="466" y="0" width="146" height="32" rx="9" fill="#2b141c" stroke="#f87171" stroke-opacity="0.48"/>
-      <text x="539" y="20.5" text-anchor="middle" fill="#fca5a5">一键急停 + 脱敏</text>
+      <rect x="480" y="0" width="146" height="32" rx="9" fill="#2b141c" stroke="#f87171" stroke-opacity="0.48"/>
+      <text x="553" y="20.5" text-anchor="middle" fill="#fca5a5">Esc 急停 + 支付护栏</text>
 
-      <rect x="624" y="0" width="150" height="32" rx="9" fill="#17203a" stroke="#818cf8" stroke-opacity="0.48"/>
-      <text x="699" y="20.5" text-anchor="middle" fill="#c7d2fe">20 Structured Tools</text>
+      <rect x="638" y="0" width="138" height="32" rx="9" fill="#17203a" stroke="#818cf8" stroke-opacity="0.48"/>
+      <text x="707" y="20.5" text-anchor="middle" fill="#c7d2fe">22 MCP Tools</text>
     </g>
   </g>
 </svg>

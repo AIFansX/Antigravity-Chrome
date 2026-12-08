@@ -4,12 +4,12 @@
   <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 拓展版" width="100%" />
 </p>
 
-<h3>反重力 Net.Coffee 拓展版 · 安全可控的本地真实 Chrome AI 控制器</h3>
+<h3>反重力 Net.Coffee 拓展版 · 直接复用已登录主力 Chrome，单轮批处理更省 Token</h3>
 
 <p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
   <img src="https://img.shields.io/badge/Dependencies-0%20External-10b981?style=flat-square" alt="Zero Dependencies" />
-  <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3" />
+  <img src="https://img.shields.io/badge/Chrome-MV3%20%C2%B7%20Zero%20Debugger-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3 Zero Debugger" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 20" />
   <img src="https://img.shields.io/badge/Antigravity-Net.Coffee%20Extension-8b5cf6?style=flat-square" alt="Antigravity Net.Coffee Extension" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
@@ -23,11 +23,14 @@
   <a href="#-项目简介">项目简介</a> ·
   <a href="#-极简安装教程">安装教程</a> ·
   <a href="#-核心痛点与精准定位">痛点</a> ·
+  <a href="#-省-token-引擎把多步操作压进一轮对话">省 Token</a> ·
   <a href="#-代码安全性为什么禁得起逐行审计">代码安全</a> ·
   <a href="#-项目稳定性设计告别掉线与失控">工程稳定</a> ·
-  <a href="#-全部-20-个结构化-mcp-工具">20 个工具</a> ·
+  <a href="#-全部-22-个结构化-mcp-工具">22 个工具</a> ·
   <a href="#-contributors--致谢">Contributors</a>
 </p>
+
+<sub>独立开源社区项目，与 Google LLC 无官方隶属关系 · 全仓库零外部依赖</sub>
 
 </div>
 
@@ -35,12 +38,16 @@
 
 ## ✨ 项目简介
 
-**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 让 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 等 MCP 智能体安全连接你正在使用的本地 Google Chrome——自动将受控网页归入紫色 **`Antigravity` 专属标签组**并显示窗口光晕与顶部自动化横幅提示，支持交互元素快照、截图、表单填写、自动登录、一键急停与本地脱敏审计。
+让 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 直接操控你电脑上**已经登录好的主力 Google Chrome**——告别在空白沙盒浏览器里反复输密码、掏手机扫码或切代理。
+
+- **省 Token 批处理与紧凑快照**：把「打开网页 → 填表 → 点击 → 等待 → 读正文」合并为 **1 轮** `browser_run_workflow` 执行，配合局部作用域紧凑快照（`compact: true`）与多页静默并发阅读（`browser_batch_read`），大幅削减上下文冗余。
+- **不申请 `debugger` 权限，无黄色调试条**：基于纯 Manifest V3 `scripting` + `tabGroups`，无需改 Chrome 启动参数，不弹顶部「已开始调试此浏览器」提示条。
+- **一眼可见、随时刹停**：受控标签自动归入紫色 **`Antigravity` 专属标签组**，网页亮起光晕边框与顶部停止横幅，按 **`Esc`** 或点侧边栏红色急停立即切断；默认内置网银与收银台路由保护，密码框永不回显。
 
 <p align="center">
   <img src="docs/assets/sidepanel-preview.svg" alt="Antigravity-Chrome 紫色专属标签组、实时自动化横幅与侧边栏控制台预览" width="100%" />
 </p>
-<p align="center"><sub>可视化控制台预览：紫色 Antigravity 专属标签组 · 窗口光晕边框与顶部自动化横幅 · 连接成功呼吸灯与新手体验提示词 · 一键急停 · 密码脱敏审计</sub></p>
+<p align="center"><sub>可视化控制台预览：紫色 Antigravity 专属标签组 · 窗口光晕边框与顶部 Esc 急停横幅 · 连接成功呼吸灯与体验提示词 · 支付护栏 · 密码脱敏审计</sub></p>
 
 ---
 
@@ -56,11 +63,7 @@
 #### 第 1 步：把下面这段话直接复制发给反重力（Antigravity）
 
 ```text
-请帮我安装并配置 https://github.com/AIFansX/Antigravity-Chrome ：
-1. 检查本机 Node.js（需要 ≥ 20），并将该项目下载到一个长期固定的本地目录（如 D:\Antigravity-Chrome 或 ~/Antigravity-Chrome）；
-2. 在我的 ~/.gemini/config/mcp_config.json 中保留原有配置，新增 antigravity-chrome MCP 服务（端口 18765）；
-3. 运行 node server/index.mjs --print-token 生成本机配对密钥；
-4. 完成后把两样东西发给我：① extension 文件夹的完整路径，② 刚生成的 Pairing Token。
+请按 https://github.com/AIFansX/Antigravity-Chrome/blob/main/AI_SETUP.md 的步骤帮我自动安装并配置 Antigravity-Chrome（包含可选的省 Token 技能 skill/SKILL.md），最后把 extension 文件夹的完整路径和 Pairing Token 发给我。
 ```
 
 #### 第 2 步：在 Chrome 里加载插件并连接（30 秒搞定）
@@ -142,12 +145,30 @@ node server/index.mjs --print-token
 - **行业痛点**：如果想让 AI 操作真实 Chrome，传统方案往往走向高危极端——要么手动开启裸奔的 `--remote-debugging-port` 调试口，要么安装默认开放全盘读写、无限制 Shell、无签名后台静默热更新以及第三方免费公网穿透的全权工具，给主力机带来极大的安全与失控隐患。
 - **我们的精准定位**：**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 精准补齐了 **「安全复用本机真实主力 Chrome 登录态」** 这一刚需空白——在零侵入启动参数、绝不触碰主机 OS、零外部依赖的前提下，把真实浏览器控制权交还给用户掌控。
 
-| 对比维度 | 内置隔离浏览器 | 传统远程 / CDP 全权方案 | **Antigravity-Chrome** |
+| 对比维度 | 内置隔离浏览器 | 传统远程 / CDP 方案 | **Antigravity-Chrome** |
 | :--- | :---: | :---: | :---: |
 | **复用主力 Chrome 登录态** | ✕ 独立沙箱 | ✓ | **✓ 原生直连** |
-| **免开 `--remote-debugging-port`** | ✓ | ✕ 常需改启动项 | **✓ 装完插件即用** |
-| **主机安全边界** | ✓ | ✕ 暴露 Shell / 全盘 | **✓ 仅限浏览器 HTTP(S)** |
-| **人工即时止损** | 一般 | ✕ 难实时中断 | **✓ 一键急停 + 三档模式 + 黑名单** |
+| **免改启动项 / 无黄色调试条** | ✓ | ✕ 常需 CDP / `debugger` | **✓ 纯 MV3 装完即用** |
+| **主机安全边界** | ✓ | ✕ 常含 Shell / 全盘 | **✓ 仅限浏览器 HTTP(S)** |
+| **多步操作省 Token** | ✕ 逐步多轮 | ✕ 常逐帧截图 | **✓ 单轮工作流 + 紧凑快照** |
+| **人工即时止损** | 一般 | ✕ 难实时中断 | **✓ `Esc` / 急停 + 支付护栏** |
+
+---
+
+## ⚡ 省 Token 引擎：把多步操作压进一轮对话
+
+AI 操控浏览器最容易“烧穿上下文”的两大元凶：**一是每点一下就多跑一轮对话**（反复重发整段历史上下文），**二是全页 JSON 快照与高频截图过于庞大**。`v1.2` 从协议层内置了三项省 Token 能力（搭配仓库内的 [skill/SKILL.md](skill/SKILL.md) 效果最佳）：
+
+1. **单轮多步工作流（`browser_run_workflow`）**：一次传入最多 15 步顺序指令（导航 → 等待 → 填表 → 点击 → 提取正文/快照），在 Chrome 本地连续跑完并只返回精简结果，把常见 6 步任务从 **6 轮对话压成 1 轮（减少 ~83% 往返轮次）**。
+2. **局部作用域 + 紧凑快照（`browser_snapshot`）**：支持传入 `selector`（如 `"main"` / `"form"` / `"dialog[open]"`）跳过页头、导航栏与页脚，并启用 `compact: true` 输出单行紧凑元素索引，彻底去掉坐标盒与冗余 JSON 键名。
+3. **后台批量静默读页（`browser_batch_read`）**：一次并发静默读取最多 6 个网页正文并在 `finally` 中自动关闭临时标签页，查资料无需逐页开/关。
+
+| 实测场景（80 交互元素页面 / 6 步流程） | 传统模式 | **Antigravity-Chrome 省 Token 模式** | 实测节省 |
+| :--- | :---: | :---: | :---: |
+| **全页元素快照体积** | 标准 JSON `18,469` 字符 | `compact: true` `3,505` 字符 | **-81% 上下文体积** |
+| **局部容器紧凑快照（`main` 25/80 元素）** | 标准 JSON `18,469` 字符 | `selector + compact` `1,203` 字符 | **-93% 上下文体积** |
+| **6 步网页检索/填表流程** | 6 轮模型往返 | `browser_run_workflow` **1 轮** | **-83% 对话轮次** |
+| **同时查阅 4 个网页资料** | 4~8 轮开页/读页/关页 | `browser_batch_read` **1 轮自动清理** | **0 残留标签** |
 
 ---
 
@@ -178,10 +199,11 @@ node server/index.mjs --print-token
 ### 4. 最小权限 Manifest V3 & 零任意脚本执行
 - **绝不申请高危权限**：[extension/manifest.json](extension/manifest.json) 仅申请 `tabs`、`tabGroups`、`scripting`、`storage`、`sidePanel`、`alarms`，**绝不申请 `debugger`、`cookies`、`downloads`、`history`、`bookmarks`、`nativeMessaging`、`userScripts`、`management`**。
 - **零动态代码求值**：不提供 `browser_eval`，全仓库无 `eval()` / `new Function()`。所有页面操控全部基于 [dom-actions.js](extension/background/dom-actions.js) 中预定义的固定参数化 DOM 原语。
-- **双层危险协议拦截**：服务端与扩展均硬编码阻断 `chrome://`、`chrome-extension://`、`edge://`、`file://`、`javascript:`、`data:`、`about:`、`blob:`。
-- **密码双层保护**：`browser_snapshot` **永不回显密码框明文**（仅返回 `masked: true` 与 `valueLength`）；本地审计日志结合 DOM 返回的 `isPassword` 标志，**即使按 `ref` 输入密码也 100% 自动脱敏为 `•••••• (password)`**，绝不落盘明文密码。
+- **双层危险协议拦截 & 内置支付护栏**：服务端与扩展均硬编码阻断 `chrome://`、`chrome-extension://`、`edge://`、`file://`、`javascript:`、`data:`、`about:`、`blob:`；扩展默认开启**支付与收银台保护**（拦截常见网银、支付宝、微信支付、Stripe、PayPal 及 `/checkout`、`/pay/`、`/payment` 等路由）。
+- **网页内 `Esc` 即时刹停**：自动化运行时顶部横幅常驻 **`■ 停止 (Esc)`** 按钮，按键盘 `Esc` 或点击按钮立即触发急停，无需切回侧边栏。
+- **密码双层保护**：`browser_snapshot` **永不回显密码框明文**（仅返回 `masked: true` 与 `valueLength`）；本地审计日志结合 DOM 返回的 `isPassword` 标志，**即使按 `ref` 或在工作流中输入密码也 100% 自动脱敏为 `•••••• (password)`**，绝不落盘明文密码。
 
-> 完整威胁模型与审计清单请参阅 [SECURITY.md](SECURITY.md)。
+> ℹ️ **客观边界提示**：默认路由护栏可自动阻断常见支付网关与网银，但无法识别普通商家后台里的业务操作按钮（如改价、退款、删除）；高敏感账号建议搭配侧边栏「操作前审批」模式或独立 Chrome 用户配置使用。完整威胁模型请参阅 [SECURITY.md](SECURITY.md)。
 
 ---
 
@@ -218,11 +240,14 @@ Antigravity-Chrome/
 ├── server/                          # 🔌 零依赖本地 MCP Server（Node.js >= 20）
 │   ├── index.mjs                    #    MCP JSON-RPC 2.0 over stdio 入口
 │   ├── ws-bridge.mjs                #    原生 RFC 6455 安全 WebSocket 桥（仅 127.0.0.1）
-│   └── tools-schema.mjs             #    20 个工具 Schema 与服务端前置安全校验
+│   └── tools-schema.mjs             #    22 个工具 Schema 与服务端前置安全校验
+├── skill/
+│   └── SKILL.md                     # ⚡ Antigravity 省 Token 自动化调用规范技能
+├── AI_SETUP.md                      # 🤖 面向 Antigravity 的全自动安装指南
 ├── tests/
 │   └── security-and-protocol.test.mjs # ✅ 自动化攻击模拟 + MCP 协议端到端 + MV3 静态审计测试
 ├── scripts/
-│   └── generate-icons.mjs           #    纯 Node.js 可复现 PNG 图标生成脚本
+│   └── generate-icons.mjs           #    纯 Node.js 4x 超采样 Antigravity 风格 PNG 图标生成器
 ├── docs/
 │   ├── README_EN.md                 #    完整英文文档
 │   └── assets/                      #    矢量 Banner、架构图、侧边栏预览图与安装示意截图
@@ -232,17 +257,24 @@ Antigravity-Chrome/
 
 ---
 
-## 🧰 全部 20 个结构化 MCP 工具
+## 🧰 全部 22 个结构化 MCP 工具
 
 > 所有工具均采用强类型参数化设计，**零 `eval` / 零任意脚本执行**；涉及密码的字段永不回显且日志自动脱敏。
+
+#### ⚡ 省 Token 批处理与并发（2）
+
+| 工具 | 说明 | 类型 |
+| :--- | :--- | :---: |
+| `browser_run_workflow` | 单轮顺序执行最多 15 步操作（导航/点击/填表/等待/快照/读页），大幅削减对话轮次 | 复合 |
+| `browser_batch_read` | 静默后台并发读取最多 6 个网页正文并在结束后自动清理临时标签页 | 只读 |
 
 #### 📑 状态与标签页（5）
 
 | 工具 | 说明 | 类型 |
 | :--- | :--- | :---: |
-| `browser_status` | 查询连接状态、权限模式、急停状态与活动标签页 | 只读 |
-| `browser_list_tabs` | 列出所有标签页，自动标注黑名单与受保护系统页 | 只读 |
-| `browser_open_tab` | 新建标签页并打开 `http(s)://` 网址 | 交互 |
+| `browser_status` | 查询连接状态、权限模式、支付护栏、急停状态与活动标签页 | 只读 |
+| `browser_list_tabs` | 列出所有标签页，自动标注黑名单、支付保护与受保护系统页 | 只读 |
+| `browser_open_tab` | 新建标签页并打开 `http(s)://` 网址（自动归入紫色 `Antigravity` 标签组） | 交互 |
 | `browser_switch_tab` | 切换到指定标签页并置前窗口（受黑名单保护） | 交互 |
 | `browser_close_tab` | 关闭指定标签页（受黑名单保护） | 交互 |
 
@@ -259,8 +291,8 @@ Antigravity-Chrome/
 
 | 工具 | 说明 | 类型 |
 | :--- | :--- | :---: |
-| `browser_snapshot` | 生成交互元素树并分配 `e1, e2...` 引用（穿透开放 Shadow DOM，密码框不回显明文） | 只读 |
-| `browser_read_page` | 提取页面标题与干净正文文本（支持分页） | 只读 |
+| `browser_snapshot` | 生成交互元素树（支持 `selector` 局部扫描 + `compact` 省 Token 紧凑模式，密码不回显） | 只读 |
+| `browser_read_page` | 提取页面标题与干净正文文本（支持选择器限定与分页） | 只读 |
 | `browser_screenshot` | 截取当前可见标签页，返回原生 MCP PNG/JPEG 图像 | 只读 |
 
 #### 🖱 交互与自动登录（8）
