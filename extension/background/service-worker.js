@@ -179,19 +179,40 @@ async function updateRuntimeState(partial) {
   return next;
 }
 
+const DEFAULT_ACTION_ICONS = {
+  16: "icons/icon-16.png",
+  48: "icons/icon-48.png",
+  128: "icons/icon-128.png",
+};
+
+const ONLINE_ACTION_ICONS = {
+  16: "icons/icon-16-on.png",
+  48: "icons/icon-48-on.png",
+  128: "icons/icon-128-on.png",
+};
+
 async function updateActionBadge(state) {
   try {
     if (state.killSwitchActive) {
-      await chrome.action.setBadgeText({ text: "STOP" });
-      await chrome.action.setBadgeBackgroundColor({ color: "#dc2626" });
+      await chrome.action.setIcon({ path: DEFAULT_ACTION_ICONS });
+      await chrome.action.setBadgeText({ text: "×" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#e11d48" });
+      await chrome.action.setBadgeTextColor?.({ color: "#ffffff" });
+      await chrome.action.setTitle({ title: "Antigravity-Chrome · 已急停（点击打开侧边栏解除）" });
     } else if (state.connected) {
-      await chrome.action.setBadgeText({ text: "ON" });
-      await chrome.action.setBadgeBackgroundColor({ color: "#16a34a" });
-    } else if (state.connecting) {
-      await chrome.action.setBadgeText({ text: "..." });
-      await chrome.action.setBadgeBackgroundColor({ color: "#d97706" });
-    } else {
+      await chrome.action.setIcon({ path: ONLINE_ACTION_ICONS });
       await chrome.action.setBadgeText({ text: "" });
+      await chrome.action.setTitle({ title: "Antigravity-Chrome · 已连接（本机 MCP 在线）" });
+    } else if (state.connecting) {
+      await chrome.action.setIcon({ path: DEFAULT_ACTION_ICONS });
+      await chrome.action.setBadgeText({ text: "·" });
+      await chrome.action.setBadgeBackgroundColor({ color: "#4f46d9" });
+      await chrome.action.setBadgeTextColor?.({ color: "#ffffff" });
+      await chrome.action.setTitle({ title: "Antigravity-Chrome · 正在连接本机 MCP..." });
+    } else {
+      await chrome.action.setIcon({ path: DEFAULT_ACTION_ICONS });
+      await chrome.action.setBadgeText({ text: "" });
+      await chrome.action.setTitle({ title: "Antigravity-Chrome · 反重力 Net.Coffee 优化版" });
     }
   } catch {}
 }

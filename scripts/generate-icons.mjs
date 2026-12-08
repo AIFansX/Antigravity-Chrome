@@ -240,7 +240,25 @@ function sampleIcon(x, y, compact, rimWidth) {
   return color;
 }
 
-function renderIcon(size) {
+function sampleOnlineDot(x, y, compact) {
+  const cx = compact ? 79 : 80;
+  const cy = compact ? 79 : 80;
+  const dotR = compact ? 13 : 11;
+  const ringR = compact ? 18.5 : 15.8;
+  const d = Math.hypot(x - cx, y - cy);
+  if (d > ringR) return null;
+  if (d > dotR) return [11, 16, 27]; // Crisp obsidian cutout ring
+  // Luminous Aurora Violet (#7c3aed -> #818cf8 -> #c4b5fd -> soft specular white)
+  const dx = (x - cx) / dotR;
+  const dy = (y - cy) / dotR;
+  const gradT = clamp(0.5 - dx * 0.42 - dy * 0.48, 0, 1);
+  let col = mix([124, 58, 237], [167, 139, 250], gradT);
+  const spec = Math.exp(-((dx + 0.34) ** 2 + (dy + 0.34) ** 2) * 5.2);
+  col = mix(col, [245, 243, 255], clamp(spec * 0.85, 0, 0.88));
+  return col;
+}
+
+function renderIcon(size, { onlineDot = false } = {}) {
   const rgba = Buffer.alloc(size * size * 4);
   const compact = size === 16;
   const samples = compact ? 8 : 4;
@@ -258,7 +276,7 @@ function renderIcon(size) {
         for (let sx = 0; sx < samples; sx += 1) {
           const fx = (x + (sx + 0.5) / samples) * step;
           const fy = (y + (sy + 0.5) / samples) * step;
-          const color = sampleIcon(fx, fy, compact, rimWidth);
+          const color = (onlineDot && sampleOnlineDot(fx, fy, compact)) || sampleIcon(fx, fy, compact, rimWidth);
           if (!color) continue;
           red += color[0];
           green += color[1];
@@ -285,4 +303,9 @@ for (const size of [16, 48, 128]) {
   const png = renderIcon(size);
   fs.writeFileSync(outPath, png);
   console.log(`Generated ${outPath} (${size}x${size}, ${png.length} bytes)`);
+
+  const onPath = path.join(OUT_DIR, `icon-${size}-on.png`);
+  const onPng = renderIcon(size, { onlineDot: true });
+  fs.writeFileSync(onPath, onPng);
+  console.log(`Generated ${onPath} (${size}x${size}, ${onPng.length} bytes)`);
 }
