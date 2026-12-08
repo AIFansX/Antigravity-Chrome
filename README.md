@@ -50,14 +50,22 @@
 - **Google Chrome**（或 Chromium / Edge / Brave，支持 Manifest V3 Side Panel）
 - **Node.js ≥ 20.0.0**（无需执行 `npm install`，零外部依赖）
 
-### 第 1 步：获取项目源码（含 Chrome 拓展文件）
+### 第 1 步：下载项目文件（含 Chrome 拓展，两种方式任选其一）
+
+#### 方式 A：直接下载压缩包（推荐新手，无需安装 Git）
+
+1. **一键直接下载**：点击 **[下载 Antigravity-Chrome.zip](https://github.com/AIFansX/Antigravity-Chrome/archive/refs/heads/main.zip)**（或点击本页面右上角绿色 **`<> Code`** 按钮 → **`Download ZIP`**）；
+2. **解压到固定目录**（建议放到长期不会移动或删除的位置）：
+   - Windows：`D:\Antigravity-Chrome`
+   - macOS / Linux：`~/Antigravity-Chrome`
+   > 💡 解压后若文件夹名为 `Antigravity-Chrome-main`，可顺手重命名为 `Antigravity-Chrome`；**请勿留在临时目录或事后删除**，因为 Chrome 会直接从这里加载拓展。
+
+#### 方式 B：使用 Git 克隆（适合开发者）
 
 ```bash
 git clone https://github.com/AIFansX/Antigravity-Chrome.git
 cd Antigravity-Chrome
 ```
-
-> 不使用 Git 的用户也可以点击仓库右上角绿色 **`Code` → `Download ZIP`** 下载并解压到本地稳定目录（如 `D:\Antigravity-Chrome` 或 `~/Antigravity-Chrome`）。
 
 ### 第 2 步：在 Chrome 中加载「反重力 Net.Coffee 拓展版」
 
@@ -68,6 +76,8 @@ cd Antigravity-Chrome
 5. 点击图标打开右侧边栏，点击 **复制** 获取本机专属的 32 位 **扩展 ID（Extension ID）**。
 
 ### 第 3 步：生成本机 256-bit Pairing Token
+
+在解压后的 `Antigravity-Chrome` 文件夹中打开终端（Windows 可直接在文件夹顶部地址栏输入 `cmd` 并回车），运行：
 
 ```bash
 node server/index.mjs --print-token

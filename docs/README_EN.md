@@ -50,14 +50,22 @@
 - **Google Chrome** (or Chromium / Edge / Brave with MV3 Side Panel support)
 - **Node.js ≥ 20.0.0** (no `npm install` required)
 
-### Step 1: Clone or Download
+### Step 1: Download the Project (Includes Chrome Extension — Pick Either Option)
+
+#### Option A: Direct ZIP Download (Recommended for Beginners, No Git Needed)
+
+1. **One-click download**: Click **[Download Antigravity-Chrome.zip](https://github.com/AIFansX/Antigravity-Chrome/archive/refs/heads/main.zip)** (or click the green **`<> Code`** button at the top-right → **`Download ZIP`**).
+2. **Extract to a permanent folder** you won't move or delete:
+   - Windows: `D:\Antigravity-Chrome`
+   - macOS / Linux: `~/Antigravity-Chrome`
+   > 💡 If the extracted folder is named `Antigravity-Chrome-main`, rename it to `Antigravity-Chrome`. **Do not leave it in a temporary folder or delete it later**—Chrome loads the unpacked extension directly from here.
+
+#### Option B: Clone with Git (For Developers)
 
 ```bash
 git clone https://github.com/AIFansX/Antigravity-Chrome.git
 cd Antigravity-Chrome
 ```
-
-Or click **`Code` → `Download ZIP`** and extract to a permanent folder.
 
 ### Step 2: Load the Chrome Extension (`extension/`)
 
@@ -68,6 +76,8 @@ Or click **`Code` → `Download ZIP`** and extract to a permanent folder.
 5. Click **Copy** next to **Extension ID** to optionally pin your exact 32-char ID in Step 4.
 
 ### Step 3: Generate Your 256-bit Pairing Token
+
+Open a terminal inside the extracted `Antigravity-Chrome` folder (on Windows, type `cmd` in the folder address bar and press Enter) and run:
 
 ```bash
 node server/index.mjs --print-token
