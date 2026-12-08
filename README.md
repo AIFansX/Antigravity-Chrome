@@ -242,28 +242,47 @@ Antigravity-Chrome/
 
 ## 🧰 全部 20 个结构化 MCP 工具
 
-| 分类 | 工具名 | 说明 | 属性 |
-| :--- | :--- | :--- | :---: |
-| **状态与标签页** | `browser_status` | 查询连接状态、权限模式、急停状态与当前活动标签页 | 只读 |
-| | `browser_list_tabs` | 列出打开的标签页（自动标记黑名单或受保护系统页） | 只读 |
-| | `browser_open_tab` | 新建标签页并访问 `http(s)://` URL | 交互 |
-| | `browser_switch_tab` | 切换到指定标签页并置前窗口（受黑名单保护） | 交互 |
-| | `browser_close_tab` | 关闭指定标签页（受黑名单保护） | 交互 |
-| **页面导航** | `browser_navigate` | 导航当前/指定标签页到目标 URL 并等待加载完成 | 交互 |
-| | `browser_go_back` | 浏览器后退 | 交互 |
-| | `browser_go_forward` | 浏览器前进 | 交互 |
-| | `browser_reload` | 刷新当前页面（可选跳过缓存） | 交互 |
-| **多模态感知** | `browser_snapshot` | 生成结构化交互元素树（分配 `e1, e2...` 引用，穿透开放 Shadow DOM，**绝不回显密码框明文**） | 只读 |
-| | `browser_read_page` | 提取干净的页面标题与正文文本（支持分页） | 只读 |
-| | `browser_screenshot` | 捕获当前可见标签页并返回原生 MCP PNG/JPEG 图像 | 只读 |
-| **交互与自动登录** | `browser_click` | 按 `ref` 或选择器点击元素（自动滚动、完整 Pointer/Mouse 事件） | 交互 |
-| | `browser_type` | 向输入框/密码框/富文本输入文本（兼容 React/Vue/Angular，密码日志自动脱敏） | 交互 |
-| | `browser_fill_form` | **一键批量填表/自动登录**（支持文本、密码、复选框、单选、下拉框 + 提交） | 交互 |
-| | `browser_select` | 选择 `<select>` 下拉框选项 | 交互 |
-| | `browser_press_key` | 派发键盘按键与组合修饰键（`Enter` / `Tab` / `Escape` 等） | 交互 |
-| | `browser_hover` | 鼠标悬停触发下拉菜单或 Tooltip | 只读 |
-| | `browser_scroll` | 向上/下/顶/底或滚动到目标元素 | 只读 |
-| | `browser_wait_for` | 智能等待文本出现/消失、选择器就绪或固定延时 | 只读 |
+> 所有工具均采用强类型参数化设计，**零 `eval` / 零任意脚本执行**；涉及密码的字段永不回显且日志自动脱敏。
+
+#### 📑 状态与标签页（5）
+
+| 工具 | 说明 | 类型 |
+| :--- | :--- | :---: |
+| `browser_status` | 查询连接状态、权限模式、急停状态与活动标签页 | 只读 |
+| `browser_list_tabs` | 列出所有标签页，自动标注黑名单与受保护系统页 | 只读 |
+| `browser_open_tab` | 新建标签页并打开 `http(s)://` 网址 | 交互 |
+| `browser_switch_tab` | 切换到指定标签页并置前窗口（受黑名单保护） | 交互 |
+| `browser_close_tab` | 关闭指定标签页（受黑名单保护） | 交互 |
+
+#### 🧭 页面导航（4）
+
+| 工具 | 说明 | 类型 |
+| :--- | :--- | :---: |
+| `browser_navigate` | 导航至目标 `http(s)://` 网址并等待加载完成 | 交互 |
+| `browser_go_back` | 浏览器后退 | 交互 |
+| `browser_go_forward` | 浏览器前进 | 交互 |
+| `browser_reload` | 刷新当前页面（可选跳过缓存） | 交互 |
+
+#### 👁 多模态感知（3）
+
+| 工具 | 说明 | 类型 |
+| :--- | :--- | :---: |
+| `browser_snapshot` | 生成交互元素树并分配 `e1, e2...` 引用（穿透开放 Shadow DOM，密码框不回显明文） | 只读 |
+| `browser_read_page` | 提取页面标题与干净正文文本（支持分页） | 只读 |
+| `browser_screenshot` | 截取当前可见标签页，返回原生 MCP PNG/JPEG 图像 | 只读 |
+
+#### 🖱 交互与自动登录（8）
+
+| 工具 | 说明 | 类型 |
+| :--- | :--- | :---: |
+| `browser_click` | 按 `ref` 或选择器点击元素（自动滚动、派发完整 Pointer/Mouse 事件） | 交互 |
+| `browser_type` | 向输入框/密码框/富文本输入文本（兼容 React/Vue/Angular，密码自动脱敏） | 交互 |
+| `browser_fill_form` | 一键批量填表与自动登录（文本、密码、复选框、单选、下拉框 + 提交） | 交互 |
+| `browser_select` | 按值或显示文案选择 `<select>` 下拉项 | 交互 |
+| `browser_press_key` | 派发键盘按键与修饰键（`Enter` / `Tab` / `Escape` 等） | 交互 |
+| `browser_hover` | 鼠标悬停触发下拉菜单或 Tooltip | 只读 |
+| `browser_scroll` | 按方向/像素滚动页面，或滚动指定元素至视口 | 只读 |
+| `browser_wait_for` | 等待文字出现/消失、选择器就绪或固定延时 | 只读 |
 
 ---
 

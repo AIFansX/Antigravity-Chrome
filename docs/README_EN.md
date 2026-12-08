@@ -237,28 +237,47 @@ Antigravity-Chrome/
 
 ## 🧰 All 20 Structured MCP Tools
 
-| Category | Tool | Description | Access |
-| :--- | :--- | :--- | :---: |
-| **Status & Tabs** | `browser_status` | Connection status, permission mode, kill switch & active tab info | Read |
-| | `browser_list_tabs` | List open tabs with blocked/protected indicators | Read |
-| | `browser_open_tab` | Open a new tab at an `http(s)://` URL | Action |
-| | `browser_switch_tab` | Focus an existing tab (respects denylist) | Action |
-| | `browser_close_tab` | Close a tab by ID (respects denylist) | Action |
-| **Navigation** | `browser_navigate` | Navigate active/target tab to an `http(s)://` URL | Action |
-| | `browser_go_back` | Navigate back in tab history | Action |
-| | `browser_go_forward` | Navigate forward in tab history | Action |
-| | `browser_reload` | Reload tab (optional cache bypass) | Action |
-| **Observation** | `browser_snapshot` | Lightweight interactive DOM / accessibility tree with deterministic `e1, e2...` refs (traverses open Shadow DOM; **never echoes password plaintexts**) | Read |
-| | `browser_read_page` | Extract clean visible page text with pagination | Read |
-| | `browser_screenshot` | Capture visible viewport and return native MCP PNG/JPEG image | Read |
-| **Interaction & Auto-Login** | `browser_click` | Click by `ref` or CSS selector with full pointer/mouse events | Action |
-| | `browser_type` | Type into inputs, password fields, or `contenteditable` (React/Vue/Angular compatible; password values auto-redacted in audit logs) | Action |
-| | `browser_fill_form` | Batch-fill login/multi-field forms (text, password, checkbox, radio, select) and optionally submit | Action |
-| | `browser_select` | Select a `<select>` option by value or visible label | Action |
-| | `browser_press_key` | Dispatch keyboard key events and modifiers (`Enter`, `Tab`, `Escape`, etc.) | Action |
-| | `browser_hover` | Hover an element to reveal menus/tooltips | Read |
-| | `browser_scroll` | Scroll page by direction/pixels or scroll element into view | Read |
-| | `browser_wait_for` | Wait for text to appear/disappear, CSS selector match, or fixed delay | Read |
+> Every tool uses strict parameterized schemas with **zero `eval` / zero arbitrary JS execution**; password fields are never echoed and automatically redacted in audit logs.
+
+#### 📑 Status & Tabs (5)
+
+| Tool | Description | Access |
+| :--- | :--- | :---: |
+| `browser_status` | Inspect bridge connection, safety mode, kill switch & active tab | Read |
+| `browser_list_tabs` | List open tabs with denylist & protected-page indicators | Read |
+| `browser_open_tab` | Open a new tab at an `http(s)://` URL | Action |
+| `browser_switch_tab` | Focus an existing tab by ID (respects denylist) | Action |
+| `browser_close_tab` | Close a tab by ID (respects denylist) | Action |
+
+#### 🧭 Navigation (4)
+
+| Tool | Description | Access |
+| :--- | :--- | :---: |
+| `browser_navigate` | Navigate to an `http(s)://` URL and wait for page load | Action |
+| `browser_go_back` | Navigate back in tab history | Action |
+| `browser_go_forward` | Navigate forward in tab history | Action |
+| `browser_reload` | Reload the current tab (optional cache bypass) | Action |
+
+#### 👁 Multimodal Observation (3)
+
+| Tool | Description | Access |
+| :--- | :--- | :---: |
+| `browser_snapshot` | Interactive DOM tree with `e1, e2...` refs (open Shadow DOM; passwords never echoed) | Read |
+| `browser_read_page` | Extract clean visible page title & body text (paginated) | Read |
+| `browser_screenshot` | Capture visible viewport and return native MCP PNG/JPEG image | Read |
+
+#### 🖱 Interaction & Auto-Login (8)
+
+| Tool | Description | Access |
+| :--- | :--- | :---: |
+| `browser_click` | Click by `ref` or selector with full pointer/mouse event sequence | Action |
+| `browser_type` | Type into inputs/passwords/`contenteditable` (React/Vue/Angular safe, masked logs) | Action |
+| `browser_fill_form` | Batch-fill login & multi-field forms (text, password, checkbox, radio, select + submit) | Action |
+| `browser_select` | Select a `<select>` option by value or visible label | Action |
+| `browser_press_key` | Dispatch keyboard keys & modifiers (`Enter`, `Tab`, `Escape`, etc.) | Action |
+| `browser_hover` | Hover an element to reveal menus or tooltips | Read |
+| `browser_scroll` | Scroll page by direction/pixels or scroll target element into view | Read |
+| `browser_wait_for` | Wait for text to appear/disappear, selector match, or fixed delay | Read |
 
 ---
 
