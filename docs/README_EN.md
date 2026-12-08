@@ -35,12 +35,12 @@
 
 ## ✨ Overview
 
-**Antigravity-Chrome (Antigravity Net.Coffee Extension)** connects **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** to your live desktop Google Chrome—supporting tab management, interactive DOM snapshots, screenshots, form filling, and auto-login with a one-click Kill Switch and password-redacted local audit log.
+**Antigravity-Chrome (Antigravity Net.Coffee Extension)** connects **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** to your live desktop Google Chrome—automatically organizing AI-controlled tabs into a purple **`Antigravity` Tab Group** with a live glowing viewport border & automation banner, plus interactive DOM snapshots, screenshots, form filling, auto-login, a one-click Kill Switch, and password-redacted local audit logs.
 
 <p align="center">
-  <img src="assets/sidepanel-preview.svg" alt="Antigravity-Chrome Side Panel and On-Page HUD Preview" width="100%" />
+  <img src="assets/sidepanel-preview.svg" alt="Antigravity-Chrome Tab Group, Live Automation Banner, and Side Panel Preview" width="100%" />
 </p>
-<p align="center"><sub>Side Panel Control Center: Red Kill Switch · 3 Permission Modes · Domain Denylist · Password-Redacted Audit Log · Transparent On-Page HUD</sub></p>
+<p align="center"><sub>Visual Preview: Purple Antigravity Tab Group · Glowing Automation Viewport Border &amp; Top Banner · Connected Breathing Light &amp; Quick-Try Prompt · Kill Switch · Redacted Audit Log</sub></p>
 
 ---
 
@@ -175,7 +175,7 @@ Every upgrade request on `/bridge` passes **four mandatory checks**:
 4. **First-frame 256-bit Pairing Token**: Validated with `crypto.timingSafeEqual` within a strict 5-second authentication window.
 
 ### 4. Minimal MV3 Permissions & Zero Arbitrary Code Evaluation
-- **Never requests high-risk permissions**: Declares only `tabs`, `scripting`, `storage`, `sidePanel`, `alarms`—**never `debugger`, `cookies`, `downloads`, `history`, `bookmarks`, `nativeMessaging`, `userScripts`, or `management`**.
+- **Never requests high-risk permissions**: Declares only `tabs`, `tabGroups`, `scripting`, `storage`, `sidePanel`, `alarms`—**never `debugger`, `cookies`, `downloads`, `history`, `bookmarks`, `nativeMessaging`, `userScripts`, or `management`**.
 - **Zero dynamic code evaluation**: No `browser_eval`, no `eval()`, no `new Function()`. Every page action uses fixed parameterized DOM helpers in [dom-actions.js](../extension/background/dom-actions.js).
 - **Dual-layer protocol blocking**: Both server and extension hard-block `chrome://`, `chrome-extension://`, `edge://`, `file://`, `javascript:`, `data:`, `about:`, and `blob:`.
 - **Two-layer password protection**: `browser_snapshot` never echoes password field values (returns `masked: true` + `valueLength`), and local audit logs automatically redact password inputs to `•••••• (password)`—even when targeted only by snapshot `ref`.
@@ -222,7 +222,7 @@ Antigravity-Chrome/
 │   └── security-and-protocol.test.mjs # ✅ Live attack simulations + E2E MCP + static MV3 audit
 ├── scripts/
 │   └── generate-icons.mjs           #    Pure Node.js reproducible PNG icon generator
-├── docs/assets/                     #    Auditable vector SVG banner, architecture & UI diagrams
+├── docs/assets/                     #    Vector SVG banner, architecture/UI diagrams & setup screenshots
 ├── SECURITY.md                      #    Security architecture & audit guide
 └── CHROMEWEBSTORE.md                #    Chrome Web Store submission metadata & justifications
 ```

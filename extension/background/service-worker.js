@@ -14,6 +14,7 @@
  */
 import {
   injectedCheckWaitCondition,
+  injectedClearHud,
   injectedClick,
   injectedFillForm,
   injectedHover,
@@ -32,6 +33,8 @@ const DEFAULT_SETTINGS = {
   autoConnect: false,
   permissionMode: "full", // "full" | "confirm" | "readonly"
   showHud: true,
+  autoTabGroup: true,
+  dismissedQuickstart: false,
   denylist: [],
   uiLang: "auto", // "auto" | "zh" | "en"
 };
@@ -74,6 +77,12 @@ function sanitizeSettingsPatch(raw = {}) {
   }
   if (raw.showHud !== undefined) {
     clean.showHud = Boolean(raw.showHud);
+  }
+  if (raw.autoTabGroup !== undefined) {
+    clean.autoTabGroup = Boolean(raw.autoTabGroup);
+  }
+  if (raw.dismissedQuickstart !== undefined) {
+    clean.dismissedQuickstart = Boolean(raw.dismissedQuickstart);
   }
   if (Array.isArray(raw.denylist)) {
     clean.denylist = Array.from(
@@ -347,10 +356,84 @@ async function runInTab(tabId, func, args = []) {
   return first.result;
 }
 
-async function maybeShowHud(tabId, settings, text) {
-  if (!settings.showHud) return;
+const ANTIGRAVITY_GROUP_TITLE = "Antigravity";
+
+function resolveUiLang(settings) {
+  if (settings?.uiLang === "zh" || settings?.uiLang === "en") return settings.uiLang;
   try {
-    await runInTab(tabId, injectedShowHud, [text]);
+    const uiLocale = chrome.i18n?.getUILanguage?.() || "";
+    return uiLocale.toLowerCase().startsWith("zh") ? "zh" : "en";
+  } catch {
+    return "zh";
+  }
+}
+
+async function ensureAntigravityTabGroup(tabId, settings) {
+  if (!settings?.autoTabGroup || !Number.isInteger(tabId) || tabId <= 0) return null;
+  if (!chrome.tabs?.group) return null;
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (!tab || tab.pinned) return null; // Chrome cannot group pinned tabs
+
+    let targetGroupId = null;
+    if (chrome.tabGroups?.query) {
+      const groups = await chrome.tabGroups.query({
+        windowId: tab.windowId,
+        title: ANTIGRAVITY_GROUP_TITLE,
+      });
+      if (groups.length > 0) {
+        targetGroupId = groups[0].id;
+      }
+    }
+
+    if (targetGroupId != null) {
+      if (tab.groupId !== targetGroupId) {
+        await chrome.tabs.group({ groupId: targetGroupId, tabIds: [tabId] });
+      }
+      if (chrome.tabGroups?.update) {
+        await chrome.tabGroups.update(targetGroupId, {
+          title: ANTIGRAVITY_GROUP_TITLE,
+          color: "purple",
+          collapsed: false,
+        });
+      }
+      return targetGroupId;
+    }
+
+    const newGroupId = await chrome.tabs.group({
+      tabIds: [tabId],
+      createProperties: { windowId: tab.windowId },
+    });
+    if (chrome.tabGroups?.update) {
+      await chrome.tabGroups.update(newGroupId, {
+        title: ANTIGRAVITY_GROUP_TITLE,
+        color: "purple",
+        collapsed: false,
+      });
+    }
+    return newGroupId;
+  } catch {
+    return null;
+  }
+}
+
+async function maybeShowHud(tabId, settings, zhText, enText) {
+  if (!settings.showHud) return;
+  const lang = resolveUiLang(settings);
+  const action = lang === "en" ? enText || zhText : zhText || enText;
+  try {
+    await runInTab(tabId, injectedShowHud, [{ action, lang }]);
+  } catch {}
+}
+
+async function clearHudOnActiveTabs() {
+  try {
+    const tabs = await chrome.tabs.query({ active: true });
+    await Promise.all(
+      tabs
+        .filter((t) => t.id && isAllowedHttpUrl(t.url))
+        .map((t) => runInTab(t.id, injectedClearHud, []).catch(() => {}))
+    );
   } catch {}
 }
 
@@ -422,7 +505,9 @@ async function executeTool(tool, args = {}) {
       url: args.url,
       active: args.active !== false,
     });
+    await ensureAntigravityTabGroup(created.id, settings);
     const finalTab = args.waitForLoad === false ? created : await waitForTabComplete(created.id);
+    await maybeShowHud(finalTab.id, settings, "已打开新标签页", "Opened tab");
     return {
       ok: true,
       tabId: finalTab.id,
@@ -462,32 +547,41 @@ async function executeTool(tool, args = {}) {
     const denied = matchesDenylist(args.url, settings.denylist);
     if (denied) throw new Error(`Blocked by user domain denylist rule "${denied}".`);
 
+    await ensureAntigravityTabGroup(tab.id, settings);
     await chrome.tabs.update(tab.id, { url: args.url });
     const finalTab = args.waitForLoad === false ? await chrome.tabs.get(tab.id) : await waitForTabComplete(tab.id);
+    await maybeShowHud(finalTab.id, settings, "正在导航页面", "Navigated page");
     return { ok: true, tabId: finalTab.id, title: finalTab.title || "", url: finalTab.url || args.url };
   }
 
   if (tool === "browser_go_back") {
+    await ensureAntigravityTabGroup(tab.id, settings);
     await chrome.tabs.goBack(tab.id);
     const finalTab = await waitForTabComplete(tab.id, 10_000);
+    await maybeShowHud(finalTab.id, settings, "已返回上一页", "Navigated back");
     return { ok: true, tabId: finalTab.id, title: finalTab.title || "", url: finalTab.url || "" };
   }
 
   if (tool === "browser_go_forward") {
+    await ensureAntigravityTabGroup(tab.id, settings);
     await chrome.tabs.goForward(tab.id);
     const finalTab = await waitForTabComplete(tab.id, 10_000);
+    await maybeShowHud(finalTab.id, settings, "已前进下一页", "Navigated forward");
     return { ok: true, tabId: finalTab.id, title: finalTab.title || "", url: finalTab.url || "" };
   }
 
   if (tool === "browser_reload") {
     assertTabAccessible(tab, settings);
+    await ensureAntigravityTabGroup(tab.id, settings);
     await chrome.tabs.reload(tab.id, { bypassCache: Boolean(args.bypassCache) });
     const finalTab = await waitForTabComplete(tab.id, 15_000);
+    await maybeShowHud(finalTab.id, settings, "已刷新页面", "Reloaded page");
     return { ok: true, tabId: finalTab.id, title: finalTab.title || "", url: finalTab.url || "" };
   }
 
   // All page-inspection and DOM-interaction tools enforce strict http(s) + denylist check
   assertTabAccessible(tab, settings);
+  await ensureAntigravityTabGroup(tab.id, settings);
 
   if (tool === "browser_screenshot") {
     if (!tab.active) {
@@ -500,6 +594,7 @@ async function executeTool(tool, args = {}) {
       ...(format === "jpeg" ? { quality: Math.min(Math.max(Number(args.quality) || 85, 10), 100) } : {}),
     });
     const base64 = dataUrl.replace(/^data:image\/[a-z]+;base64,/, "");
+    await maybeShowHud(tab.id, settings, "已捕获页面截图", "Captured screenshot");
     return {
       ok: true,
       tabId: tab.id,
@@ -511,55 +606,60 @@ async function executeTool(tool, args = {}) {
   }
 
   if (tool === "browser_snapshot") {
-    await maybeShowHud(tab.id, settings, "Scanning page structure");
+    await maybeShowHud(tab.id, settings, "正在分析页面交互元素", "Scanning page structure");
     const res = await runInTab(tab.id, injectedSnapshot, [args]);
     return { ok: true, tabId: tab.id, ...res };
   }
 
   if (tool === "browser_read_page") {
-    await maybeShowHud(tab.id, settings, "Reading page text");
+    await maybeShowHud(tab.id, settings, "正在读取页面正文", "Reading page text");
     const res = await runInTab(tab.id, injectedReadPage, [args]);
     return { ok: true, tabId: tab.id, ...res };
   }
 
   if (tool === "browser_click") {
-    await maybeShowHud(tab.id, settings, `Click ${args.ref || args.selector}`);
+    const target = args.ref || args.selector;
+    await maybeShowHud(tab.id, settings, `点击元素 ${target}`, `Click ${target}`);
     const res = await runInTab(tab.id, injectedClick, [args]);
     return { ...res, tabId: tab.id };
   }
 
   if (tool === "browser_type") {
-    await maybeShowHud(tab.id, settings, `Type → ${args.ref || args.selector}`);
+    const target = args.ref || args.selector;
+    await maybeShowHud(tab.id, settings, `正在输入内容 → ${target}`, `Type → ${target}`);
     const res = await runInTab(tab.id, injectedType, [args]);
     return { ...res, tabId: tab.id };
   }
 
   if (tool === "browser_fill_form") {
-    await maybeShowHud(tab.id, settings, `Fill form (${args.fields?.length || 0} fields)`);
+    const count = args.fields?.length || 0;
+    await maybeShowHud(tab.id, settings, `正在填写表单（${count} 项）`, `Fill form (${count} fields)`);
     const res = await runInTab(tab.id, injectedFillForm, [args]);
     return { ...res, tabId: tab.id };
   }
 
   if (tool === "browser_select") {
-    await maybeShowHud(tab.id, settings, `Select → ${args.ref || args.selector}`);
+    const target = args.ref || args.selector;
+    await maybeShowHud(tab.id, settings, `选择下拉项 → ${target}`, `Select → ${target}`);
     const res = await runInTab(tab.id, injectedSelect, [args]);
     return { ...res, tabId: tab.id };
   }
 
   if (tool === "browser_press_key") {
-    await maybeShowHud(tab.id, settings, `Key ${args.key}`);
+    await maybeShowHud(tab.id, settings, `模拟按键 ${args.key}`, `Key ${args.key}`);
     const res = await runInTab(tab.id, injectedPressKey, [args]);
     return { ...res, tabId: tab.id };
   }
 
   if (tool === "browser_hover") {
-    await maybeShowHud(tab.id, settings, `Hover ${args.ref || args.selector}`);
+    const target = args.ref || args.selector;
+    await maybeShowHud(tab.id, settings, `悬停元素 ${target}`, `Hover ${target}`);
     const res = await runInTab(tab.id, injectedHover, [args]);
     return { ...res, tabId: tab.id };
   }
 
   if (tool === "browser_scroll") {
-    await maybeShowHud(tab.id, settings, "Scroll page");
+    await maybeShowHud(tab.id, settings, "滚动浏览页面", "Scroll page");
     const res = await runInTab(tab.id, injectedScroll, [args]);
     return { ...res, tabId: tab.id };
   }
@@ -742,6 +842,7 @@ async function triggerKillSwitch() {
     await waiter.resolve(false);
   }
   disconnectBridge("Kill Switch activated");
+  await clearHudOnActiveTabs();
   await chrome.alarms.clear(RECONNECT_ALARM);
   await saveSettings({ autoConnect: false });
   await updateRuntimeState({
@@ -831,6 +932,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         await saveSettings({ autoConnect: false });
         await chrome.alarms.clear(RECONNECT_ALARM);
         disconnectBridge("Disconnected by user");
+        await clearHudOnActiveTabs();
         await updateRuntimeState({ connected: false, connecting: false, lastError: "" });
         sendResponse({ ok: true });
         return;

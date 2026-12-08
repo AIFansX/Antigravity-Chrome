@@ -9,18 +9,24 @@
 </head>
 <body>
   <div class="app">
-    <header class="header">
+    <header id="app-header" class="header">
       <div class="brand">
-        <img src="../icons/icon-48.png" width="28" height="28" alt="Antigravity-Chrome icon" class="brand-icon">
-        <div>
+        <div class="brand-icon-wrap">
+          <img src="../icons/icon-48.png" width="34" height="34" alt="Antigravity-Chrome icon" class="brand-icon">
+          <span class="brand-live-ring" aria-hidden="true"></span>
+        </div>
+        <div class="brand-meta">
           <h1 class="brand-title">Antigravity-Chrome</h1>
           <p id="brand-sub" class="brand-sub">反重力 Net.Coffee 拓展版 · 仅本机回环</p>
         </div>
       </div>
       <div class="mini-actions">
-        <button id="btn-lang" type="button" class="btn btn-ghost" title="Switch language / 切换语言">EN</button>
+        <button id="btn-lang" type="button" class="btn btn-chip" title="Switch language / 切换语言">EN</button>
         <span id="status-pill" class="status-pill status-offline" role="status" aria-live="polite">
-          <span class="dot" aria-hidden="true"></span>
+          <span class="dot-wrap" aria-hidden="true">
+            <span class="dot-pulse"></span>
+            <span class="dot"></span>
+          </span>
           <span id="status-text">未连接</span>
         </span>
       </div>
@@ -28,11 +34,28 @@
 
     <section class="kill-bar" aria-label="Emergency Stop">
       <button id="btn-kill" type="button" class="btn btn-danger">
-        一键急停（立即切断 AI 控制）
+        <span class="btn-icon" aria-hidden="true">■</span>
+        <span id="lbl-kill-text">一键急停（立即切断 AI 控制）</span>
       </button>
-      <button id="btn-release-kill" type="button" class="btn btn-secondary hidden">
-        解除急停状态
+      <button id="btn-release-kill" type="button" class="btn btn-recover hidden">
+        <span class="btn-icon" aria-hidden="true">↻</span>
+        <span id="lbl-release-text">解除急停状态</span>
       </button>
+    </section>
+
+    <section id="quickstart-card" class="card card-success hidden" aria-live="polite">
+      <div class="card-header">
+        <div class="title-with-spark">
+          <span class="spark-icon" aria-hidden="true">✦</span>
+          <h2 id="lbl-qs-title">连接成功！马上试一试</h2>
+        </div>
+        <button id="btn-dismiss-qs" type="button" class="btn btn-icon-only" title="收起提示" aria-label="收起提示">×</button>
+      </div>
+      <p id="lbl-qs-desc" class="qs-desc">返回反重力客户端，直接输入下面这句话即可看到效果：</p>
+      <div id="qs-prompt-box" class="qs-prompt-box">你现在试着控制我Chrome浏览器，打开ip.net.coffee，看看我有哪些出口IP，以及延迟情况。</div>
+      <div class="btn-row">
+        <button id="btn-copy-prompt" type="button" class="btn btn-success-action">一键复制示例提示词</button>
+      </div>
     </section>
 
     <section id="approval-card" class="card card-warning hidden" aria-live="assertive">
@@ -48,11 +71,32 @@
       </div>
     </section>
 
-    <section class="card" aria-labelledby="sec-conn">
+    <section id="conn-card" class="card" aria-labelledby="sec-conn">
       <div class="card-header">
         <h2 id="sec-conn">本机 MCP 配对连接</h2>
-        <span class="badge">127.0.0.1</span>
+        <span class="badge badge-loopback">127.0.0.1</span>
       </div>
+
+      <div id="token-spotlight" class="token-spotlight token-spotlight--attention">
+        <div class="token-spotlight-head">
+          <label for="input-token" id="lbl-token" class="token-title">配对密钥（Pairing Token）</label>
+          <span id="badge-token-step" class="badge badge-step">必填 · 第 1 步</span>
+        </div>
+        <p id="lbl-token-hint" class="token-hint">粘贴反重力给你的 64 位配对密钥（或运行 <code>--print-token</code> 获取）</p>
+        <div class="input-with-btn">
+          <input id="input-token" type="password" autocomplete="off" spellcheck="false" placeholder="在此粘贴 64 位 Pairing Token...">
+          <button id="btn-toggle-token" type="button" class="btn btn-ghost">显示</button>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btn-connect" type="button" class="btn btn-primary">连接本机 MCP</button>
+        <button id="btn-disconnect" type="button" class="btn btn-secondary hidden">断开连接</button>
+      </div>
+
+      <p id="conn-error" class="error-text hidden" role="alert"></p>
+
+      <div class="divider"></div>
 
       <div class="field-grid">
         <label class="field">
@@ -68,30 +112,16 @@
         </label>
       </div>
 
-      <label class="field">
-        <span id="lbl-token">256-bit Pairing Token（通过 <code>--print-token</code> 获取）</span>
-        <div class="input-with-btn">
-          <input id="input-token" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴本机 MCP Server 的 Pairing Token">
-          <button id="btn-toggle-token" type="button" class="btn btn-ghost">显示</button>
-        </div>
-      </label>
-
       <label class="toggle-row">
         <span id="lbl-autoconnect">断线时自动尝试重连本机 MCP</span>
-        <input id="chk-autoconnect" type="checkbox" role="switch">
+        <input id="chk-autoconnect" type="checkbox" class="toggle-switch" role="switch">
       </label>
-
-      <p id="conn-error" class="error-text hidden" role="alert"></p>
-
-      <div class="btn-row">
-        <button id="btn-connect" type="button" class="btn btn-primary">连接本机 MCP</button>
-        <button id="btn-disconnect" type="button" class="btn btn-secondary hidden">断开连接</button>
-      </div>
     </section>
 
     <section class="card" aria-labelledby="sec-guard">
       <div class="card-header">
-        <h2 id="sec-guard">安全策略与权限护栏</h2>
+        <h2 id="sec-guard">自动化体验与安全护栏</h2>
+        <span id="badge-guard" class="badge badge-accent">MV3 沙箱</span>
       </div>
 
       <label class="field">
@@ -104,8 +134,16 @@
       </label>
 
       <label class="toggle-row">
-        <span id="lbl-hud">操作页面时显示右上角 AI 提示角标</span>
-        <input id="chk-hud" type="checkbox" role="switch" checked>
+        <span class="toggle-label-group">
+          <span id="lbl-tabgroup">自动归入「Antigravity」专属标签组</span>
+          <span class="tag-pill-purple">Antigravity</span>
+        </span>
+        <input id="chk-tabgroup" type="checkbox" class="toggle-switch" role="switch" checked>
+      </label>
+
+      <label class="toggle-row">
+        <span id="lbl-hud">操作页面时显示窗口光晕边框与顶部横幅提示</span>
+        <input id="chk-hud" type="checkbox" class="toggle-switch" role="switch" checked>
       </label>
 
       <label class="field">
@@ -131,6 +169,7 @@
     </section>
 
     <footer class="footer">
+      <button id="btn-show-qs" type="button" class="link-btn hidden">✦ 查看新手体验提示词</button>
       <p id="footer-text">安全硬边界：零 Shell · 零文件写入 · 零动态求值 · 零公网穿透 · 零自动热更新</p>
     </footer>
   </div>

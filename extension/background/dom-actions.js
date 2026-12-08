@@ -8,44 +8,98 @@
  */
 
 /**
- * Show a subtle non-intrusive HUD badge inside an isolated Shadow DOM
- * so the user always sees when AI is interacting with the active page.
+ * Show a sleek Antigravity automation viewport glow border + top-center banner
+ * inside an isolated closed Shadow DOM so the user clearly sees when Antigravity
+ * is automating the current window without blocking clicks or page layout.
  */
-export function injectedShowHud(label) {
+export function injectedShowHud(payload) {
   const HOST_ID = "__chrome_mcp_pilot_hud__";
+  const opts = typeof payload === "string" ? { action: payload, lang: "zh" } : payload || {};
+  const lang = opts.lang === "en" ? "en" : "zh";
+  const action = String(opts.action || (lang === "zh" ? "自动化执行中" : "Active"));
+  const bannerTitle =
+    lang === "zh" ? "当前窗口正在由 Antigravity 自动化操作" : "Automated by Antigravity";
+
   let host = document.getElementById(HOST_ID);
   if (!host) {
     host = document.createElement("div");
     host.id = HOST_ID;
     host.style.cssText =
-      "position:fixed;top:12px;right:12px;z-index:2147483647;pointer-events:none;";
+      "position:fixed;inset:0;z-index:2147483647;pointer-events:none;transition:opacity 260ms ease;opacity:0;";
     const shadow = host.attachShadow({ mode: "closed" });
-    const box = document.createElement("div");
-    box.style.cssText =
-      "font:600 12px/1.3 system-ui,-apple-system,sans-serif;color:#f8fafc;background:rgba(15,23,42,0.92);" +
-      "border:1px solid rgba(56,189,248,0.65);border-radius:999px;padding:6px 12px;" +
-      "box-shadow:0 6px 20px rgba(0,0,0,0.28);display:flex;align-items:center;gap:7px;transition:opacity 200ms ease;";
-    const dot = document.createElement("span");
-    dot.style.cssText =
-      "width:8px;height:8px;border-radius:50%;background:#34d399;display:inline-block;";
-    const text = document.createElement("span");
-    text.id = "msg";
-    box.append(dot, text);
-    shadow.appendChild(box);
-    host.__mcpText = text;
-    host.__mcpBox = box;
+
+    const style = document.createElement("style");
+    style.textContent = [
+      "@keyframes agyHudPulse{0%,100%{box-shadow:inset 0 0 0 3px rgba(129,140,248,0.88),inset 0 0 26px rgba(56,189,248,0.22);}50%{box-shadow:inset 0 0 0 3px rgba(168,85,247,0.95),inset 0 0 34px rgba(168,85,247,0.3);}}",
+      "@keyframes agyDotBreathe{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(52,211,153,0.75);}50%{transform:scale(1.12);box-shadow:0 0 0 6px rgba(52,211,153,0);}}",
+      ".frame{position:fixed;inset:0;pointer-events:none;border-radius:4px;animation:agyHudPulse 2.4s ease-in-out infinite;}",
+      ".pill-wrap{position:fixed;top:10px;left:50%;transform:translateX(-50%);pointer-events:none;max-width:calc(100vw - 24px);}",
+      ".pill{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;" +
+        "background:linear-gradient(135deg,rgba(11,16,36,0.93),rgba(23,29,62,0.92));" +
+        "backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);" +
+        "border:1px solid rgba(139,92,246,0.68);" +
+        "box-shadow:0 10px 28px rgba(11,16,36,0.36),0 0 0 1px rgba(56,189,248,0.22) inset;" +
+        "color:#f8fafc;font:600 12px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;white-space:nowrap;}",
+      ".orb{width:8px;height:8px;border-radius:50%;background:#34d399;flex-shrink:0;animation:agyDotBreathe 1.8s ease-in-out infinite;}",
+      ".spark{color:#a78bfa;font-size:13px;line-height:1;}",
+      ".title{letter-spacing:0.01em;}",
+      ".sep{width:1px;height:12px;background:rgba(148,163,184,0.35);}",
+      ".act{color:#7dd3fc;font-weight:500;max-width:220px;overflow:hidden;text-overflow:ellipsis;}",
+    ].join("");
+
+    const frame = document.createElement("div");
+    frame.className = "frame";
+
+    const pillWrap = document.createElement("div");
+    pillWrap.className = "pill-wrap";
+
+    const pill = document.createElement("div");
+    pill.className = "pill";
+
+    const orb = document.createElement("span");
+    orb.className = "orb";
+
+    const spark = document.createElement("span");
+    spark.className = "spark";
+    spark.textContent = "✦";
+
+    const titleEl = document.createElement("span");
+    titleEl.className = "title";
+
+    const sep = document.createElement("span");
+    sep.className = "sep";
+
+    const actEl = document.createElement("span");
+    actEl.className = "act";
+
+    pill.append(orb, spark, titleEl, sep, actEl);
+    pillWrap.appendChild(pill);
+    shadow.append(style, frame, pillWrap);
+
+    host.__mcpTitle = titleEl;
+    host.__mcpAction = actEl;
     (document.documentElement || document.body)?.appendChild(host);
   }
-  if (host.__mcpText) {
-    host.__mcpText.textContent = `Antigravity-Chrome · ${String(label || "Active")}`;
-  }
-  if (host.__mcpBox) {
-    host.__mcpBox.style.opacity = "1";
-  }
+
+  if (host.__mcpTitle) host.__mcpTitle.textContent = bannerTitle;
+  if (host.__mcpAction) host.__mcpAction.textContent = action;
+
+  host.style.opacity = "1";
   clearTimeout(host.__mcpTimer);
   host.__mcpTimer = setTimeout(() => {
-    if (host.__mcpBox) host.__mcpBox.style.opacity = "0";
-  }, 1800);
+    host.style.opacity = "0";
+  }, 5500);
+}
+
+/**
+ * Immediately remove the Antigravity automation HUD overlay (e.g. on Kill Switch or Disconnect).
+ */
+export function injectedClearHud() {
+  const host = document.getElementById("__chrome_mcp_pilot_hud__");
+  if (host) {
+    clearTimeout(host.__mcpTimer);
+    host.remove();
+  }
 }
 
 /**

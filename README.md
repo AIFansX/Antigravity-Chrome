@@ -35,12 +35,12 @@
 
 ## ✨ 项目简介
 
-**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 让 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 等 MCP 智能体安全连接你正在使用的本地 Google Chrome——支持标签页管理、交互元素快照、截图、表单填写与自动登录，并提供侧边栏一键急停与本地脱敏审计。
+**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 让 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 等 MCP 智能体安全连接你正在使用的本地 Google Chrome——自动将受控网页归入紫色 **`Antigravity` 专属标签组**并显示窗口光晕与顶部自动化横幅提示，支持交互元素快照、截图、表单填写、自动登录、一键急停与本地脱敏审计。
 
 <p align="center">
-  <img src="docs/assets/sidepanel-preview.svg" alt="Antigravity-Chrome 侧边栏控制台与页面操作角标预览" width="100%" />
+  <img src="docs/assets/sidepanel-preview.svg" alt="Antigravity-Chrome 紫色专属标签组、实时自动化横幅与侧边栏控制台预览" width="100%" />
 </p>
-<p align="center"><sub>可视化控制台预览：顶部红色一键急停 · 三档安全模式 · 域名黑名单 · 密码自动脱敏日志 · 网页右上角透明操作角标</sub></p>
+<p align="center"><sub>可视化控制台预览：紫色 Antigravity 专属标签组 · 窗口光晕边框与顶部自动化横幅 · 连接成功呼吸灯与新手体验提示词 · 一键急停 · 密码脱敏审计</sub></p>
 
 ---
 
@@ -176,7 +176,7 @@ node server/index.mjs --print-token
 4. **首帧 256-bit Pairing Token + 5 秒超时**：连接后必须首帧发送 64 位随机十六进制密钥，服务端使用 `crypto.timingSafeEqual` 恒定时间比对，失败或超时立即强制断开。
 
 ### 4. 最小权限 Manifest V3 & 零任意脚本执行
-- **绝不申请高危权限**：[extension/manifest.json](extension/manifest.json) 仅申请 `tabs`、`scripting`、`storage`、`sidePanel`、`alarms`，**绝不申请 `debugger`、`cookies`、`downloads`、`history`、`bookmarks`、`nativeMessaging`、`userScripts`、`management`**。
+- **绝不申请高危权限**：[extension/manifest.json](extension/manifest.json) 仅申请 `tabs`、`tabGroups`、`scripting`、`storage`、`sidePanel`、`alarms`，**绝不申请 `debugger`、`cookies`、`downloads`、`history`、`bookmarks`、`nativeMessaging`、`userScripts`、`management`**。
 - **零动态代码求值**：不提供 `browser_eval`，全仓库无 `eval()` / `new Function()`。所有页面操控全部基于 [dom-actions.js](extension/background/dom-actions.js) 中预定义的固定参数化 DOM 原语。
 - **双层危险协议拦截**：服务端与扩展均硬编码阻断 `chrome://`、`chrome-extension://`、`edge://`、`file://`、`javascript:`、`data:`、`about:`、`blob:`。
 - **密码双层保护**：`browser_snapshot` **永不回显密码框明文**（仅返回 `masked: true` 与 `valueLength`）；本地审计日志结合 DOM 返回的 `isPassword` 标志，**即使按 `ref` 输入密码也 100% 自动脱敏为 `•••••• (password)`**，绝不落盘明文密码。
@@ -225,7 +225,7 @@ Antigravity-Chrome/
 │   └── generate-icons.mjs           #    纯 Node.js 可复现 PNG 图标生成脚本
 ├── docs/
 │   ├── README_EN.md                 #    完整英文文档
-│   └── assets/                      #    矢量 Banner、架构图、侧边栏预览图（全 SVG 可审计）
+│   └── assets/                      #    矢量 Banner、架构图、侧边栏预览图与安装示意截图
 ├── SECURITY.md                      #    安全架构与审计白皮书
 └── CHROMEWEBSTORE.md                #    Chrome Web Store 提审元数据与权限说明
 ```

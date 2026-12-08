@@ -61,6 +61,7 @@ Chinese (Simplified) / English
 | `scripting` | permissions | Required to read structured interactive elements and perform user-requested clicks, form inputs, and scrolling on authorized HTTP(S) web pages without requesting the privileged debugger permission. |
 | `storage` | permissions | Required to persist user settings (local port, pairing token, safety mode, domain denylist) and local masked activity logs exclusively on the user's device. |
 | `sidePanel` | permissions | Required to display the always-accessible safety control panel containing the Kill Switch, pairing controls, approval prompts, and real-time audit log. |
+| `tabGroups` | permissions | Required to group AI-controlled tabs into a clearly labeled purple `Antigravity` tab group so users can visually distinguish automated tabs at a glance. |
 | `alarms` | permissions | Required to maintain optional auto-reconnect health checks with the user's local loopback companion server. |
 | `http://*/*`, `https://*/*` | host_permissions | Required so the user can instruct their local AI assistant to inspect and interact with any HTTP(S) web page they work on, while strictly excluding privileged browser and local file schemes. |
 

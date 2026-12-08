@@ -1,159 +1,317 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img" aria-label="Antigravity-Chrome Browser and Side Panel UI Preview">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-label="Antigravity-Chrome 专属标签组、实时自动化横幅与全新侧边栏预览">
   <defs>
-    <linearGradient id="frameBg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b1120"/>
-      <stop offset="100%" stop-color="#0f172a"/>
+    <linearGradient id="stageBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070b18"/>
+      <stop offset="50%" stop-color="#0d1428"/>
+      <stop offset="100%" stop-color="#121836"/>
     </linearGradient>
-    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
-      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    <radialGradient id="stageGlowA" cx="25%" cy="18%" r="48%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#070b18" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="stageGlowB" cx="82%" cy="82%" r="44%">
+      <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#070b18" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="agyPrism" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="40%" stop-color="#22d3ee"/>
+      <stop offset="75%" stop-color="#818cf8"/>
+      <stop offset="100%" stop-color="#c084fc"/>
+    </linearGradient>
+    <linearGradient id="viewportBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="hudBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1024" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#1b2148" stop-opacity="0.94"/>
+    </linearGradient>
+    <linearGradient id="shimmerLine" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#3b82f6"/>
+      <stop offset="35%" stop-color="#22d3ee"/>
+      <stop offset="70%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="killGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="100%" stop-color="#b91c1c"/>
+    </linearGradient>
+    <linearGradient id="copyBtnGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#059669"/>
+      <stop offset="100%" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="qsCardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#092723"/>
+      <stop offset="55%" stop-color="#0f2136"/>
+      <stop offset="100%" stop-color="#191938"/>
+    </linearGradient>
+    <linearGradient id="toggleOn" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#8b5cf6"/>
+    </linearGradient>
+    <filter id="winShadow" x="-8%" y="-8%" width="116%" height="122%">
+      <feDropShadow dx="0" dy="18" stdDeviation="20" flood-color="#000000" flood-opacity="0.58"/>
+    </filter>
+    <filter id="hudShadow" x="-12%" y="-25%" width="124%" height="180%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#020617" flood-opacity="0.55"/>
+    </filter>
+    <filter id="softGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge>
+        <feMergeNode in="b"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
     </filter>
   </defs>
 
-  <rect width="1200" height="580" rx="18" fill="url(#frameBg)"/>
-  <rect x="1" y="1" width="1198" height="578" rx="17" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+  <!-- Backdrop -->
+  <rect width="1200" height="660" rx="22" fill="url(#stageBg)"/>
+  <rect width="1200" height="660" rx="22" fill="url(#stageGlowA)"/>
+  <rect width="1200" height="660" rx="22" fill="url(#stageGlowB)"/>
+  <rect x="1" y="1" width="1198" height="658" rx="21" fill="none" stroke="#334155" stroke-opacity="0.55" stroke-width="1.5"/>
 
-  <!-- Browser Window Frame -->
-  <g transform="translate(28, 24)" filter="url(#shadow)">
-    <rect width="1144" height="532" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <!-- Chrome Browser Window -->
+  <g transform="translate(26, 22)" filter="url(#winShadow)">
+    <rect width="1148" height="616" rx="16" fill="#0d1324" stroke="#334155" stroke-width="1.4"/>
 
-    <!-- Top Chrome Bar -->
-    <rect width="1144" height="44" rx="14" fill="#1e293b"/>
-    <rect y="30" width="1144" height="14" fill="#1e293b"/>
-    <circle cx="22" cy="22" r="6" fill="#ef4444"/>
-    <circle cx="42" cy="22" r="6" fill="#f59e0b"/>
-    <circle cx="62" cy="22" r="6" fill="#22c55e"/>
+    <!-- Chrome Tab Strip (with Antigravity Purple Tab Group!) -->
+    <path d="M 16 0 H 1132 Q 1148 0 1148 16 V 42 H 0 V 16 Q 0 0 16 0 Z" fill="#131b31"/>
 
+    <!-- Traffic Lights -->
+    <circle cx="22" cy="21" r="5.5" fill="#ef4444"/>
+    <circle cx="40" cy="21" r="5.5" fill="#f59e0b"/>
+    <circle cx="58" cy="21" r="5.5" fill="#22c55e"/>
+
+    <!-- Normal User Tab (Uncontrolled) -->
+    <rect x="82" y="9" width="166" height="28" rx="8" fill="#1a2440" fill-opacity="0.65"/>
+    <circle cx="98" cy="23" r="5" fill="#64748b"/>
+    <text x="110" y="27" fill="#94a3b8" font-family="system-ui,-apple-system,sans-serif" font-size="11.5">企业工作台 · SSO 已登录</text>
+
+    <!-- Antigravity Purple Tab Group Pill + Underline -->
+    <rect x="258" y="10" width="84" height="24" rx="7" fill="#9333ea"/>
+    <text x="300" y="26" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="700">Antigravity</text>
+    <!-- Active Tab inside Antigravity Group -->
+    <path d="M 348 14 Q 348 7 355 7 H 584 Q 591 7 591 14 V 42 H 348 Z" fill="#1c2541"/>
+    <rect x="258" y="38" width="333" height="3" rx="1.5" fill="#a855f7"/>
+    <circle cx="366" cy="24" r="5" fill="#22d3ee"/>
+    <text x="378" y="28" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600">ip.net.coffee — 全球出口 IP 与延迟检测</text>
+
+    <!-- Second Tab in Group -->
+    <rect x="598" y="10" width="128" height="26" rx="7" fill="#1a2440" fill-opacity="0.7"/>
+    <circle cx="614" cy="23" r="4.5" fill="#818cf8"/>
+    <text x="625" y="27" fill="#cbd5e1" font-family="system-ui,-apple-system,sans-serif" font-size="11">GitHub · Repo</text>
+    <rect x="591" y="38" width="135" height="3" rx="1.5" fill="#a855f7"/>
+
+    <!-- Chrome Toolbar / Omnibox -->
+    <rect y="42" width="1148" height="42" fill="#1c2541"/>
+    <line x1="0" y1="84" x2="1148" y2="84" stroke="#2d3a5c" stroke-width="1"/>
+    <!-- Nav arrows -->
+    <text x="20" y="67" fill="#64748b" font-family="system-ui,sans-serif" font-size="15">←  →  ↻</text>
     <!-- URL Bar -->
-    <rect x="96" y="9" width="660" height="26" rx="13" fill="#0f172a" stroke="#334155"/>
-    <text x="116" y="26" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="12">https://console.your-company.internal/dashboard</text>
+    <rect x="92" y="50" width="668" height="26" rx="13" fill="#0d1324" stroke="#334155"/>
+    <circle cx="110" cy="63" r="4" fill="#34d399"/>
+    <text x="122" y="67" fill="#e2e8f0" font-family="ui-monospace,SFMono-Regular,Consolas,monospace" font-size="12">https://ip.net.coffee</text>
+    <rect x="652" y="54" width="98" height="18" rx="9" fill="#2e1065" stroke="#a855f7" stroke-opacity="0.6"/>
+    <text x="701" y="66.5" text-anchor="middle" fill="#d8b4fe" font-family="system-ui,sans-serif" font-size="10" font-weight="700">✦ Antigravity 组</text>
 
-    <!-- Toolbar Extension Icon with ON badge -->
-    <g transform="translate(1062, 8)">
-      <rect width="28" height="28" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
-      <circle cx="14" cy="14" r="7" fill="none" stroke="#38bdf8" stroke-width="2"/>
-      <circle cx="14" cy="14" r="3" fill="#34d399"/>
-      <rect x="14" y="16" width="22" height="13" rx="4" fill="#16a34a"/>
-      <text x="25" y="25.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.5" font-weight="800">ON</text>
+    <!-- Pinned New Antigravity Icon in Chrome Toolbar -->
+    <g transform="translate(1070, 49)">
+      <rect width="28" height="28" rx="7.5" fill="#0b1024" stroke="url(#agyPrism)" stroke-width="1.3"/>
+      <path d="M 8.5 19.5 Q 11.2 11.5 14 7 Q 16.8 11.5 19.5 19.5" fill="none" stroke="url(#agyPrism)" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M 10.6 15.6 Q 14 13.8 17.4 15.6" fill="none" stroke="url(#agyPrism)" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M 9.2 22.4 Q 14 23.8 18.8 22.4" fill="none" stroke="#34d399" stroke-width="1.4" stroke-linecap="round"/>
+      <circle cx="21" cy="7.5" r="1.7" fill="#ffffff"/>
+      <!-- Green ON Badge -->
+      <rect x="15" y="16" width="22" height="12.5" rx="4" fill="#16a34a"/>
+      <text x="26" y="25" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8" font-weight="800">ON</text>
     </g>
 
-    <!-- Left: Active Web Page Area -->
-    <g transform="translate(0, 44)">
-      <rect width="748" height="488" fill="#111827"/>
-      <line x1="748" y1="0" x2="748" y2="488" stroke="#334155" stroke-width="1.5"/>
+    <!-- ==================== LEFT: CONTROLLED WEB VIEWPORT ==================== -->
+    <g transform="translate(0, 84)">
+      <rect width="748" height="532" fill="#0b1120"/>
 
-      <!-- Simulated Web App Header -->
-      <rect x="28" y="28" width="240" height="18" rx="4" fill="#1e293b"/>
-      <text x="36" y="41" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="700">Enterprise SaaS Workspace (Logged In)</text>
+      <!-- Glowing Antigravity Automation Border Frame -->
+      <rect x="2.5" y="2.5" width="743" height="527" rx="4" fill="none" stroke="url(#viewportBorder)" stroke-width="3.5" opacity="0.92"/>
+      <rect x="6" y="6" width="736" height="520" rx="3" fill="none" stroke="#818cf8" stroke-opacity="0.22" stroke-width="6"/>
 
-      <!-- On-Page Transparent HUD Indicator -->
-      <g transform="translate(462, 18)">
-        <rect width="268" height="32" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.8" stroke-width="1.3"/>
-        <circle cx="18" cy="16" r="4.5" fill="#34d399"/>
-        <text x="30" y="20" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Antigravity-Chrome · Fill form (2)</text>
+      <!-- Top-Center Glassmorphic Automation Banner HUD -->
+      <g transform="translate(132, 14)" filter="url(#hudShadow)">
+        <rect width="484" height="34" rx="17" fill="url(#hudBg)" stroke="#8b5cf6" stroke-opacity="0.78" stroke-width="1.3"/>
+        <circle cx="20" cy="17" r="4.5" fill="#34d399"/>
+        <circle cx="20" cy="17" r="8.5" fill="#34d399" fill-opacity="0.26"/>
+        <text x="35" y="21.5" fill="#c4b5fd" font-family="system-ui,sans-serif" font-size="13" font-weight="700">✦</text>
+        <text x="51" y="21.5" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="700">当前窗口正在由 Antigravity 自动化操作</text>
+        <line x1="292" y1="10" x2="292" y2="24" stroke="#64748b" stroke-opacity="0.5"/>
+        <text x="304" y="21.5" fill="#7dd3fc" font-family="system-ui,-apple-system,sans-serif" font-size="11.5" font-weight="600">正在读取出口 IP 与延迟</text>
       </g>
 
-      <!-- Simulated Login / Action Card with ref tags -->
-      <g transform="translate(124, 96)">
-        <rect width="480" height="310" rx="12" fill="#1e293b" stroke="#334155"/>
-        <text x="28" y="42" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Workspace Portal Sign-In / Form</text>
-        <text x="28" y="64" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">Deterministic element refs assigned by browser_snapshot</text>
+      <!-- Simulated ip.net.coffee Live Page -->
+      <g transform="translate(36, 70)">
+        <text x="0" y="22" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="22" font-weight="800">ip.net.coffee</text>
+        <text x="150" y="21" fill="#64748b" font-family="system-ui,sans-serif" font-size="12.5">多线路出口 IP 与全球节点延迟实时探测</text>
 
-        <!-- Field 1 -->
-        <text x="28" y="100" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Account Email</text>
-        <rect x="28" y="108" width="424" height="36" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
-        <text x="42" y="131" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="12.5">alice@net.coffee</text>
-        <rect x="412" y="96" width="32" height="18" rx="5" fill="#0284c7"/>
-        <text x="428" y="109" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">e1</text>
+        <!-- 2x2 Exit IP Cards -->
+        <!-- Card 1 -->
+        <g transform="translate(0, 44)">
+          <rect width="328" height="120" rx="12" fill="#131c33" stroke="#38bdf8" stroke-opacity="0.45"/>
+          <text x="16" y="26" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">直连国内出口 (Direct CN)</text>
+          <rect x="252" y="12" width="60" height="20" rx="10" fill="#064e3b"/>
+          <text x="282" y="25.5" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="11" font-weight="700">24 ms</text>
+          <text x="16" y="64" fill="#f8fafc" font-family="ui-monospace,monospace" font-size="20" font-weight="700">116.228.xxx.xx</text>
+          <text x="16" y="92" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="11.5">中国 上海 · 电信 AS4134</text>
+          <rect x="292" y="90" width="24" height="16" rx="4" fill="#0284c7"/>
+          <text x="304" y="101.5" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">e1</text>
+        </g>
 
-        <!-- Field 2 (Password Masked) -->
-        <text x="28" y="170" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Password (Never Echoed · Audit Redacted)</text>
-        <rect x="28" y="178" width="424" height="36" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.4"/>
-        <text x="42" y="201" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="14">••••••••••••</text>
-        <rect x="412" y="166" width="32" height="18" rx="5" fill="#059669"/>
-        <text x="428" y="179" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">e2</text>
+        <!-- Card 2 -->
+        <g transform="translate(348, 44)">
+          <rect width="328" height="120" rx="12" fill="#131c33" stroke="#a855f7" stroke-opacity="0.48"/>
+          <text x="16" y="26" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11.5" font-weight="600">国际代理出口 (Global Proxy)</text>
+          <rect x="252" y="12" width="60" height="20" rx="10" fill="#064e3b"/>
+          <text x="282" y="25.5" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="11" font-weight="700">42 ms</text>
+          <text x="16" y="64" fill="#f8fafc" font-family="ui-monospace,monospace" font-size="20" font-weight="700">45.142.xxx.xx</text>
+          <text x="16" y="92" fill="#c4b5fd" font-family="system-ui,sans-serif" font-size="11.5">新加坡 · Cloudflare / BGP</text>
+          <rect x="292" y="90" width="24" height="16" rx="4" fill="#7c3aed"/>
+          <text x="304" y="101.5" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="9.5" font-weight="700">e2</text>
+        </g>
 
-        <!-- Submit Button -->
-        <rect x="28" y="238" width="424" height="40" rx="8" fill="#0284c7"/>
-        <text x="240" y="263" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700">Sign In &amp; Continue</text>
-        <rect x="412" y="226" width="32" height="18" rx="5" fill="#7c3aed"/>
-        <text x="428" y="239" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">e3</text>
+        <!-- Latency Matrix Card -->
+        <g transform="translate(0, 184)">
+          <rect width="676" height="196" rx="12" fill="#131c33" stroke="#334155"/>
+          <text x="18" y="30" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="13" font-weight="700">主流站点连通性与延迟测速</text>
+
+          <!-- Row 1 -->
+          <rect x="18" y="48" width="204" height="56" rx="9" fill="#0d1427" stroke="#1e293b"/>
+          <text x="32" y="70" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Google / Gemini</text>
+          <text x="32" y="91" fill="#34d399" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">● 48 ms</text>
+
+          <!-- Row 2 -->
+          <rect x="236" y="48" width="204" height="56" rx="9" fill="#0d1427" stroke="#1e293b"/>
+          <text x="250" y="70" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12" font-weight="600">GitHub</text>
+          <text x="250" y="91" fill="#34d399" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">● 63 ms</text>
+
+          <!-- Row 3 -->
+          <rect x="454" y="48" width="204" height="56" rx="9" fill="#0d1427" stroke="#1e293b"/>
+          <text x="468" y="70" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Cloudflare</text>
+          <text x="468" y="91" fill="#38bdf8" font-family="ui-monospace,monospace" font-size="12.5" font-weight="700">● 31 ms</text>
+
+          <!-- Status Bar -->
+          <rect x="18" y="122" width="640" height="54" rx="9" fill="#0b1224" stroke="#38bdf8" stroke-opacity="0.35"/>
+          <text x="34" y="145" fill="#7dd3fc" font-family="system-ui,sans-serif" font-size="12" font-weight="700">✦ Antigravity 正在直接复用你本机真实 Chrome 代理与登录态</text>
+          <text x="34" y="164" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="11">无需 --remote-debugging-port · 自动归入紫色 Antigravity 标签组 · 密码框永不回显</text>
+        </g>
       </g>
 
-      <text x="28" y="462" fill="#64748b" font-family="system-ui,sans-serif" font-size="11.5">
-        Visual transparency: every AI action shows a non-intrusive Shadow DOM badge &amp; logs locally in the Side Panel.
-      </text>
+      <line x1="748" y1="0" x2="748" y2="532" stroke="#2d3a5c" stroke-width="1.5"/>
     </g>
 
-    <!-- Right: Antigravity-Chrome Side Panel -->
-    <g transform="translate(748, 44)">
-      <rect width="396" height="488" fill="#0f172a"/>
+    <!-- ==================== RIGHT: REDESIGNED SIDE PANEL ==================== -->
+    <g transform="translate(748, 84)">
+      <rect width="400" height="532" fill="#0a0f1f"/>
 
-      <!-- Panel Header -->
-      <g transform="translate(16, 14)">
-        <rect width="26" height="26" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
-        <circle cx="13" cy="13" r="6" fill="none" stroke="#38bdf8" stroke-width="2"/>
-        <circle cx="13" cy="13" r="2.5" fill="#34d399"/>
-        <text x="36" y="12" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700">Antigravity-Chrome</text>
-        <text x="36" y="26" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10">反重力 Net.Coffee 拓展版 · 127.0.0.1</text>
+      <!-- Elevated Glass Header Card with Breathing Light & Shimmer Bar -->
+      <g transform="translate(14, 12)">
+        <rect width="372" height="56" rx="13" fill="#11182d" stroke="#10b981" stroke-opacity="0.45" stroke-width="1.2"/>
+        <!-- Bottom Prism Shimmer Line -->
+        <rect x="10" y="53.5" width="352" height="2.5" rx="1.25" fill="url(#shimmerLine)"/>
 
-        <rect x="260" y="2" width="30" height="22" rx="6" fill="#1e293b" stroke="#334155"/>
-        <text x="275" y="17" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="10" font-weight="600">EN</text>
+        <!-- Mini Antigravity Icon + Green Live Halo -->
+        <g transform="translate(11, 10)">
+          <rect x="-2" y="-2" width="36" height="36" rx="11" fill="none" stroke="#34d399" stroke-opacity="0.65" stroke-width="1.4"/>
+          <rect width="32" height="32" rx="9" fill="#0b1024" stroke="url(#agyPrism)" stroke-width="1.2"/>
+          <path d="M 9.5 22.5 Q 12.5 13 16 7.5 Q 19.5 13 22.5 22.5" fill="none" stroke="url(#agyPrism)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M 12 18 Q 16 15.8 20 18" fill="none" stroke="url(#agyPrism)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 10.5 26 Q 16 27.6 21.5 26" fill="none" stroke="#34d399" stroke-width="1.5" stroke-linecap="round"/>
+          <circle cx="24" cy="8.5" r="1.9" fill="#ffffff"/>
+        </g>
 
-        <rect x="296" y="2" width="68" height="22" rx="11" fill="#052e16" stroke="#16a34a"/>
-        <circle cx="309" cy="13" r="3.5" fill="#34d399"/>
-        <text x="336" y="17" text-anchor="middle" fill="#bbf7d0" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">已连接</text>
+        <text x="54" y="25" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="800">Antigravity-Chrome</text>
+        <text x="54" y="40" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10">反重力 Net.Coffee 拓展版 · 仅本机回环</text>
+
+        <!-- EN Pill -->
+        <rect x="254" y="15" width="32" height="24" rx="12" fill="#0b1122" stroke="#334155"/>
+        <text x="270" y="30.5" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="10.5" font-weight="600">EN</text>
+
+        <!-- Breathing Connected Pill -->
+        <rect x="292" y="15" width="70" height="24" rx="12" fill="#063428" stroke="#10b981" stroke-opacity="0.7" filter="url(#softGlow)"/>
+        <circle cx="305" cy="27" r="6.5" fill="#10b981" fill-opacity="0.32"/>
+        <circle cx="305" cy="27" r="3.6" fill="#34d399"/>
+        <text x="336" y="30.5" text-anchor="middle" fill="#6ee7b7" font-family="system-ui,sans-serif" font-size="11" font-weight="700">已连接</text>
       </g>
 
       <!-- Red Kill Switch -->
-      <g transform="translate(16, 52)">
-        <rect width="364" height="32" rx="7" fill="#dc2626"/>
-        <text x="182" y="20.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">
-          一键急停（立即切断 AI 控制）
+      <g transform="translate(14, 78)">
+        <rect width="372" height="34" rx="9" fill="url(#killGrad)"/>
+        <text x="186" y="21.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,-apple-system,sans-serif" font-size="12" font-weight="700">
+          ■  一键急停（立即切断 AI 控制）
         </text>
       </g>
 
-      <!-- Guardrail Card -->
-      <g transform="translate(16, 94)">
-        <rect width="364" height="136" rx="9" fill="#1e293b" stroke="#334155"/>
-        <text x="12" y="22" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="12" font-weight="700">安全策略与权限护栏</text>
-        <rect x="284" y="9" width="68" height="18" rx="9" fill="#0f172a" stroke="#334155"/>
-        <text x="318" y="21.5" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10">127.0.0.1</text>
+      <!-- First-Connection Quick-Try Celebration Card -->
+      <g transform="translate(14, 122)">
+        <rect width="372" height="128" rx="13" fill="url(#qsCardBg)" stroke="#10b981" stroke-opacity="0.5"/>
+        <text x="14" y="23" fill="#34d399" font-family="system-ui,sans-serif" font-size="13" font-weight="700">✦</text>
+        <text x="30" y="23" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="12.5" font-weight="750">连接成功！马上试一试</text>
+        <text x="352" y="23" fill="#64748b" font-family="system-ui,sans-serif" font-size="14">×</text>
 
-        <rect x="12" y="34" width="340" height="28" rx="6" fill="#0b1220" stroke="#334155"/>
-        <text x="22" y="52" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11">模式：完全控制 / 操作前审批 / 只读观察 ▾</text>
+        <text x="14" y="41" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10.5">返回反重力客户端，直接输入下面这句话即可看到效果：</text>
 
-        <text x="12" y="80" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10.5">域名黑名单（禁止 AI 访问与操作）</text>
-        <rect x="12" y="88" width="340" height="36" rx="6" fill="#0b1220" stroke="#334155"/>
-        <text x="22" y="104" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">bank.example.com</text>
-        <text x="22" y="118" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">vault.bitwarden.com</text>
+        <rect x="14" y="50" width="344" height="40" rx="8" fill="#0b1122" stroke="#10b981" stroke-opacity="0.45" stroke-dasharray="4 3"/>
+        <text x="22" y="66" fill="#e2e8f0" font-family="system-ui,-apple-system,sans-serif" font-size="10.8">你现在试着控制我Chrome浏览器，打开ip.net.coffee，</text>
+        <text x="22" y="82" fill="#e2e8f0" font-family="system-ui,-apple-system,sans-serif" font-size="10.8">看看我有哪些出口IP，以及延迟情况。</text>
+
+        <rect x="14" y="96" width="344" height="24" rx="7" fill="url(#copyBtnGrad)"/>
+        <text x="186" y="112" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="11" font-weight="700">一键复制示例提示词</text>
+      </g>
+
+      <!-- Automation UX & Guardrail Card -->
+      <g transform="translate(14, 260)">
+        <rect width="372" height="118" rx="13" fill="#11182d" stroke="#334155" stroke-opacity="0.7"/>
+        <text x="14" y="23" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="12.5" font-weight="750">自动化体验与安全护栏</text>
+        <rect x="292" y="10" width="66" height="18" rx="9" fill="#1b1a3d" stroke="#818cf8" stroke-opacity="0.45"/>
+        <text x="325" y="22.5" text-anchor="middle" fill="#a5b4fc" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700">MV3 沙箱</text>
+
+        <!-- Toggle Row 1: Tab Group -->
+        <text x="14" y="50" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5">自动归入专属标签组</text>
+        <rect x="128" y="37" width="66" height="17" rx="5" fill="#2e1065" stroke="#a855f7" stroke-opacity="0.6"/>
+        <text x="161" y="49" text-anchor="middle" fill="#d8b4fe" font-family="system-ui,sans-serif" font-size="9.5" font-weight="700">Antigravity</text>
+        <rect x="324" y="36" width="34" height="18" rx="9" fill="url(#toggleOn)"/>
+        <circle cx="349" cy="45" r="6.5" fill="#ffffff"/>
+
+        <!-- Toggle Row 2: Glow HUD -->
+        <text x="14" y="77" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11.5">显示窗口光晕边框与顶部横幅提示</text>
+        <rect x="324" y="63" width="34" height="18" rx="9" fill="url(#toggleOn)"/>
+        <circle cx="349" cy="72" r="6.5" fill="#ffffff"/>
+
+        <!-- Mode Dropdown -->
+        <rect x="14" y="88" width="344" height="22" rx="6" fill="#0b1122" stroke="#334155"/>
+        <text x="24" y="102.5" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="10.5">控制模式：完全控制 / 操作前审批 / 只读观察 ▾</text>
       </g>
 
       <!-- Masked Audit Log Card -->
-      <g transform="translate(16, 240)">
-        <rect width="364" height="206" rx="9" fill="#1e293b" stroke="#334155"/>
-        <text x="12" y="22" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="12" font-weight="700">本地审计日志（密码自动脱敏）</text>
-        <text x="314" y="22" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10.5">导出 · 清空</text>
+      <g transform="translate(14, 388)">
+        <rect width="372" height="114" rx="13" fill="#11182d" stroke="#334155" stroke-opacity="0.7"/>
+        <text x="14" y="22" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="12" font-weight="750">本地审计日志（密码自动脱敏）</text>
+        <text x="318" y="22" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10">导出 · 清空</text>
 
         <!-- Log 1 -->
-        <rect x="12" y="34" width="340" height="46" rx="6" fill="#0b1220" stroke="#334155"/>
-        <text x="20" y="50" fill="#34d399" font-family="ui-monospace,monospace" font-size="11" font-weight="700">OK · browser_fill_form</text>
-        <text x="278" y="50" fill="#64748b" font-family="ui-monospace,monospace" font-size="10">18:24 (34ms)</text>
-        <text x="20" y="68" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">fields:[e1:"••••••", e2:"••••••"] submit:e3</text>
+        <rect x="14" y="32" width="344" height="34" rx="7" fill="#0b1122" stroke="#1e293b"/>
+        <rect x="14" y="32" width="3.5" height="34" rx="1.5" fill="#10b981"/>
+        <text x="24" y="46" fill="#34d399" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">OK · browser_open_tab</text>
+        <text x="292" y="46" fill="#64748b" font-family="ui-monospace,monospace" font-size="9.5">19:08 (42ms)</text>
+        <text x="24" y="60" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="9.5">https://ip.net.coffee (Group: Antigravity)</text>
 
         <!-- Log 2 -->
-        <rect x="12" y="88" width="340" height="46" rx="6" fill="#0b1220" stroke="#334155"/>
-        <text x="20" y="104" fill="#34d399" font-family="ui-monospace,monospace" font-size="11" font-weight="700">OK · browser_snapshot</text>
-        <text x="278" y="104" fill="#64748b" font-family="ui-monospace,monospace" font-size="10">18:24 (18ms)</text>
-        <text x="20" y="122" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">elements: 24 (password value redacted)</text>
-
-        <!-- Log 3 -->
-        <rect x="12" y="142" width="340" height="48" rx="6" fill="#0b1220" stroke="#7f1d1d"/>
-        <text x="20" y="158" fill="#f87171" font-family="ui-monospace,monospace" font-size="11" font-weight="700">ERR · browser_navigate</text>
-        <text x="278" y="158" fill="#64748b" font-family="ui-monospace,monospace" font-size="10">18:23 (1ms)</text>
-        <text x="20" y="176" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10">Blocked by denylist: bank.example.com</text>
+        <rect x="14" y="72" width="344" height="34" rx="7" fill="#0b1122" stroke="#1e293b"/>
+        <rect x="14" y="72" width="3.5" height="34" rx="1.5" fill="#ef4444"/>
+        <text x="24" y="86" fill="#f87171" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">ERR · browser_navigate</text>
+        <text x="292" y="86" fill="#64748b" font-family="ui-monospace,monospace" font-size="9.5">19:07 (1ms)</text>
+        <text x="24" y="100" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="9.5">Blocked by denylist: bank.example.com</text>
       </g>
 
-      <text x="198" y="470" text-anchor="middle" fill="#64748b" font-family="system-ui,sans-serif" font-size="10">
+      <text x="200" y="519" text-anchor="middle" fill="#64748b" font-family="system-ui,sans-serif" font-size="9.5">
         Zero Shell · Zero File Write · Zero Eval · Zero Tunnels · Zero Auto-Update
       </text>
     </g>
