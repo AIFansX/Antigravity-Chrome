@@ -4,7 +4,7 @@
   <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 优化版" width="100%" />
 </p>
 
-<h3>反重力 Net.Coffee 优化版 · 直接复用已登录主力 Chrome，单轮批处理更省 Token</h3>
+<h3>Antigravity 自动化调用 Chrome 浏览器，超低 Token 优化方案</h3>
 
 <p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
