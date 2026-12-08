@@ -24,10 +24,10 @@
 </p>
 
 <p>
-  <a href="#-why-antigravity-chrome-closing-the-real-chrome-gap">Why It Matters</a> ·
+  <a href="#-overview-why-antigravity-chrome">Overview</a> ·
+  <a href="#-3-minute-quick-start">Quick Start</a> ·
   <a href="#-code-security-built-for-line-by-line-audits">Security</a> ·
   <a href="#-engineering-stability-no-dropouts-no-flaky-clicks">Stability</a> ·
-  <a href="#-3-minute-quick-start">Quick Start</a> ·
   <a href="#-all-20-structured-mcp-tools">20 Tools</a> ·
   <a href="#-contributors--acknowledgments">Contributors</a>
 </p>
@@ -36,7 +36,7 @@
 
 ---
 
-## 💡 Why Antigravity-Chrome? Closing the Real-Chrome Gap
+## ✨ Overview: Why Antigravity-Chrome?
 
 While **Antigravity** includes an isolated built-in browser for stateless browsing, power users quickly hit a major everyday bottleneck:
 
@@ -60,84 +60,6 @@ Existing workarounds typically force uncomfortable security trade-offs:
   <img src="assets/sidepanel-preview.svg" alt="Antigravity-Chrome Side Panel and On-Page HUD Preview" width="100%" />
 </p>
 <p align="center"><sub>Side Panel Control Center: Red Kill Switch · 3 Permission Modes · Domain Denylist · Password-Redacted Audit Log · Transparent On-Page HUD</sub></p>
-
----
-
-## 🛡 Code Security: Built for Line-by-Line Audits
-
-Security here is enforced as **code-level hard invariants** verified by automated attack tests—not marketing claims.
-
-<p align="center">
-  <img src="assets/architecture.svg" alt="Antigravity-Chrome Four-Layer Defense-in-Depth Architecture" width="100%" />
-</p>
-
-### 1. Zero External Runtime Dependencies (Supply-Chain Immunity)
-Inspect [package.json](../package.json): there are **zero third-party runtime dependencies**. The entire JSON-RPC 2.0 MCP server ([server/index.mjs](../server/index.mjs)), RFC 6455 WebSocket bridge ([server/ws-bridge.mjs](../server/ws-bridge.mjs)), and PNG icon generator ([scripts/generate-icons.mjs](../scripts/generate-icons.mjs)) use pure Node.js standard library modules—no `npm install`, no hidden transitive packages, no `postinstall` hooks.
-
-### 2. Zero Host OS Attack Surface (Cannot Damage Your Computer)
-- **Zero OS primitives**: No `child_process`, no shell/PowerShell execution, no local file writes, no registry/system edits, no process termination.
-- **Strictly Loopback Only**: MCP runs over `stdio` (exits cleanly with Antigravity). The WebSocket bridge binds strictly to `127.0.0.1` (never `0.0.0.0`). Extension CSP enforces `connect-src ws://127.0.0.1:* ws://localhost:*`, blocking external network calls at the browser engine level.
-- **Zero Silent Auto-Updater**: What you audit in source is exactly what executes locally.
-
-### 3. Anti-DNS-Rebinding & Anti-CSWSH WebSocket Handshake
-Every upgrade request on `/bridge` passes **four mandatory checks**:
-1. **Strict `Host` verification**: Accepts only `127.0.0.1:<port>` or `localhost:<port>`.
-2. **Strict `Origin` verification**: Accepts only `^chrome-extension://[a-p]{32}$` (rejects all `http://` and `https://` web pages). Optionally pin `CHROME_MCP_EXTENSION_ID` to your single exact extension ID.
-3. **Zero query-string secrets**: `/bridge?token=...` is rejected with HTTP `400`.
-4. **First-frame 256-bit Pairing Token**: Validated with `crypto.timingSafeEqual` within a strict 5-second authentication window.
-
-### 4. Minimal MV3 Permissions & Zero Arbitrary Code Evaluation
-- **Never requests high-risk permissions**: Declares only `tabs`, `scripting`, `storage`, `sidePanel`, `alarms`—**never `debugger`, `cookies`, `downloads`, `history`, `bookmarks`, `nativeMessaging`, `userScripts`, or `management`**.
-- **Zero dynamic code evaluation**: No `browser_eval`, no `eval()`, no `new Function()`. Every page action uses fixed parameterized DOM helpers in [dom-actions.js](../extension/background/dom-actions.js).
-- **Dual-layer protocol blocking**: Both server and extension hard-block `chrome://`, `chrome-extension://`, `edge://`, `file://`, `javascript:`, `data:`, `about:`, and `blob:`.
-- **Two-layer password protection**: `browser_snapshot` never echoes password field values (returns `masked: true` + `valueLength`), and local audit logs automatically redact password inputs to `•••••• (password)`—even when targeted only by snapshot `ref`.
-
-> Full threat model and audit checklist: [SECURITY.md](../SECURITY.md).
-
----
-
-## ⚡ Engineering Stability: No Dropouts, No Flaky Clicks
-
-Manifest V3 extensions often suffer from silent worker termination, stale UI states, and broken form filling on modern SPAs. Antigravity-Chrome solves all five systematically:
-
-| Common Failure Mode | Antigravity-Chrome Solution |
-| :--- | :--- |
-| **MV3 Service Worker 30s idle disconnect** | **4-layer keepalive & recovery**: 20s WebSocket ping + `chrome.alarms` 0.5-min reconnect watchdog + Side Panel keepalive port + `chrome.runtime.onStartup` auto-reconnect. |
-| **Stale "Connected" state after worker restart** | Settings live in `chrome.storage.local` and runtime state in `chrome.storage.session`; every wake-up reconciles against live `socket.readyState` and updates toolbar badges (`ON` / `STOP`). |
-| **React / Vue / Angular inputs ignore `.value`** | `browser_type` and `browser_fill_form` use native `HTMLInputElement.prototype` value setters plus realistic `focus` → `InputEvent('input')` → `change` → `requestSubmit()` sequences. |
-| **Flaky selectors & Shadow DOM elements** | `browser_snapshot` traverses open Shadow DOM, filters hidden elements, assigns deterministic `e1, e2...` refs, and resolves accessible names (`aria-label`, `<label for>`, `placeholder`). |
-| **Hung pages freezing the AI session** | Bounded per-tool timeouts (30s/45s), 16MB frame memory cap with RFC 6455 fragmentation support, and immediate rejection of all pending promises on disconnect or Kill Switch. |
-
----
-
-## 📦 Extension Files & Repository Layout
-
-The ready-to-load Chrome Manifest V3 extension (`extension/`)—including exact 16×16, 48×48, and 128×128 PNG icons—and the zero-dependency MCP server (`server/`) work directly from source with no build step:
-
-```text
-Antigravity-Chrome/
-├── extension/                       # 🧩 Load this folder directly in chrome://extensions/
-│   ├── manifest.json                #    Manifest V3 (Antigravity Net.Coffee Extension · Minimal perms)
-│   ├── icons/                       #    Exact 16x16 / 48x48 / 128x128 PNG icons
-│   ├── background/
-│   │   ├── service-worker.js        #    MV3 worker: loopback WS, watchdog, guardrails, masked audit
-│   │   └── dom-actions.js           #    Fixed parameterized DOM primitives (snapshot, click, type, fill_form)
-│   └── sidepanel/
-│       ├── sidepanel.html           #    Side Panel control center (Kill Switch, pairing, modes, logs)
-│       ├── sidepanel.css            #    Native light/dark adaptive stylesheet
-│       └── sidepanel.js             #    Bilingual (EN/ZH) zero-inline-script controller
-├── server/                          # 🔌 Zero-Dependency Local MCP Server (Node.js >= 20)
-│   ├── index.mjs                    #    MCP JSON-RPC 2.0 over stdio entrypoint
-│   ├── ws-bridge.mjs                #    Native RFC 6455 hardened WebSocket bridge (127.0.0.1 only)
-│   └── tools-schema.mjs             #    20 tool schemas & server-side input/protocol guards
-├── tests/
-│   └── security-and-protocol.test.mjs # ✅ Live attack simulations + E2E MCP + static MV3 audit
-├── scripts/
-│   └── generate-icons.mjs           #    Pure Node.js reproducible PNG icon generator
-├── docs/assets/                     #    Auditable vector SVG banner, architecture & UI diagrams
-├── SECURITY.md                      #    Security architecture & audit guide
-└── CHROMEWEBSTORE.md                #    Chrome Web Store submission metadata & justifications
-```
 
 ---
 
@@ -232,6 +154,84 @@ CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
 2. Open the **Antigravity-Chrome** Side Panel (toggle **EN / 中文** in the top-right anytime).
 3. Paste your **Pairing Token** and click **Connect Local MCP**.
 4. Once the badge turns green (**Connected**), ask Antigravity to inspect, navigate, fill forms, or screenshot any allowed tab!
+
+---
+
+## 🛡 Code Security: Built for Line-by-Line Audits
+
+Security here is enforced as **code-level hard invariants** verified by automated attack tests—not marketing claims.
+
+<p align="center">
+  <img src="assets/architecture.svg" alt="Antigravity-Chrome Four-Layer Defense-in-Depth Architecture" width="100%" />
+</p>
+
+### 1. Zero External Runtime Dependencies (Supply-Chain Immunity)
+Inspect [package.json](../package.json): there are **zero third-party runtime dependencies**. The entire JSON-RPC 2.0 MCP server ([server/index.mjs](../server/index.mjs)), RFC 6455 WebSocket bridge ([server/ws-bridge.mjs](../server/ws-bridge.mjs)), and PNG icon generator ([scripts/generate-icons.mjs](../scripts/generate-icons.mjs)) use pure Node.js standard library modules—no `npm install`, no hidden transitive packages, no `postinstall` hooks.
+
+### 2. Zero Host OS Attack Surface (Cannot Damage Your Computer)
+- **Zero OS primitives**: No `child_process`, no shell/PowerShell execution, no local file writes, no registry/system edits, no process termination.
+- **Strictly Loopback Only**: MCP runs over `stdio` (exits cleanly with Antigravity). The WebSocket bridge binds strictly to `127.0.0.1` (never `0.0.0.0`). Extension CSP enforces `connect-src ws://127.0.0.1:* ws://localhost:*`, blocking external network calls at the browser engine level.
+- **Zero Silent Auto-Updater**: What you audit in source is exactly what executes locally.
+
+### 3. Anti-DNS-Rebinding & Anti-CSWSH WebSocket Handshake
+Every upgrade request on `/bridge` passes **four mandatory checks**:
+1. **Strict `Host` verification**: Accepts only `127.0.0.1:<port>` or `localhost:<port>`.
+2. **Strict `Origin` verification**: Accepts only `^chrome-extension://[a-p]{32}$` (rejects all `http://` and `https://` web pages). Optionally pin `CHROME_MCP_EXTENSION_ID` to your single exact extension ID.
+3. **Zero query-string secrets**: `/bridge?token=...` is rejected with HTTP `400`.
+4. **First-frame 256-bit Pairing Token**: Validated with `crypto.timingSafeEqual` within a strict 5-second authentication window.
+
+### 4. Minimal MV3 Permissions & Zero Arbitrary Code Evaluation
+- **Never requests high-risk permissions**: Declares only `tabs`, `scripting`, `storage`, `sidePanel`, `alarms`—**never `debugger`, `cookies`, `downloads`, `history`, `bookmarks`, `nativeMessaging`, `userScripts`, or `management`**.
+- **Zero dynamic code evaluation**: No `browser_eval`, no `eval()`, no `new Function()`. Every page action uses fixed parameterized DOM helpers in [dom-actions.js](../extension/background/dom-actions.js).
+- **Dual-layer protocol blocking**: Both server and extension hard-block `chrome://`, `chrome-extension://`, `edge://`, `file://`, `javascript:`, `data:`, `about:`, and `blob:`.
+- **Two-layer password protection**: `browser_snapshot` never echoes password field values (returns `masked: true` + `valueLength`), and local audit logs automatically redact password inputs to `•••••• (password)`—even when targeted only by snapshot `ref`.
+
+> Full threat model and audit checklist: [SECURITY.md](../SECURITY.md).
+
+---
+
+## ⚡ Engineering Stability: No Dropouts, No Flaky Clicks
+
+Manifest V3 extensions often suffer from silent worker termination, stale UI states, and broken form filling on modern SPAs. Antigravity-Chrome solves all five systematically:
+
+| Common Failure Mode | Antigravity-Chrome Solution |
+| :--- | :--- |
+| **MV3 Service Worker 30s idle disconnect** | **4-layer keepalive & recovery**: 20s WebSocket ping + `chrome.alarms` 0.5-min reconnect watchdog + Side Panel keepalive port + `chrome.runtime.onStartup` auto-reconnect. |
+| **Stale "Connected" state after worker restart** | Settings live in `chrome.storage.local` and runtime state in `chrome.storage.session`; every wake-up reconciles against live `socket.readyState` and updates toolbar badges (`ON` / `STOP`). |
+| **React / Vue / Angular inputs ignore `.value`** | `browser_type` and `browser_fill_form` use native `HTMLInputElement.prototype` value setters plus realistic `focus` → `InputEvent('input')` → `change` → `requestSubmit()` sequences. |
+| **Flaky selectors & Shadow DOM elements** | `browser_snapshot` traverses open Shadow DOM, filters hidden elements, assigns deterministic `e1, e2...` refs, and resolves accessible names (`aria-label`, `<label for>`, `placeholder`). |
+| **Hung pages freezing the AI session** | Bounded per-tool timeouts (30s/45s), 16MB frame memory cap with RFC 6455 fragmentation support, and immediate rejection of all pending promises on disconnect or Kill Switch. |
+
+---
+
+## 📦 Extension Files & Repository Layout
+
+The ready-to-load Chrome Manifest V3 extension (`extension/`)—including exact 16×16, 48×48, and 128×128 PNG icons—and the zero-dependency MCP server (`server/`) work directly from source with no build step:
+
+```text
+Antigravity-Chrome/
+├── extension/                       # 🧩 Load this folder directly in chrome://extensions/
+│   ├── manifest.json                #    Manifest V3 (Antigravity Net.Coffee Extension · Minimal perms)
+│   ├── icons/                       #    Exact 16x16 / 48x48 / 128x128 PNG icons
+│   ├── background/
+│   │   ├── service-worker.js        #    MV3 worker: loopback WS, watchdog, guardrails, masked audit
+│   │   └── dom-actions.js           #    Fixed parameterized DOM primitives (snapshot, click, type, fill_form)
+│   └── sidepanel/
+│       ├── sidepanel.html           #    Side Panel control center (Kill Switch, pairing, modes, logs)
+│       ├── sidepanel.css            #    Native light/dark adaptive stylesheet
+│       └── sidepanel.js             #    Bilingual (EN/ZH) zero-inline-script controller
+├── server/                          # 🔌 Zero-Dependency Local MCP Server (Node.js >= 20)
+│   ├── index.mjs                    #    MCP JSON-RPC 2.0 over stdio entrypoint
+│   ├── ws-bridge.mjs                #    Native RFC 6455 hardened WebSocket bridge (127.0.0.1 only)
+│   └── tools-schema.mjs             #    20 tool schemas & server-side input/protocol guards
+├── tests/
+│   └── security-and-protocol.test.mjs # ✅ Live attack simulations + E2E MCP + static MV3 audit
+├── scripts/
+│   └── generate-icons.mjs           #    Pure Node.js reproducible PNG icon generator
+├── docs/assets/                     #    Auditable vector SVG banner, architecture & UI diagrams
+├── SECURITY.md                      #    Security architecture & audit guide
+└── CHROMEWEBSTORE.md                #    Chrome Web Store submission metadata & justifications
+```
 
 ---
 
