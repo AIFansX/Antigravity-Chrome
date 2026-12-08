@@ -75,15 +75,23 @@ cd Antigravity-Chrome
 4. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** to your toolbar and click it to open the Side Panel.
 5. Click **Copy** next to **Extension ID** to optionally pin your exact 32-char ID in Step 4.
 
-### Step 3: Generate Your 256-bit Pairing Token
+### Step 3: Generate Your Local Pairing Key (Pairing Token)
 
-Open a terminal inside the extracted `Antigravity-Chrome` folder (on Windows, type `cmd` in the folder address bar and press Enter) and run:
+This key acts as a **private password** between your computer and the Chrome extension—stored strictly on your own machine.
+
+1. Open the extracted `Antigravity-Chrome` folder.
+2. Open a terminal inside that folder:
+   - **Windows**: Click the folder's top address bar, type `cmd`, and press Enter.
+   - **macOS**: Right-click the folder → **New Terminal at Folder**.
+3. Paste and run:
 
 ```bash
 node server/index.mjs --print-token
 ```
 
-Stores a 64-char hex token at `~/.antigravity-chrome/pairing-token` (`0600`). Rotate anytime via `node server/index.mjs --rotate-token`.
+4. Copy the **64-character random key** printed on screen (e.g., `a3f9c2...`)—you will paste it into the Chrome Side Panel in Step 5.
+
+> 💡 Stored locally at `~/.antigravity-chrome/pairing-token` (`0600` permissions). **Never share it publicly**; if it ever leaks, run `node server/index.mjs --rotate-token` anytime to rotate and revoke the old key immediately.
 
 ### Step 4: Configure Antigravity (or Any MCP Host)
 

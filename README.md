@@ -75,15 +75,23 @@ cd Antigravity-Chrome
 4. 点击工具栏拼图图标，将 **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** 固定（Pin）到工具栏；
 5. 点击图标打开右侧边栏，点击 **复制** 获取本机专属的 32 位 **扩展 ID（Extension ID）**。
 
-### 第 3 步：生成本机 256-bit Pairing Token
+### 第 3 步：生成本机配对密钥（Pairing Token）
 
-在解压后的 `Antigravity-Chrome` 文件夹中打开终端（Windows 可直接在文件夹顶部地址栏输入 `cmd` 并回车），运行：
+这串密钥相当于你电脑和 Chrome 插件之间的**专属连接密码**，只保存在你自己的电脑上。
+
+1. 打开刚刚解压好的 `Antigravity-Chrome` 文件夹；
+2. 在该文件夹里打开终端：
+   - **Windows**：点击文件夹顶部地址栏，输入 `cmd` 后按回车；
+   - **macOS**：右键点击该文件夹 → 选择「新建位于文件夹位置的终端窗口」；
+3. 在弹出的窗口中粘贴下面这行命令并按回车：
 
 ```bash
 node server/index.mjs --print-token
 ```
 
-自动生成 64 位随机十六进制 **Pairing Token** 并以 `0600` 权限保存在 `~/.antigravity-chrome/pairing-token`（随时可用 `node server/index.mjs --rotate-token` 轮换）。
+4. 屏幕上会打印出一串 **64 位随机字符**（如 `a3f9c2...`），**复制保存好**，第 5 步粘贴到 Chrome 侧边栏即可配对。
+
+> 💡 密钥会自动以仅当前用户可读权限（`0600`）保存在本机 `~/.antigravity-chrome/pairing-token`，**请勿截图公开**；若不慎泄露，随时运行 `node server/index.mjs --rotate-token` 即可一键换新并作废旧密钥。
 
 ### 第 4 步：接入 Antigravity（反重力）或其他 MCP 客户端
 
