@@ -66,7 +66,12 @@ Please install and configure https://github.com/AIFansX/Antigravity-Chrome for m
 #### Step 2: Load the Extension in Chrome & Pair (30 Seconds)
 
 1. Open `chrome://extensions/` in Chrome and toggle **Developer mode** (top-right).
-2. Click **Load unpacked** (top-left) and pick the **`extension`** folder path Antigravity gave you.
+2. Click **Load unpacked** (top-left), open the `Antigravity-Chrome` folder, **click once on the inner `extension` folder**, and click **Select Folder** (do not select the outer repo folder):
+
+   <p align="center">
+     <img src="assets/select-extension-folder.png" alt="How to select the extension folder in Chrome" width="85%" />
+   </p>
+
 3. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** to your toolbar and click it to open the Side Panel.
 4. Reload MCP servers in Antigravity (or restart the client).
 5. Paste the **Pairing Token** into the Side Panel → click **Connect Local MCP** → once the status badge turns green (**Connected**), you're ready!

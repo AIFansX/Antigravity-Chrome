@@ -66,7 +66,12 @@
 #### 第 2 步：在 Chrome 里加载插件并连接（30 秒搞定）
 
 1. 打开 Chrome，地址栏输入 **`chrome://extensions/`** 并回车，打开右上角 **开发者模式**；
-2. 点击左上角 **加载未打包的扩展程序**，选中反重力刚才发给你的 **`extension`** 文件夹；
+2. 点击左上角 **加载未打包的扩展程序**，打开 `Antigravity-Chrome` 目录，**单击选中里面的 `extension` 文件夹** → 点击右下角 **选择文件夹**（注意不要选外层总目录）：
+
+   <p align="center">
+     <img src="docs/assets/select-extension-folder.png" alt="如何选择 extension 文件夹示意图" width="85%" />
+   </p>
+
 3. 点击 Chrome 右上角拼图图标，把 **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** 固定（Pin）到工具栏，点击它打开右侧边栏；
 4. 在反重力里刷新 MCP（或重启一下反重力客户端）；
 5. 把反重力给你的 **Pairing Token** 粘贴到 Chrome 侧边栏 → 点击 **连接本机 MCP** → 顶部亮起绿色 **「已连接」** 即可开始使用！
