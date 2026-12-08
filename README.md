@@ -4,10 +4,10 @@
   <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 拓展" width="100%" />
 </p>
 
-<h3>反重力 Net.Coffee 拓展 · 安全可控的本地 Chrome AI 控制器</h3>
+<h3>反重力 Net.Coffee 拓展 · 安全可控的本地真实 Chrome AI 控制器</h3>
 
 <p>
-  <strong>零第三方依赖 · 仅 127.0.0.1 本机回环 · 20 个结构化浏览器工具 · 一键红色急停 · 开源可逐行审计</strong>
+  <strong>弥补反重力（Antigravity）无法安全复用本机主力 Chrome 的高频痛点 · 零第三方依赖 · 仅 127.0.0.1 本机回环 · 开源可逐行审计</strong>
 </p>
 
 <p>
@@ -24,11 +24,11 @@
 </p>
 
 <p>
-  <a href="#-为什么禁得起安全审查">安全架构</a> ·
+  <a href="#-为什么需要它弥补反重力真实-chrome-控制缺口">核心痛点</a> ·
+  <a href="#-代码安全性为什么禁得起逐行审计">代码安全</a> ·
+  <a href="#-项目稳定性设计告别掉线与失控">工程稳定</a> ·
   <a href="#-3-分钟完整接入教程">完整教程</a> ·
-  <a href="#-拓展目录与仓库结构">拓展文件</a> ·
-  <a href="#-全部-20-个结构化-mcp-工具">工具清单</a> ·
-  <a href="#-本地安全自检">安全测试</a> ·
+  <a href="#-全部-20-个结构化-mcp-工具">20 个工具</a> ·
   <a href="#-contributors--致谢">Contributors</a>
 </p>
 
@@ -36,55 +36,84 @@
 
 ---
 
-## ✨ 项目简介
+## 💡 为什么需要它？弥补反重力真实 Chrome 控制缺口
 
-**Antigravity-Chrome（反重力 Net.Coffee 拓展）** 是一款专为 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 等 MCP 智能体打造的**本地真实 Chrome 浏览器安全控制器**。
+**Antigravity（反重力）** 客户端自带的浏览器运行在独立隔离的沙箱环境中——适合无状态的通用网页检索，但在真实高频工作流中存在一个非常突出的痛点：
 
-传统方案要么新开一个无登录态的临时无头浏览器，要么通过全权远程桌面/第三方免费隧道暴露整台电脑的 Shell 与全盘权限。本项目反其道而行之：
+> **你电脑上日常正在使用的主力 Google Chrome，保存了企业 SSO、常用 SaaS 后台、云控制台、开发者平台、长期 Cookie 与工作标签页——Antigravity 默认无法安全地直接接管并操作这台真实 Chrome。**
 
-- **直接复用你正在使用的真实 Chrome**（保留登录态、支持结构化页面快照、截图、表单填写与自动登录）；
-- **绝不触碰操作系统底层**（无 Shell、无文件写权限、无远程穿透、无自动热更新、无任意代码执行）；
-- **零第三方运行时依赖**：整个服务端 + 扩展不到千行核心代码，任何开发者或安全审计员都能在 **10 分钟内逐行读完并验证**。
+而市面上常见的绕行方案往往走向另一个危险极端：
+- **手动开 `--remote-debugging-port`**：直接把整个 Chrome CDP 调试口裸奔在本机，任何本地进程甚至恶意网页都可能借机读取 HttpOnly Cookie 或劫持浏览器；
+- **安装全权远程穿透 / 桌面控制工具**：动辄默认开启全盘文件读写、无限制 PowerShell/Shell、无签名后台静默热更新、第三方免费公网隧道，把整台主力机暴露在供应链与提示词注入的高危风险中。
+
+**Antigravity-Chrome（反重力 Net.Coffee 拓展）** 正是为了**精准填补这一刚需缺口**而生：
+
+| 对比维度 | 内置隔离浏览器 | 传统远程桌面 / CDP 全权工具 | **Antigravity-Chrome（本项目）** |
+| :--- | :---: | :---: | :---: |
+| **复用本机真实 Chrome 登录态与标签页** | ✕ 独立沙箱，反复重新登录 | ✓ 支持 | **✓ 原生直连正在使用的主力 Chrome** |
+| **免开 `--remote-debugging-port`** | ✓ | ✕ 常需改启动参数 | **✓ 装完插件即用，零侵入启动项** |
+| **系统安全边界（不破坏计算机）** | ✓ | ✕ 暴露 Shell / 全盘 / 进程 | **✓ 零 Shell、零文件写、仅限浏览器 HTTP(S)** |
+| **依赖供应链风险** | — | ✕ 数十至数百第三方包 | **✓ 0 个外部 npm 依赖，10 分钟可读完全部源码** |
+| **人工随时介入与一键急停** | 一般 | ✕ 难实时止损 | **✓ 侧边栏红色一键急停 + 三档模式 + 域名黑名单** |
+
+<p align="center">
+  <img src="docs/assets/sidepanel-preview.svg" alt="Antigravity-Chrome 侧边栏控制台与页面操作角标预览" width="100%" />
+</p>
+<p align="center"><sub>可视化控制台预览：顶部红色一键急停 · 三档安全模式 · 域名黑名单 · 密码自动脱敏日志 · 网页右上角透明操作角标</sub></p>
 
 ---
 
-## 🛡 为什么禁得起安全审查？
+## 🛡 代码安全性：为什么禁得起逐行审计？
 
-```mermaid
-flowchart LR
-    AI["Antigravity / Codex / Claude\n(MCP Host)"]
-    MCP["Local MCP Server\nserver/index.mjs\n(stdio · 0 npm deps)"]
-    WS["Hardened WebSocket Bridge\nws://127.0.0.1:18765/bridge\nHost + Origin + 256-bit Token"]
-    EXT["Chrome MV3 Extension\n反重力 Net.Coffee 拓展\nKill Switch · Denylist · Audit"]
-    TAB["HTTP(S) Web Pages\nStructured DOM Actions Only\n(No eval · No debugger)"]
+安全不是写在 README 里的口号，而是写死在代码与自动化攻击测试里的**硬性不变量（Hard Invariants）**。
 
-    AI <-->|"JSON-RPC 2.0\n(stdio)"| MCP
-    MCP <-->|"127.0.0.1 Loopback\nFirst-Frame Auth"| WS
-    WS <-->|"chrome-extension://ID"| EXT
-    EXT <-->|"chrome.scripting\n(Fixed Actions)"| TAB
-```
+<p align="center">
+  <img src="docs/assets/architecture.svg" alt="Antigravity-Chrome 四层纵深安全架构图" width="100%" />
+</p>
 
-### 核心安全不变量对比
+### 1. 零第三方运行时依赖（供应链免疫）
+打开 [package.json](package.json) 即可看到：`dependencies` 字段**完全为空**。  
+无论是 JSON-RPC 2.0 MCP 服务端（[server/index.mjs](server/index.mjs)），还是 RFC 6455 原生 WebSocket 桥接层（[server/ws-bridge.mjs](server/ws-bridge.mjs)），抑或是 PNG 图标生成器（[scripts/generate-icons.mjs](scripts/generate-icons.mjs)），**100% 基于 Node.js 原生标准库手写**，无需执行 `npm install`，彻底免疫第三方包投毒、后门依赖与隐蔽 `postinstall` 脚本。
 
-| 安全维度 | 常见全权代理 / 远程穿透工具 | Antigravity-Chrome（反重力 Net.Coffee 拓展） |
-| :--- | :--- | :--- |
-| **第三方依赖链** | 数十至数百个 npm 包，供应链风险高 | **0 个第三方运行时依赖**（100% 原生 Node.js + 浏览器标准 API） |
-| **网络暴露面** | 开放公网隧道 / 第三方代理终结 TLS | **纯 `stdio` MCP + 仅监听 `127.0.0.1`**，零公网监听、零遥测外联 |
-| **防跨站劫持 & DNS Rebinding** | 往往仅校验端口或把 Token 拼在 URL 中 | 强制校验 `Host` + `Origin: chrome-extension://<32位ID>` + **首帧 256-bit Token（`timingSafeEqual`，严禁 URL Query 传密钥）** |
-| **主机破坏面** | 暴露 Shell、全盘文件读写、进程与桌面操控 | **零 Shell、零本地文件写、零 `child_process`**，严格限定浏览器内 HTTP(S) 页面 |
-| **Chrome 权限最小化** | 申请 `debugger`、`cookies`、`downloads` 等高危权限 | **绝不申请 `debugger` / `cookies` / `downloads` / `history` / `nativeMessaging`**；仅用 `tabs`、`scripting`、`storage`、`sidePanel`、`alarms` |
-| **代码执行边界** | 开放 `eval()` / 任意 JS 注入 | **零任意 JS 执行**，全部操控走预定义、严格参数化的结构化 DOM 原语 |
-| **协议硬隔离** | 偶发越权访问系统页或本地文件 | 服务端与扩展**双重硬拦截** `chrome://`、`chrome-extension://`、`file://`、`javascript:`、`data:` |
-| **自动热更新风险** | 后台静默拉取无签名远程代码 | **零自动热更新**，本地源码即运行物 |
-| **人类掌控力** | 后台暗箱操作，难即时止损 | 侧边栏**一键红色急停（Kill Switch）** + 三档权限（完全控制 / 操作前审批 / 只读）+ 域名黑名单 + 页面右上角 AI 提示角标 + **密码自动脱敏审计日志** |
+### 2. 绝不破坏计算机（严格浏览器沙箱边界）
+- **零主机执行面**：全仓库业务代码**绝不引入 `child_process`**，没有 Shell、没有 PowerShell、没有本地文件写入、没有注册表/系统服务修改、没有进程查杀。
+- **零公网暴露与零遥测**：MCP 走纯 `stdio` 管道（随 Antigravity 启停自动生灭）；WebSocket 严格绑定 `127.0.0.1`（绝不监听 `0.0.0.0`），拓展 `content_security_policy` 显式锁定 `connect-src ws://127.0.0.1:* ws://localhost:*`，**从浏览器内核层面禁止向任何外部域名发起网络连接**。
+- **零自动热更新**：绝不在后台静默拉取远程无签名补丁——你审查的源码就是你本机运行的全部代码。
 
-> 完整威胁模型与安全审计白皮书请参阅 [SECURITY.md](SECURITY.md)。
+### 3. 抗 DNS Rebinding 与跨站 WebSocket 劫持（CSWSH）
+本机回环服务最容易被恶意网页跨站攻击，我们在 [server/ws-bridge.mjs](server/ws-bridge.mjs) 握手层实施**四重阻断**：
+1. **严格校验 `Host` 头**：仅允许 `127.0.0.1:<port>` 或 `localhost:<port>`，彻底阻断 DNS Rebinding；
+2. **严格校验 `Origin` 头**：仅允许 `^chrome-extension://[a-p]{32}$`，直接拒绝所有 `http://` / `https://` 网页连接；配置 `CHROME_MCP_EXTENSION_ID` 后更可**精确锁定到你本机唯一扩展 ID**；
+3. **禁止 URL Query 传密钥**：`/bridge?token=...` 直接返回 HTTP `400`，防止密钥泄露到日志或代理；
+4. **首帧 256-bit Pairing Token + 5 秒超时**：连接后必须首帧发送 64 位随机十六进制密钥，服务端使用 `crypto.timingSafeEqual` 恒定时间比对，失败或超时立即强制断开。
+
+### 4. 最小权限 Manifest V3 & 零任意脚本执行
+- **绝不申请高危权限**：[extension/manifest.json](extension/manifest.json) 仅申请 `tabs`、`scripting`、`storage`、`sidePanel`、`alarms`，**绝不申请 `debugger`、`cookies`、`downloads`、`history`、`bookmarks`、`nativeMessaging`、`userScripts`、`management`**。
+- **零动态代码求值**：不提供 `browser_eval`，全仓库无 `eval()` / `new Function()`。所有页面操控全部基于 [dom-actions.js](extension/background/dom-actions.js) 中预定义的固定参数化 DOM 原语。
+- **双层危险协议拦截**：服务端与扩展均硬编码阻断 `chrome://`、`chrome-extension://`、`edge://`、`file://`、`javascript:`、`data:`、`about:`、`blob:`。
+- **密码双层保护**：`browser_snapshot` **永不回显密码框明文**（仅返回 `masked: true` 与 `valueLength`）；本地审计日志结合 DOM 返回的 `isPassword` 标志，**即使按 `ref` 输入密码也 100% 自动脱敏为 `•••••• (password)`**，绝不落盘明文密码。
+
+> 完整威胁模型与审计清单请参阅 [SECURITY.md](SECURITY.md)。
+
+---
+
+## ⚡ 项目稳定性设计：告别掉线与失控
+
+很多开源 Chrome Manifest V3 自动化插件用一会儿就“断联、点不中、表单填不上、AI 卡死”。本项目针对 MV3 与现代前端应用做了 5 项专项工程稳定性加固：
+
+| 常见顽疾 | Antigravity-Chrome 的工程解决方案 |
+| :--- | :--- |
+| **MV3 Service Worker 30 秒休眠掉线** | **四重保活与自愈机制**：20 秒 WebSocket 心跳 Ping + `chrome.alarms` 0.5 分钟重连看门狗 + Side Panel 活跃 Keepalive Port + `chrome.runtime.onStartup` 随 Chrome 启动自动重连。 |
+| **SW 重启后 UI 显示“假在线”** | 所有配置持久化于 `chrome.storage.local`，会话状态存入 `chrome.storage.session`；每次唤醒自动与真实 `socket.readyState` 强一致对账并刷新工具栏角标（`ON` / `STOP` / `...`）。 |
+| **React / Vue / Angular 受控登录框填值无效** | `browser_type` 与 `browser_fill_form` 不直接粗暴改 `el.value`，而是调用 `HTMLInputElement.prototype` 原生 value setter 并完整派发 `focus` → `InputEvent('input')` → `change` → 表单 `requestSubmit()`，原生兼容主流 SPA 框架。 |
+| **动态页面元素找不到 / Shadow DOM 点不到** | `browser_snapshot` 自动穿透开放 `Shadow DOM`，过滤不可见元素并为每个可交互节点打上确定性 `data-mcp-pilot-ref="eN"` 标签，结合 `aria-label` / `<label for>` / `placeholder` 提取精准语义，显著减少 AI 点错或幻觉。 |
+| **页面卡死导致整个 AI 对话挂起** | **全链路防御性超时与资源封顶**：单次工具调用内置 30s/45s 超时保护；RFC 6455 帧解析器严格支持分片帧与 16MB 单帧上限（防 OOM）；WebSocket 断开或触发急停瞬间立即 reject 全部挂起请求，绝不死锁。 |
 
 ---
 
 ## 📦 拓展目录与仓库结构
 
-本仓库已直接包含完整的 **Chrome Manifest V3 拓展文件（`extension/` 目录，含 16/48/128 像素 PNG 图标）** 与 **零依赖本地 MCP 服务端（`server/` 目录）**，克隆或下载 ZIP 后无需构建即可直接加载使用：
+本仓库已直接包含完整可读的 **Chrome Manifest V3 拓展文件（`extension/` 目录，含精确 16×16 / 48×48 / 128×128 PNG 图标）** 与 **零依赖本地 MCP 服务端（`server/` 目录）**，无需构建编译，下载即可加载：
 
 ```text
 Antigravity-Chrome/
@@ -92,7 +121,7 @@ Antigravity-Chrome/
 │   ├── manifest.json                #    MV3 清单（反重力 Net.Coffee 拓展 · 最小权限 · 严格 CSP）
 │   ├── icons/                       #    精确尺寸 PNG 图标（16x16 / 48x48 / 128x128）
 │   ├── background/
-│   │   ├── service-worker.js        #    MV3 后台服务：回环 WS 连接、安全策略、审批门控、脱敏审计
+│   │   ├── service-worker.js        #    MV3 后台服务：回环 WS、保活看门狗、安全护栏、脱敏审计
 │   │   └── dom-actions.js           #    固定参数化 DOM 操作原语（快照、点击、输入、批量填表等）
 │   └── sidepanel/
 │       ├── sidepanel.html           #    侧边栏控制台（急停、配对、三档模式、黑名单、日志）
@@ -103,12 +132,12 @@ Antigravity-Chrome/
 │   ├── ws-bridge.mjs                #    原生 RFC 6455 安全 WebSocket 桥（仅 127.0.0.1）
 │   └── tools-schema.mjs             #    20 个工具 Schema 与服务端前置安全校验
 ├── tests/
-│   └── security-and-protocol.test.mjs # ✅ 自动化安全攻击模拟 + MCP 协议端到端测试
+│   └── security-and-protocol.test.mjs # ✅ 自动化攻击模拟 + MCP 协议端到端 + MV3 静态审计测试
 ├── scripts/
 │   └── generate-icons.mjs           #    纯 Node.js 可复现 PNG 图标生成脚本
 ├── docs/
 │   ├── README_EN.md                 #    完整英文文档
-│   └── assets/banner.svg            #    项目 Hero Banner
+│   └── assets/                      #    矢量 Banner、架构图、侧边栏预览图（全 SVG 可审计）
 ├── SECURITY.md                      #    安全架构与审计白皮书
 └── CHROMEWEBSTORE.md                #    Chrome Web Store 提审元数据与权限说明
 ```
@@ -119,7 +148,7 @@ Antigravity-Chrome/
 
 ### 环境要求
 - **Google Chrome**（或 Chromium / Edge / Brave，支持 Manifest V3 Side Panel）
-- **Node.js ≥ 20.0.0**（无需执行 `npm install`，零外部依赖）
+- **Node.js ≥ 20.0.0**（无需 `npm install`）
 
 ### 第 1 步：获取项目源码（含 Chrome 拓展文件）
 
@@ -128,39 +157,29 @@ git clone https://github.com/AIFansX/Antigravity-Chrome.git
 cd Antigravity-Chrome
 ```
 
-> 不使用 Git 的用户也可以直接点击仓库右上角绿色 **`Code` → `Download ZIP`** 下载并解压到本地任意稳定目录（如 `D:\chrome-mcp-pilot` 或 `~/chrome-mcp-pilot`）。
-
----
+> 不使用 Git 的用户也可以点击仓库右上角绿色 **`Code` → `Download ZIP`** 下载并解压到本地稳定目录（如 `D:\Antigravity-Chrome` 或 `~/Antigravity-Chrome`）。
 
 ### 第 2 步：在 Chrome 中加载「反重力 Net.Coffee 拓展」
 
-1. 打开 Chrome，在地址栏输入 **`chrome://extensions/`** 并回车；
-2. 打开页面右上角的 **开发者模式（Developer mode）** 开关；
-3. 点击左上角的 **加载已解压的扩展程序（Load unpacked）**；
-4. 选择本项目内的 **`extension`** 文件夹（即包含 `manifest.json` 的目录）；
-5. 建议点击地址栏右侧拼图图标，将 **Antigravity-Chrome · 反重力 Net.Coffee 拓展** 固定（Pin）到工具栏；
-6. 点击该图标，即可在浏览器右侧呼出控制台，并可点击 **复制** 获取本机专属的 32 位 **扩展 ID（Extension ID）**。
-
----
+1. 打开 Chrome，地址栏输入 **`chrome://extensions/`** 并回车；
+2. 开启右上角 **开发者模式（Developer mode）**；
+3. 点击左上角 **加载已解压的扩展程序（Load unpacked）**，选择本项目中的 **`extension`** 文件夹；
+4. 点击工具栏拼图图标，将 **Antigravity-Chrome · 反重力 Net.Coffee 拓展** 固定（Pin）到工具栏；
+5. 点击图标打开右侧边栏，点击 **复制** 获取本机专属的 32 位 **扩展 ID（Extension ID）**。
 
 ### 第 3 步：生成本机 256-bit Pairing Token
-
-在项目目录打开终端执行：
 
 ```bash
 node server/index.mjs --print-token
 ```
 
-终端会输出一个 64 位随机十六进制 **Pairing Token**（自动以 `0600` 权限保存在 `~/.Antigravity-Chrome/pairing-token`）。  
-随时可运行 `node server/index.mjs --rotate-token` 轮换新密钥。
-
----
+自动生成 64 位随机十六进制 **Pairing Token** 并以 `0600` 权限保存在 `~/.antigravity-chrome/pairing-token`（随时可用 `node server/index.mjs --rotate-token` 轮换）。
 
 ### 第 4 步：接入 Antigravity（反重力）或其他 MCP 客户端
 
 #### 🟣 Antigravity（反重力）配置（推荐）
 
-编辑全局配置文件 `~/.gemini/config/mcp_config.json`（Windows 路径为 `C:\Users\<你的用户名>\.gemini\config\mcp_config.json`）：
+编辑 `~/.gemini/config/mcp_config.json`（Windows 为 `C:\Users\<你的用户名>\.gemini\config\mcp_config.json`）：
 
 ```json
 {
@@ -179,8 +198,7 @@ node server/index.mjs --print-token
 }
 ```
 
-> 💡 **路径提示**：请将 `D:/Antigravity-Chrome/server/index.mjs` 替换为你本机实际存放路径（Windows 路径在 JSON 中建议使用正斜杠 `/`）。  
-> 💡 **无盘密钥模式**：若在 `env` 中额外设置 `"CHROME_MCP_TOKEN": "你自定义的至少16位随机密钥"`，服务端将纯内存运行，完全不读写磁盘密钥文件。
+> 💡 Windows 路径在 JSON 中请使用正斜杠 `/`；若在 `env` 中额外传入 `"CHROME_MCP_TOKEN": "<至少16位随机密钥>"`，服务端纯内存运行，完全不读写磁盘密钥文件。
 
 <details>
 <summary><b>📘 展开查看 Codex CLI / Claude Desktop / Cursor 配置方式</b></summary>
@@ -213,19 +231,12 @@ CHROME_MCP_EXTENSION_ID = "<你的32位扩展ID>"
 ```
 </details>
 
----
+### 第 5 步：侧边栏配对并开始控制
 
-### 第 5 步：侧边栏配对并开始使用
-
-1. 在 Antigravity 中刷新或重启会话以加载 `chrome-mcp-pilot` MCP 服务；
-2. 点击 Chrome 工具栏上的 **Antigravity-Chrome** 图标打开右侧边栏（右上角可一键切换 **中文 / EN**）；
-3. 粘贴第 3 步生成的 **Pairing Token**，点击 **连接本机 MCP**；
-4. 顶部状态灯变绿显示 **「已连接」**（图标角标亮起绿色 `ON`）即可直接对话控制浏览器：
-
-> 💬 **示例指令**：
-> - *「列出我当前 Chrome 打开的所有标签页，并帮我总结当前页面的核心内容」*
-> - *「用 Chrome 打开某后台地址，先 `browser_snapshot` 识别登录框，再用 `browser_fill_form` 帮我登录并截图确认」*
-> - *「如果我不放心，我现在把侧边栏切到『操作前审批』模式，你每次点击或输入前等我在浏览器里点允许」*
+1. 在 Antigravity 中刷新 MCP Servers（或重启客户端）；
+2. 点击 Chrome 工具栏的 **Antigravity-Chrome** 图标打开右侧边栏（右上角可一键切换 **中文 / EN**）；
+3. 粘贴第 3 步生成的 **Pairing Token** → 点击 **连接本机 MCP**；
+4. 顶部状态灯变绿显示 **「已连接」**（图标亮起绿色 `ON`）即可使用！
 
 ---
 
@@ -256,21 +267,15 @@ CHROME_MCP_EXTENSION_ID = "<你的32位扩展ID>"
 
 ---
 
-## 🧪 本地安全自检
+## 🧪 本地一键安全自检
 
-本项目自带无需安装任何测试框架的原生自动化安全测试套件，随时运行即可验证全部安全边界：
+无需安装任何第三方测试框架，直接运行原生测试套件即可复现全部攻击拦截与协议测试：
 
 ```bash
 npm test
 ```
 
-测试覆盖项：
-1. **抗 DNS Rebinding**：伪造 `Host: evil.attacker.com` 发起升级 → 必须返回 `403`；
-2. **抗跨站 WebSocket 劫持 (CSWSH)**：来自任意 `https://` / `http://` / 空 Origin 的请求 → 必须返回 `403`；
-3. **防密钥泄露与爆破**：拒绝 URL Query 参数（`400`）、校验 `CHROME_MCP_EXTENSION_ID` 严格绑定、拒绝错误首帧 Token（`4003`）；
-4. **危险协议硬拦截**：阻断 `javascript:`、`file://`、`chrome://`、`chrome-extension://`、`data:`、`about:`；
-5. **端到端 MCP JSON-RPC 2.0**：验证 `initialize`、`tools/list`、`browser_fill_form`、`browser_screenshot` 图像块返回；
-6. **源码级静态安全审计**：断言 `package.json` 零依赖、`manifest_version === 3`、零高危权限、真实 PNG 图标像素精确匹配、全源码零动态代码求值与零 `child_process`。
+> 每次推送都会触发 GitHub Actions [Security & Protocol CI](https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml) 自动校验：DNS Rebinding 拦截、跨站 Origin 阻断、错误 Token 断开、危险协议阻断、MCP 端到端调用，以及零依赖 / 零 `eval` / 零 `child_process` / 精确 PNG 尺寸静态审计。
 
 ---
 
@@ -285,7 +290,7 @@ npm test
 | **AIFansX · Net.Coffee** | 项目发起人、安全需求定义与开源维护（反重力 Net.Coffee 拓展） |
 | **Google** | Chrome Manifest V3 平台、Web 安全标准与开放开发者生态 |
 | **Gemini** | 多模态推理与代码安全审计模型支持 |
-| **Antigravity（反重力）** | 核心架构设计、零依赖 MCP 服务端实现、安全自检与双语文档共创 |
+| **Antigravity（反重力）** | 核心架构设计、零依赖 MCP 服务端实现、自动化安全测试与双语文档共创 |
 
 </div>
 
@@ -293,4 +298,4 @@ npm test
 
 ## 📄 开源协议
 
-本项目基于 [MIT License](LICENSE) 开源，欢迎 Star、Fork、提交 Security Audit Issue 与 PR！
+本项目基于 [MIT License](LICENSE) 开源（社区独立项目，非 Google 官方产品），欢迎 Star、Fork、安全审计反馈与 PR！

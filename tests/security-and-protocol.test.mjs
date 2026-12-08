@@ -392,4 +392,6 @@ test("Static Audit: Manifest V3 compliance, zero dependencies, valid PNG icons, 
   assert.equal(TOOL_DEFINITIONS.length, 20, "Expected 20 structured MCP tools");
   assert.equal(fs.existsSync(path.join(ROOT, "docs", "README_EN.md")), true, "Missing English README");
   assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "banner.svg")), true, "Missing Hero Banner SVG");
+  assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "architecture.svg")), true, "Missing Architecture SVG");
+  assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "sidepanel-preview.svg")), true, "Missing Side Panel Preview SVG");
 });

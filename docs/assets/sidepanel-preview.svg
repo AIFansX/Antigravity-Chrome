@@ -1,0 +1,161 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 580" width="1200" height="580" role="img" aria-label="Antigravity-Chrome Browser and Side Panel UI Preview">
+  <defs>
+    <linearGradient id="frameBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="580" rx="18" fill="url(#frameBg)"/>
+  <rect x="1" y="1" width="1198" height="578" rx="17" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Browser Window Frame -->
+  <g transform="translate(28, 24)" filter="url(#shadow)">
+    <rect width="1144" height="532" rx="14" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+
+    <!-- Top Chrome Bar -->
+    <rect width="1144" height="44" rx="14" fill="#1e293b"/>
+    <rect y="30" width="1144" height="14" fill="#1e293b"/>
+    <circle cx="22" cy="22" r="6" fill="#ef4444"/>
+    <circle cx="42" cy="22" r="6" fill="#f59e0b"/>
+    <circle cx="62" cy="22" r="6" fill="#22c55e"/>
+
+    <!-- URL Bar -->
+    <rect x="96" y="9" width="660" height="26" rx="13" fill="#0f172a" stroke="#334155"/>
+    <text x="116" y="26" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="12">https://console.your-company.internal/dashboard</text>
+
+    <!-- Toolbar Extension Icon with ON badge -->
+    <g transform="translate(1062, 8)">
+      <rect width="28" height="28" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+      <circle cx="14" cy="14" r="7" fill="none" stroke="#38bdf8" stroke-width="2"/>
+      <circle cx="14" cy="14" r="3" fill="#34d399"/>
+      <rect x="14" y="16" width="22" height="13" rx="4" fill="#16a34a"/>
+      <text x="25" y="25.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="8.5" font-weight="800">ON</text>
+    </g>
+
+    <!-- Left: Active Web Page Area -->
+    <g transform="translate(0, 44)">
+      <rect width="748" height="488" fill="#111827"/>
+      <line x1="748" y1="0" x2="748" y2="488" stroke="#334155" stroke-width="1.5"/>
+
+      <!-- Simulated Web App Header -->
+      <rect x="28" y="28" width="240" height="18" rx="4" fill="#1e293b"/>
+      <text x="36" y="41" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="12" font-weight="700">Enterprise SaaS Workspace (Logged In)</text>
+
+      <!-- On-Page Transparent HUD Indicator -->
+      <g transform="translate(462, 18)">
+        <rect width="268" height="32" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.8" stroke-width="1.3"/>
+        <circle cx="18" cy="16" r="4.5" fill="#34d399"/>
+        <text x="30" y="20" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="12" font-weight="600">Antigravity-Chrome · Fill form (2)</text>
+      </g>
+
+      <!-- Simulated Login / Action Card with ref tags -->
+      <g transform="translate(124, 96)">
+        <rect width="480" height="310" rx="12" fill="#1e293b" stroke="#334155"/>
+        <text x="28" y="42" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Workspace Portal Sign-In / Form</text>
+        <text x="28" y="64" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">Deterministic element refs assigned by browser_snapshot</text>
+
+        <!-- Field 1 -->
+        <text x="28" y="100" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Account Email</text>
+        <rect x="28" y="108" width="424" height="36" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
+        <text x="42" y="131" fill="#e2e8f0" font-family="ui-monospace,monospace" font-size="12.5">alice@net.coffee</text>
+        <rect x="412" y="96" width="32" height="18" rx="5" fill="#0284c7"/>
+        <text x="428" y="109" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">e1</text>
+
+        <!-- Field 2 (Password Masked) -->
+        <text x="28" y="170" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12">Password (Never Echoed · Audit Redacted)</text>
+        <rect x="28" y="178" width="424" height="36" rx="7" fill="#0f172a" stroke="#34d399" stroke-width="1.4"/>
+        <text x="42" y="201" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="14">••••••••••••</text>
+        <rect x="412" y="166" width="32" height="18" rx="5" fill="#059669"/>
+        <text x="428" y="179" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">e2</text>
+
+        <!-- Submit Button -->
+        <rect x="28" y="238" width="424" height="40" rx="8" fill="#0284c7"/>
+        <text x="240" y="263" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700">Sign In &amp; Continue</text>
+        <rect x="412" y="226" width="32" height="18" rx="5" fill="#7c3aed"/>
+        <text x="428" y="239" text-anchor="middle" fill="#fff" font-family="ui-monospace,monospace" font-size="10.5" font-weight="700">e3</text>
+      </g>
+
+      <text x="28" y="462" fill="#64748b" font-family="system-ui,sans-serif" font-size="11.5">
+        Visual transparency: every AI action shows a non-intrusive Shadow DOM badge &amp; logs locally in the Side Panel.
+      </text>
+    </g>
+
+    <!-- Right: Antigravity-Chrome Side Panel -->
+    <g transform="translate(748, 44)">
+      <rect width="396" height="488" fill="#0f172a"/>
+
+      <!-- Panel Header -->
+      <g transform="translate(16, 14)">
+        <rect width="26" height="26" rx="6" fill="#1e293b" stroke="#38bdf8" stroke-width="1.2"/>
+        <circle cx="13" cy="13" r="6" fill="none" stroke="#38bdf8" stroke-width="2"/>
+        <circle cx="13" cy="13" r="2.5" fill="#34d399"/>
+        <text x="36" y="12" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="13.5" font-weight="700">Antigravity-Chrome</text>
+        <text x="36" y="26" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10">反重力 Net.Coffee 拓展 · 127.0.0.1</text>
+
+        <rect x="260" y="2" width="30" height="22" rx="6" fill="#1e293b" stroke="#334155"/>
+        <text x="275" y="17" text-anchor="middle" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="10" font-weight="600">EN</text>
+
+        <rect x="296" y="2" width="68" height="22" rx="11" fill="#052e16" stroke="#16a34a"/>
+        <circle cx="309" cy="13" r="3.5" fill="#34d399"/>
+        <text x="336" y="17" text-anchor="middle" fill="#bbf7d0" font-family="system-ui,sans-serif" font-size="10.5" font-weight="700">已连接</text>
+      </g>
+
+      <!-- Red Kill Switch -->
+      <g transform="translate(16, 52)">
+        <rect width="364" height="32" rx="7" fill="#dc2626"/>
+        <text x="182" y="20.5" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-size="12" font-weight="700">
+          一键急停（立即切断 AI 控制）
+        </text>
+      </g>
+
+      <!-- Guardrail Card -->
+      <g transform="translate(16, 94)">
+        <rect width="364" height="136" rx="9" fill="#1e293b" stroke="#334155"/>
+        <text x="12" y="22" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="12" font-weight="700">安全策略与权限护栏</text>
+        <rect x="284" y="9" width="68" height="18" rx="9" fill="#0f172a" stroke="#334155"/>
+        <text x="318" y="21.5" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10">127.0.0.1</text>
+
+        <rect x="12" y="34" width="340" height="28" rx="6" fill="#0b1220" stroke="#334155"/>
+        <text x="22" y="52" fill="#e2e8f0" font-family="system-ui,sans-serif" font-size="11">模式：完全控制 / 操作前审批 / 只读观察 ▾</text>
+
+        <text x="12" y="80" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10.5">域名黑名单（禁止 AI 访问与操作）</text>
+        <rect x="12" y="88" width="340" height="36" rx="6" fill="#0b1220" stroke="#334155"/>
+        <text x="22" y="104" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">bank.example.com</text>
+        <text x="22" y="118" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10.5">vault.bitwarden.com</text>
+      </g>
+
+      <!-- Masked Audit Log Card -->
+      <g transform="translate(16, 240)">
+        <rect width="364" height="206" rx="9" fill="#1e293b" stroke="#334155"/>
+        <text x="12" y="22" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="12" font-weight="700">本地审计日志（密码自动脱敏）</text>
+        <text x="314" y="22" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10.5">导出 · 清空</text>
+
+        <!-- Log 1 -->
+        <rect x="12" y="34" width="340" height="46" rx="6" fill="#0b1220" stroke="#334155"/>
+        <text x="20" y="50" fill="#34d399" font-family="ui-monospace,monospace" font-size="11" font-weight="700">OK · browser_fill_form</text>
+        <text x="278" y="50" fill="#64748b" font-family="ui-monospace,monospace" font-size="10">18:24 (34ms)</text>
+        <text x="20" y="68" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">fields:[e1:"••••••", e2:"••••••"] submit:e3</text>
+
+        <!-- Log 2 -->
+        <rect x="12" y="88" width="340" height="46" rx="6" fill="#0b1220" stroke="#334155"/>
+        <text x="20" y="104" fill="#34d399" font-family="ui-monospace,monospace" font-size="11" font-weight="700">OK · browser_snapshot</text>
+        <text x="278" y="104" fill="#64748b" font-family="ui-monospace,monospace" font-size="10">18:24 (18ms)</text>
+        <text x="20" y="122" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="10">elements: 24 (password value redacted)</text>
+
+        <!-- Log 3 -->
+        <rect x="12" y="142" width="340" height="48" rx="6" fill="#0b1220" stroke="#7f1d1d"/>
+        <text x="20" y="158" fill="#f87171" font-family="ui-monospace,monospace" font-size="11" font-weight="700">ERR · browser_navigate</text>
+        <text x="278" y="158" fill="#64748b" font-family="ui-monospace,monospace" font-size="10">18:23 (1ms)</text>
+        <text x="20" y="176" fill="#fca5a5" font-family="ui-monospace,monospace" font-size="10">Blocked by denylist: bank.example.com</text>
+      </g>
+
+      <text x="198" y="470" text-anchor="middle" fill="#64748b" font-family="system-ui,sans-serif" font-size="10">
+        Zero Shell · Zero File Write · Zero Eval · Zero Tunnels · Zero Auto-Update
+      </text>
+    </g>
+  </g>
+</svg>

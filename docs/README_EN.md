@@ -4,10 +4,10 @@
   <img src="assets/banner.svg" alt="Antigravity-Chrome — Antigravity Net.Coffee Extension" width="100%" />
 </p>
 
-<h3>Antigravity Net.Coffee Extension · Security-Hardened Local Chrome AI Controller</h3>
+<h3>Antigravity Net.Coffee Extension · Security-Hardened Local Real-Chrome AI Controller</h3>
 
 <p>
-  <strong>Zero External Dependencies · 127.0.0.1 Loopback Only · 20 Structured Browser Tools · Instant Kill Switch · Auditable Line-by-Line</strong>
+  <strong>Bridging Antigravity's Real-Chrome Control Gap · Zero External Dependencies · 127.0.0.1 Loopback Only · Auditable Line-by-Line</strong>
 </p>
 
 <p>
@@ -24,11 +24,11 @@
 </p>
 
 <p>
-  <a href="#-security-architecture">Security</a> ·
+  <a href="#-why-antigravity-chrome-closing-the-real-chrome-gap">Why It Matters</a> ·
+  <a href="#-code-security-built-for-line-by-line-audits">Security</a> ·
+  <a href="#-engineering-stability-no-dropouts-no-flaky-clicks">Stability</a> ·
   <a href="#-3-minute-quick-start">Quick Start</a> ·
-  <a href="#-extension-files--repository-layout">Extension Files</a> ·
   <a href="#-all-20-structured-mcp-tools">20 Tools</a> ·
-  <a href="#-verify-security-locally">Security Tests</a> ·
   <a href="#-contributors--acknowledgments">Contributors</a>
 </p>
 
@@ -36,55 +36,83 @@
 
 ---
 
-## ✨ Overview
+## 💡 Why Antigravity-Chrome? Closing the Real-Chrome Gap
 
-**Antigravity-Chrome (Antigravity Net.Coffee Extension)** connects **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, **Cursor**, and any MCP-compatible AI agent to your **real, active local Google Chrome browser**—keeping your logged-in sessions intact while strictly isolating your operating system from harm.
+While **Antigravity** includes an isolated built-in browser for stateless browsing, power users quickly hit a major everyday bottleneck:
 
-Unlike remote-control wrappers that expose shell access, full-disk file writes, third-party public tunnels, or silent auto-updaters, Antigravity-Chrome enforces hard architectural safety boundaries:
+> **Your primary desktop Google Chrome holds your enterprise SSO sessions, SaaS admin panels, cloud consoles, developer dashboards, and active tabs—and Antigravity cannot natively drive your real Chrome profile out of the box.**
 
-- **Controls your real Chrome tabs** with deterministic interactive snapshots (`e1`, `e2`, ...), screenshots, React/Vue/Angular-compatible typing, and batch form filling / auto-login (`browser_fill_form`).
-- **Cannot damage your computer**: zero shell execution, zero filesystem writes, zero public tunnels, zero auto-updaters, and zero arbitrary JavaScript evaluation.
-- **Zero third-party runtime dependencies**: pure Node.js (≥ 20) + Chrome Manifest V3 standard APIs. Every single line can be audited in under 10 minutes.
+Existing workarounds typically force uncomfortable security trade-offs:
+- **Launching Chrome with `--remote-debugging-port`**: Exposes a wide-open CDP debugging port that any local process or malicious site could abuse to hijack sessions or read `HttpOnly` cookies.
+- **Installing full-machine remote-control / public-tunnel agents**: Often defaults to full-disk access, unrestricted shell execution, unsigned background auto-updates, and third-party public proxies that terminate TLS in plaintext.
+
+**Antigravity-Chrome (Antigravity Net.Coffee Extension)** fills this high-demand gap safely and cleanly:
+
+| Dimension | Isolated Built-in Browser | Remote Desktop / Full-CDP Bridges | **Antigravity-Chrome (This Project)** |
+| :--- | :---: | :---: | :---: |
+| **Reuse real Chrome logins & active tabs** | ✕ Clean-room profile, repeat logins | ✓ Yes | **✓ Direct control of your live Chrome** |
+| **No `--remote-debugging-port` flag** | ✓ | ✕ Often required | **✓ Load unpacked extension and go** |
+| **Host OS safety (zero computer damage)** | ✓ | ✕ Exposes shell / disk / OS | **✓ Zero shell, zero file writes, HTTP(S) tabs only** |
+| **Supply-chain auditability** | — | ✕ Dozens/hundreds of deps | **✓ 0 external npm deps — audit in 10 min** |
+| **Real-time human control & kill switch** | Limited | ✕ Hard to interrupt | **✓ Instant Red Kill Switch + 3 modes + Denylist** |
+
+<p align="center">
+  <img src="assets/sidepanel-preview.svg" alt="Antigravity-Chrome Side Panel and On-Page HUD Preview" width="100%" />
+</p>
+<p align="center"><sub>Side Panel Control Center: Red Kill Switch · 3 Permission Modes · Domain Denylist · Password-Redacted Audit Log · Transparent On-Page HUD</sub></p>
 
 ---
 
-## 🛡 Security Architecture
+## 🛡 Code Security: Built for Line-by-Line Audits
 
-```mermaid
-flowchart LR
-    AI["Antigravity / Codex / Claude\n(MCP Host)"]
-    MCP["Local MCP Server\nserver/index.mjs\n(stdio · 0 npm deps)"]
-    WS["Hardened WebSocket Bridge\nws://127.0.0.1:18765/bridge\nHost + Origin + 256-bit Token"]
-    EXT["Chrome MV3 Extension\nAntigravity Net.Coffee Extension\nKill Switch · Denylist · Audit"]
-    TAB["HTTP(S) Web Pages\nStructured DOM Actions Only\n(No eval · No debugger)"]
+Security here is enforced as **code-level hard invariants** verified by automated attack tests—not marketing claims.
 
-    AI <-->|"JSON-RPC 2.0\n(stdio)"| MCP
-    MCP <-->|"127.0.0.1 Loopback\nFirst-Frame Auth"| WS
-    WS <-->|"chrome-extension://ID"| EXT
-    EXT <-->|"chrome.scripting\n(Fixed Actions)"| TAB
-```
+<p align="center">
+  <img src="assets/architecture.svg" alt="Antigravity-Chrome Four-Layer Defense-in-Depth Architecture" width="100%" />
+</p>
 
-### Security Audit Comparison
+### 1. Zero External Runtime Dependencies (Supply-Chain Immunity)
+Inspect [package.json](../package.json): there are **zero third-party runtime dependencies**. The entire JSON-RPC 2.0 MCP server ([server/index.mjs](../server/index.mjs)), RFC 6455 WebSocket bridge ([server/ws-bridge.mjs](../server/ws-bridge.mjs)), and PNG icon generator ([scripts/generate-icons.mjs](../scripts/generate-icons.mjs)) use pure Node.js standard library modules—no `npm install`, no hidden transitive packages, no `postinstall` hooks.
 
-| Security Dimension | Typical Full-Access Bridges / Tunnel Tools | Antigravity-Chrome (Antigravity Net.Coffee Extension) |
-| :--- | :--- | :--- |
-| **Supply Chain** | Dozens to hundreds of npm packages | **0 third-party runtime dependencies** (100% stdlib) |
-| **Network Exposure** | Public tunnels / 3rd-party TLS-terminating proxies | **Stdio MCP + `127.0.0.1` loopback only**, zero external network calls |
-| **CSWSH & DNS Rebinding Defense** | Missing Origin/Host checks or tokens leaked in URLs | Strict `Host` check + `Origin: chrome-extension://<32-char-id>` + **first-frame 256-bit Pairing Token (`timingSafeEqual`, query params rejected)** |
-| **Host OS Blast Radius** | Shell access, disk read/write, process control | **Zero shell, zero file writes, zero `child_process`** — strictly confined to HTTP(S) browser tabs |
-| **Chrome Permissions** | High-risk `debugger`, `cookies`, `downloads`, `nativeMessaging` | **Never requests `debugger`, `cookies`, `downloads`, `history`, or `nativeMessaging`**; minimal MV3 set only (`tabs`, `scripting`, `storage`, `sidePanel`, `alarms`) |
-| **Code Execution Surface** | Exposes `eval()` / arbitrary JS strings | **Zero arbitrary code evaluation** — fixed, parameterized DOM helpers only |
-| **Privileged Protocol Isolation** | Risk of accessing internal/local pages | Dual-layer block on `chrome://`, `chrome-extension://`, `file://`, `javascript:`, `data:` |
-| **Auto-Update Supply Risk** | Silent background downloads of unsigned code | **Zero auto-updater** — what you audit is what runs |
-| **Human Oversight** | Silent background execution | **Instant Red Kill Switch** + 3 permission modes (`Full` / `Confirm` / `Read-Only`) + Domain Denylist + On-Page HUD + **Password-Redacted Local Audit Log** |
+### 2. Zero Host OS Attack Surface (Cannot Damage Your Computer)
+- **Zero OS primitives**: No `child_process`, no shell/PowerShell execution, no local file writes, no registry/system edits, no process termination.
+- **Strictly Loopback Only**: MCP runs over `stdio` (exits cleanly with Antigravity). The WebSocket bridge binds strictly to `127.0.0.1` (never `0.0.0.0`). Extension CSP enforces `connect-src ws://127.0.0.1:* ws://localhost:*`, blocking external network calls at the browser engine level.
+- **Zero Silent Auto-Updater**: What you audit in source is exactly what executes locally.
 
-> Read the complete threat model and audit checklist in [SECURITY.md](../SECURITY.md).
+### 3. Anti-DNS-Rebinding & Anti-CSWSH WebSocket Handshake
+Every upgrade request on `/bridge` passes **four mandatory checks**:
+1. **Strict `Host` verification**: Accepts only `127.0.0.1:<port>` or `localhost:<port>`.
+2. **Strict `Origin` verification**: Accepts only `^chrome-extension://[a-p]{32}$` (rejects all `http://` and `https://` web pages). Optionally pin `CHROME_MCP_EXTENSION_ID` to your single exact extension ID.
+3. **Zero query-string secrets**: `/bridge?token=...` is rejected with HTTP `400`.
+4. **First-frame 256-bit Pairing Token**: Validated with `crypto.timingSafeEqual` within a strict 5-second authentication window.
+
+### 4. Minimal MV3 Permissions & Zero Arbitrary Code Evaluation
+- **Never requests high-risk permissions**: Declares only `tabs`, `scripting`, `storage`, `sidePanel`, `alarms`—**never `debugger`, `cookies`, `downloads`, `history`, `bookmarks`, `nativeMessaging`, `userScripts`, or `management`**.
+- **Zero dynamic code evaluation**: No `browser_eval`, no `eval()`, no `new Function()`. Every page action uses fixed parameterized DOM helpers in [dom-actions.js](../extension/background/dom-actions.js).
+- **Dual-layer protocol blocking**: Both server and extension hard-block `chrome://`, `chrome-extension://`, `edge://`, `file://`, `javascript:`, `data:`, `about:`, and `blob:`.
+- **Two-layer password protection**: `browser_snapshot` never echoes password field values (returns `masked: true` + `valueLength`), and local audit logs automatically redact password inputs to `•••••• (password)`—even when targeted only by snapshot `ref`.
+
+> Full threat model and audit checklist: [SECURITY.md](../SECURITY.md).
+
+---
+
+## ⚡ Engineering Stability: No Dropouts, No Flaky Clicks
+
+Manifest V3 extensions often suffer from silent worker termination, stale UI states, and broken form filling on modern SPAs. Antigravity-Chrome solves all five systematically:
+
+| Common Failure Mode | Antigravity-Chrome Solution |
+| :--- | :--- |
+| **MV3 Service Worker 30s idle disconnect** | **4-layer keepalive & recovery**: 20s WebSocket ping + `chrome.alarms` 0.5-min reconnect watchdog + Side Panel keepalive port + `chrome.runtime.onStartup` auto-reconnect. |
+| **Stale "Connected" state after worker restart** | Settings live in `chrome.storage.local` and runtime state in `chrome.storage.session`; every wake-up reconciles against live `socket.readyState` and updates toolbar badges (`ON` / `STOP`). |
+| **React / Vue / Angular inputs ignore `.value`** | `browser_type` and `browser_fill_form` use native `HTMLInputElement.prototype` value setters plus realistic `focus` → `InputEvent('input')` → `change` → `requestSubmit()` sequences. |
+| **Flaky selectors & Shadow DOM elements** | `browser_snapshot` traverses open Shadow DOM, filters hidden elements, assigns deterministic `e1, e2...` refs, and resolves accessible names (`aria-label`, `<label for>`, `placeholder`). |
+| **Hung pages freezing the AI session** | Bounded per-tool timeouts (30s/45s), 16MB frame memory cap with RFC 6455 fragmentation support, and immediate rejection of all pending promises on disconnect or Kill Switch. |
 
 ---
 
 ## 📦 Extension Files & Repository Layout
 
-The unpacked Chrome Manifest V3 extension (`extension/`)—including exact 16×16, 48×48, and 128×128 PNG icons—and the zero-dependency MCP server (`server/`) are ready to run straight from the repository without any build step:
+The ready-to-load Chrome Manifest V3 extension (`extension/`)—including exact 16×16, 48×48, and 128×128 PNG icons—and the zero-dependency MCP server (`server/`) work directly from source with no build step:
 
 ```text
 Antigravity-Chrome/
@@ -92,20 +120,21 @@ Antigravity-Chrome/
 │   ├── manifest.json                #    Manifest V3 (Antigravity Net.Coffee Extension · Minimal perms)
 │   ├── icons/                       #    Exact 16x16 / 48x48 / 128x128 PNG icons
 │   ├── background/
-│   │   ├── service-worker.js        #    MV3 worker: loopback WS, safety guardrails, approval gate, audit log
+│   │   ├── service-worker.js        #    MV3 worker: loopback WS, watchdog, guardrails, masked audit
 │   │   └── dom-actions.js           #    Fixed parameterized DOM primitives (snapshot, click, type, fill_form)
 │   └── sidepanel/
 │       ├── sidepanel.html           #    Side Panel control center (Kill Switch, pairing, modes, logs)
-│       ├── sidepanel.css            #    Native light/dark theme adaptive stylesheet
+│       ├── sidepanel.css            #    Native light/dark adaptive stylesheet
 │       └── sidepanel.js             #    Bilingual (EN/ZH) zero-inline-script controller
 ├── server/                          # 🔌 Zero-Dependency Local MCP Server (Node.js >= 20)
 │   ├── index.mjs                    #    MCP JSON-RPC 2.0 over stdio entrypoint
 │   ├── ws-bridge.mjs                #    Native RFC 6455 hardened WebSocket bridge (127.0.0.1 only)
 │   └── tools-schema.mjs             #    20 tool schemas & server-side input/protocol guards
 ├── tests/
-│   └── security-and-protocol.test.mjs # ✅ Automated attack simulations & end-to-end MCP tests
+│   └── security-and-protocol.test.mjs # ✅ Live attack simulations + E2E MCP + static MV3 audit
 ├── scripts/
 │   └── generate-icons.mjs           #    Pure Node.js reproducible PNG icon generator
+├── docs/assets/                     #    Auditable vector SVG banner, architecture & UI diagrams
 ├── SECURITY.md                      #    Security architecture & audit guide
 └── CHROMEWEBSTORE.md                #    Chrome Web Store submission metadata & justifications
 ```
@@ -118,30 +147,30 @@ Antigravity-Chrome/
 - **Google Chrome** (or Chromium / Edge / Brave with MV3 Side Panel support)
 - **Node.js ≥ 20.0.0** (no `npm install` required)
 
-### Step 1: Clone or Download the Repository
+### Step 1: Clone or Download
 
 ```bash
 git clone https://github.com/AIFansX/Antigravity-Chrome.git
 cd Antigravity-Chrome
 ```
 
-Or click **`Code` → `Download ZIP`** on GitHub and extract it to a permanent folder.
+Or click **`Code` → `Download ZIP`** and extract to a permanent folder.
 
 ### Step 2: Load the Chrome Extension (`extension/`)
 
 1. Open `chrome://extensions/` in Chrome.
 2. Enable **Developer mode** (top-right toggle).
-3. Click **Load unpacked** (top-left) and select the **`extension`** folder inside this repository.
+3. Click **Load unpacked** (top-left) and select the **`extension`** folder.
 4. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展** to your toolbar and click it to open the Side Panel.
-5. Click **Copy** next to **Extension ID** (you can optionally pin this 32-char ID in Step 4 for maximum origin security).
+5. Click **Copy** next to **Extension ID** to optionally pin your exact 32-char ID in Step 4.
 
-### Step 3: Generate Your Local 256-bit Pairing Token
+### Step 3: Generate Your 256-bit Pairing Token
 
 ```bash
 node server/index.mjs --print-token
 ```
 
-This creates and prints a 64-char hex Pairing Token stored locally at `~/.Antigravity-Chrome/pairing-token` (`0600`). Rotate anytime with `node server/index.mjs --rotate-token`.
+Stores a 64-char hex token at `~/.antigravity-chrome/pairing-token` (`0600`). Rotate anytime via `node server/index.mjs --rotate-token`.
 
 ### Step 4: Configure Antigravity (or Any MCP Host)
 
@@ -164,7 +193,7 @@ This creates and prints a 64-char hex Pairing Token stored locally at `~/.Antigr
 }
 ```
 
-> 💡 Set `CHROME_MCP_TOKEN` in `env` if you prefer pure in-memory token configuration with zero disk writes.
+> 💡 Set `CHROME_MCP_TOKEN` in `env` for pure in-memory token configuration with zero disk writes.
 
 <details>
 <summary><b>📘 Codex CLI / Claude Desktop / Cursor Configuration</b></summary>
@@ -199,10 +228,10 @@ CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
 
 ### Step 5: Pair & Control
 
-1. Reload MCP servers in Antigravity (or restart your AI client).
-2. Open the **Antigravity-Chrome** Side Panel (use the top-right **EN / 中文** button to switch language anytime).
+1. Reload MCP servers in Antigravity (or restart your MCP client).
+2. Open the **Antigravity-Chrome** Side Panel (toggle **EN / 中文** in the top-right anytime).
 3. Paste your **Pairing Token** and click **Connect Local MCP**.
-4. Once the status pill turns green (**Connected**), ask Antigravity to inspect, navigate, fill forms, or screenshot any allowed tab!
+4. Once the badge turns green (**Connected**), ask Antigravity to inspect, navigate, fill forms, or screenshot any allowed tab!
 
 ---
 
@@ -235,13 +264,11 @@ CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
 
 ## 🧪 Verify Security Locally
 
-Run the built-in zero-dependency security & protocol test suite:
-
 ```bash
 npm test
 ```
 
-It verifies live DNS Rebinding rejection, cross-site WebSocket origin rejection, extension ID pinning, query-token rejection, invalid token disconnection, dangerous URL protocol blocking, end-to-end MCP JSON-RPC 2.0 execution, and Manifest V3 static compliance.
+Every commit automatically runs [Security & Protocol CI](https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml) verifying DNS Rebinding rejection, cross-site Origin blocking, query-token rejection, invalid token disconnection, dangerous protocol blocking, end-to-end MCP tool calls, zero dependencies, and zero `eval` / `child_process` compliance.
 
 ---
 
@@ -264,4 +291,4 @@ Initiated and maintained by **AIFansX (Net.Coffee)**, with gratitude to the plat
 
 ## 📄 License
 
-Released under the [MIT License](../LICENSE). Security audits, issues, and pull requests are warmly welcome!
+Released under the [MIT License](../LICENSE) (independent community extension, not an official Google product). Security audits, issues, and pull requests are warmly welcome!
