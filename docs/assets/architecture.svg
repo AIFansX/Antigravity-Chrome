@@ -1,126 +1,58 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 500" width="1200" height="500" role="img" aria-label="Antigravity-Chrome Defense-in-Depth Architecture">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="606" viewBox="0 0 1200 606" role="img" aria-labelledby="title desc" font-family="Inter, Segoe UI, Microsoft YaHei, Noto Sans CJK SC, sans-serif">
+  <title id="title">安全架构 · 从 MCP 到受控标签页</title>
+  <desc id="desc">四层本机调用链：MCP Host 经 stdio 连接本机服务器，由 127.0.0.1 WebSocket 桥接到 MV3 Service Worker。通过权限和支付、域名护栏后，才对受控 Chrome 标签执行操作。</desc>
   <defs>
-    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#090f1d"/>
-      <stop offset="100%" stop-color="#111c33"/>
-    </linearGradient>
-    <linearGradient id="cardBlue" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#172540"/>
-      <stop offset="100%" stop-color="#0f172a"/>
-    </linearGradient>
-    <linearGradient id="lineGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#38bdf8"/>
-    </marker>
-    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
-      <circle cx="2" cy="2" r="1" fill="#94a3b8" fill-opacity="0.12"/>
-    </pattern>
+    <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#b5bad9" opacity=".23"/></pattern>
+    <linearGradient id="slate" x2="1" y2="1"><stop offset="0" stop-color="#434461"/><stop offset="0.46" stop-color="#292d47"/><stop offset="1" stop-color="#181f2f"/></linearGradient>
   </defs>
-
-  <rect width="1200" height="500" rx="18" fill="url(#bg)"/>
-  <rect width="1200" height="500" rx="18" fill="url(#dots)"/>
-  <rect x="1" y="1" width="1198" height="498" rx="17" fill="none" stroke="#1e293b" stroke-width="1.5"/>
-
-  <!-- Header -->
-  <text x="48" y="50" fill="#f8fafc" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="22" font-weight="800">
-    Defense-in-Depth Local Architecture · 四层纵深安全架构
-  </text>
-  <text x="48" y="74" fill="#94a3b8" font-family="system-ui,-apple-system,'Segoe UI',sans-serif" font-size="13.5">
-    Zero external dependencies · Strictly confined to 127.0.0.1 loopback · Zero host OS attack surface
-  </text>
-
-  <!-- Node 1: AI Host -->
-  <g transform="translate(44, 110)">
-    <rect width="232" height="248" rx="14" fill="url(#cardBlue)" stroke="#8b5cf6" stroke-width="1.8"/>
-    <rect x="16" y="16" width="84" height="22" rx="11" fill="#2e1065" stroke="#a78bfa" stroke-opacity="0.5"/>
-    <text x="58" y="31" text-anchor="middle" fill="#ddd6fe" font-family="system-ui,sans-serif" font-size="11" font-weight="700">LAYER 1 · AI</text>
-    <text x="16" y="68" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Antigravity / MCP Host</text>
-    <text x="16" y="90" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">Antigravity · Codex · Claude</text>
-    <line x1="16" y1="108" x2="216" y2="108" stroke="#334155" stroke-width="1"/>
-    <text x="16" y="134" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Calls 20 structured tools</text>
-    <text x="16" y="158" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Pure stdio JSON-RPC 2.0</text>
-    <text x="16" y="182" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Process exits with host</text>
-    <text x="16" y="206" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Zero public HTTP ports</text>
-    <rect x="16" y="220" width="200" height="18" rx="4" fill="#1e1b4b"/>
-    <text x="116" y="233" text-anchor="middle" fill="#c4b5fd" font-family="ui-monospace,monospace" font-size="10.5">stdio · no remote tunnel</text>
-  </g>
-
-  <!-- Arrow 1 -> 2 -->
-  <line x1="278" y1="234" x2="320" y2="234" stroke="url(#lineGrad)" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
-  <text x="299" y="218" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10.5" font-weight="600">stdio</text>
-
-  <!-- Node 2: Local MCP Server -->
-  <g transform="translate(324, 110)">
-    <rect width="246" height="248" rx="14" fill="url(#cardBlue)" stroke="#38bdf8" stroke-width="1.8"/>
-    <rect x="16" y="16" width="110" height="22" rx="11" fill="#082f49" stroke="#38bdf8" stroke-opacity="0.5"/>
-    <text x="71" y="31" text-anchor="middle" fill="#bae6fd" font-family="system-ui,sans-serif" font-size="11" font-weight="700">LAYER 2 · BRIDGE</text>
-    <text x="16" y="68" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Zero-Dep MCP Server</text>
-    <text x="16" y="90" fill="#94a3b8" font-family="ui-monospace,monospace" font-size="11.5">server/index.mjs + ws-bridge</text>
-    <line x1="16" y1="108" x2="230" y2="108" stroke="#334155" stroke-width="1"/>
-    <text x="16" y="134" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• 0 npm runtime packages</text>
-    <text x="16" y="158" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Host check (anti-DNS rebind)</text>
-    <text x="16" y="182" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Origin: chrome-extension://</text>
-    <text x="16" y="206" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• 256-bit first-frame auth</text>
-    <rect x="16" y="220" width="214" height="18" rx="4" fill="#0c4a6e"/>
-    <text x="123" y="233" text-anchor="middle" fill="#7dd3fc" font-family="ui-monospace,monospace" font-size="10.5">ws://127.0.0.1:18765/bridge</text>
-  </g>
-
-  <!-- Arrow 2 -> 3 -->
-  <line x1="572" y1="234" x2="620" y2="234" stroke="url(#lineGrad)" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
-  <text x="596" y="218" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="10.5" font-weight="600">WS Auth</text>
-
-  <!-- Node 3: Chrome MV3 Extension -->
-  <g transform="translate(624, 110)">
-    <rect width="256" height="248" rx="14" fill="url(#cardBlue)" stroke="#34d399" stroke-width="1.8"/>
-    <rect x="16" y="16" width="126" height="22" rx="11" fill="#052e16" stroke="#34d399" stroke-opacity="0.5"/>
-    <text x="79" y="31" text-anchor="middle" fill="#a7f3d0" font-family="system-ui,sans-serif" font-size="11" font-weight="700">LAYER 3 · GUARDRAIL</text>
-    <text x="16" y="68" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Chrome MV3 Extension</text>
-    <text x="16" y="90" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">反重力 Net.Coffee 优化版 · Side Panel</text>
-    <line x1="16" y1="108" x2="240" y2="108" stroke="#334155" stroke-width="1"/>
-    <text x="16" y="134" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Instant Red Kill Switch</text>
-    <text x="16" y="158" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Full / Confirm / Read-Only</text>
-    <text x="16" y="182" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Custom Domain Denylist</text>
-    <text x="16" y="206" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Password-Redacted Audit Log</text>
-    <rect x="16" y="220" width="224" height="18" rx="4" fill="#064e3b"/>
-    <text x="128" y="233" text-anchor="middle" fill="#6ee7b7" font-family="ui-monospace,monospace" font-size="10.5">Heartbeat + Alarms Watchdog</text>
-  </g>
-
-  <!-- Arrow 3 -> 4 -->
-  <line x1="882" y1="234" x2="926" y2="234" stroke="url(#lineGrad)" stroke-width="2.5" marker-end="url(#arrow)" marker-start="url(#arrow)"/>
-  <text x="904" y="218" text-anchor="middle" fill="#fbbf24" font-family="ui-monospace,monospace" font-size="10" font-weight="600">DOM API</text>
-
-  <!-- Node 4: Real Chrome Tabs -->
-  <g transform="translate(930, 110)">
-    <rect width="226" height="248" rx="14" fill="url(#cardBlue)" stroke="#f59e0b" stroke-width="1.8"/>
-    <rect x="16" y="16" width="114" height="22" rx="11" fill="#451a03" stroke="#f59e0b" stroke-opacity="0.5"/>
-    <text x="73" y="31" text-anchor="middle" fill="#fde68a" font-family="system-ui,sans-serif" font-size="11" font-weight="700">LAYER 4 · TABS</text>
-    <text x="16" y="68" fill="#f8fafc" font-family="system-ui,sans-serif" font-size="17" font-weight="700">Your Real Chrome</text>
-    <text x="16" y="90" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="12">HTTP(S) Pages Only</text>
-    <line x1="16" y1="108" x2="210" y2="108" stroke="#334155" stroke-width="1"/>
-    <text x="16" y="134" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Keeps active logins/SSO</text>
-    <text x="16" y="158" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Snapshot refs (e1, e2...)</text>
-    <text x="16" y="182" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• React/Vue form fill + login</text>
-    <text x="16" y="206" fill="#cbd5e1" font-family="system-ui,sans-serif" font-size="12.5">• Visible On-Page HUD</text>
-    <rect x="16" y="220" width="194" height="18" rx="4" fill="#451a03"/>
-    <text x="113" y="233" text-anchor="middle" fill="#fcd34d" font-family="ui-monospace,monospace" font-size="10.5">Blocks chrome:// &amp; file://</text>
-  </g>
-
-  <!-- Bottom Hard Security Guarantees Strip -->
-  <g transform="translate(44, 388)">
-    <rect width="1112" height="76" rx="12" fill="#111827" stroke="#dc2626" stroke-opacity="0.45" stroke-width="1.2"/>
-    <text x="22" y="29" fill="#fca5a5" font-family="system-ui,sans-serif" font-size="13" font-weight="700">
-      HARD ARCHITECTURAL GUARANTEES · 架构级绝不越界红线（源码级测试强制校验）
-    </text>
-    <g transform="translate(22, 42)" font-family="ui-monospace,monospace" font-size="12" font-weight="600" fill="#e2e8f0">
-      <text x="0" y="18">✕ NO Shell / child_process</text>
-      <text x="218" y="18">✕ NO Disk File Writes</text>
-      <text x="404" y="18">✕ NO eval() / Arbitrary JS</text>
-      <text x="622" y="18">✕ NO chrome.debugger</text>
-      <text x="802" y="18">✕ NO Public Tunnel</text>
-      <text x="960" y="18">✕ NO Auto-Update</text>
-    </g>
-  </g>
+  <rect x="0" y="0" width="1200" height="606" rx="18" fill="#0e131e" />
+  <rect x="49" y="144" width="285" height="407" rx="0" fill="url(#dots)" />
+  <rect x="48" y="39" width="28" height="4" rx="2" fill="#adaaee" />
+  <text x="89" y="46" font-size="14" fill="#bcc3d6" font-family="Consolas, Menlo, monospace" letter-spacing="1.7">NET.COFFEE   /   ARCHITECTURE</text>
+  <text x="47" y="108" font-size="40" fill="#f5f5fc" font-weight="650">从 MCP 到受控标签页</text>
+  <text x="1150" y="103" font-size="18" fill="#bac1d5" text-anchor="end">本机协议与安全边界</text>
+  <path d="M48 135 L1152 135" stroke="#353b4c" fill="none" />
+  <path d="M191 190 L191 506" stroke="#767595" fill="none" stroke-dasharray="3 4"/>
+  <g transform="translate(191 195)"><path d="M-112 -1l112 -39 112 39v7l-112 39-112-39z" fill="#252a40" stroke="#a4a9db" stroke-opacity=".62"/><path d="M-112 -1l112 -39 112 39-112 40z" fill="url(#slate)" stroke="#a4a9db" stroke-opacity=".86"/><path d="M-88 -1l88 -30 88 30-88 30z" fill="none" stroke="#a4a9db" stroke-opacity=".31"/><path transform="matrix(1.55 -.32 .79 .78 0 0)" d="M-17 -8l8 8-8 8m15 0h16" fill="none" stroke="#a4a9db" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path d="M308 195 L341 195" stroke="#545970" fill="none" />
+  <circle cx="341" cy="195" r="2" fill="#a4a9db" />
+  <text x="361" y="198" font-size="15" fill="#a4a9db" font-family="Consolas, Menlo, monospace">01</text>
+  <text x="408" y="191" font-size="25" fill="#f5f5fc" font-weight="650">MCP Host</text>
+  <text x="408" y="218" font-size="16" fill="#b0bad1" >Antigravity · Codex · Claude Desktop · Cursor</text>
+  <text x="817" y="190" font-size="17" fill="#a4a9db" font-family="Consolas, Menlo, monospace">stdio</text>
+  <text x="817" y="218" font-size="15" fill="#c5ccdb" >JSON-RPC 2.0  /  22 个结构化工具</text>
+  <path d="M360 246 L1152 246" stroke="#34394a" fill="none" />
+  <path d="M186 248l5 5 5-5" fill="none" stroke="#aeb3cc"/>
+  <g transform="translate(191 296)"><path d="M-112 -1l112 -39 112 39v7l-112 39-112-39z" fill="#252a40" stroke="#a4a5ff" stroke-opacity=".62"/><path d="M-112 -1l112 -39 112 39-112 40z" fill="url(#slate)" stroke="#a4a5ff" stroke-opacity=".86"/><path d="M-88 -1l88 -30 88 30-88 30z" fill="none" stroke="#a4a5ff" stroke-opacity=".31"/><path transform="matrix(1.55 -.32 .79 .78 0 0)" d="M-16 1h32m-26-6v12m20-12v12" fill="none" stroke="#a4a5ff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path d="M308 296 L341 296" stroke="#545970" fill="none" />
+  <circle cx="341" cy="296" r="2" fill="#a4a5ff" />
+  <text x="361" y="299" font-size="15" fill="#a4a5ff" font-family="Consolas, Menlo, monospace">02</text>
+  <text x="408" y="292" font-size="25" fill="#f5f5fc" font-weight="650">Hardened WS Bridge</text>
+  <text x="408" y="319" font-size="16" fill="#b0bad1" >127.0.0.1  /  仅监听本机回环</text>
+  <text x="817" y="291" font-size="17" fill="#a4a5ff" font-family="Consolas, Menlo, monospace">WebSocket</text>
+  <text x="817" y="319" font-size="15" fill="#c5ccdb" >校验 Host 与扩展 Origin，首帧验证配对密钥</text>
+  <path d="M360 347 L1152 347" stroke="#34394a" fill="none" />
+  <path d="M186 349l5 5 5-5" fill="none" stroke="#aeb3cc"/>
+  <g transform="translate(191 397)"><path d="M-112 -1l112 -39 112 39v7l-112 39-112-39z" fill="#252a40" stroke="#91ddd0" stroke-opacity=".62"/><path d="M-112 -1l112 -39 112 39-112 40z" fill="url(#slate)" stroke="#91ddd0" stroke-opacity=".86"/><path d="M-88 -1l88 -30 88 30-88 30z" fill="none" stroke="#91ddd0" stroke-opacity=".31"/><path transform="matrix(1.55 -.32 .79 .78 0 0)" d="M0 -14l13 5v8c0 9-8 14-13 16-5-2-13-7-13-16v-8z M-5 0l4 4 8-9" fill="none" stroke="#91ddd0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path d="M308 397 L341 397" stroke="#545970" fill="none" />
+  <circle cx="341" cy="397" r="2" fill="#91ddd0" />
+  <text x="361" y="400" font-size="15" fill="#91ddd0" font-family="Consolas, Menlo, monospace">03</text>
+  <text x="408" y="393" font-size="25" fill="#f5f5fc" font-weight="650">MV3 Service Worker</text>
+  <text x="408" y="420" font-size="16" fill="#b0bad1" >扩展内执行权限检查与人工审批策略</text>
+  <text x="817" y="392" font-size="17" fill="#91ddd0" font-family="Consolas, Menlo, monospace">Policy gate</text>
+  <text x="817" y="420" font-size="15" fill="#c5ccdb" >拦截支付、收银台与域名黑名单操作</text>
+  <path d="M360 448 L1152 448" stroke="#34394a" fill="none" />
+  <path d="M186 450l5 5 5-5" fill="none" stroke="#aeb3cc"/>
+  <g transform="translate(191 498)"><path d="M-112 -1l112 -39 112 39v7l-112 39-112-39z" fill="#252a40" stroke="#b99fe8" stroke-opacity=".62"/><path d="M-112 -1l112 -39 112 39-112 40z" fill="url(#slate)" stroke="#b99fe8" stroke-opacity=".86"/><path d="M-88 -1l88 -30 88 30-88 30z" fill="none" stroke="#b99fe8" stroke-opacity=".31"/><path transform="matrix(1.55 -.32 .79 .78 0 0)" d="M-17 -11h15l4 4h14v18h-33z M-16 -2h31" fill="none" stroke="#b99fe8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
+  <path d="M308 498 L341 498" stroke="#545970" fill="none" />
+  <circle cx="341" cy="498" r="2" fill="#b99fe8" />
+  <text x="361" y="501" font-size="15" fill="#b99fe8" font-family="Consolas, Menlo, monospace">04</text>
+  <text x="408" y="494" font-size="25" fill="#f5f5fc" font-weight="650">Controlled Chrome Tabs</text>
+  <text x="408" y="521" font-size="16" fill="#b0bad1" >Antigravity 紫色标签组  /  复用当前登录态</text>
+  <text x="817" y="493" font-size="17" fill="#b99fe8" font-family="Consolas, Menlo, monospace">Chrome APIs</text>
+  <text x="817" y="521" font-size="15" fill="#c5ccdb" >受控页面显示 HUD，按 Esc 可立即急停</text>
+  <path d="M48 554 L1152 554" stroke="#353b4c" fill="none" />
+  <circle cx="53" cy="580" r="4" fill="#81d7b2" />
+  <text x="70" y="586" font-size="16" fill="#c3ccda" >全链路位于本机</text>
+  <text x="1152" y="586" font-size="16" fill="#b7bfd5" text-anchor="end" font-family="Consolas, Menlo, monospace">stdio   →   loopback WS   →   MV3   →   Chrome</text>
 </svg>

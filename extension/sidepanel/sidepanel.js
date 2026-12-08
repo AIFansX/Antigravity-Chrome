@@ -8,106 +8,118 @@ keepalivePort.onDisconnect.addListener(() => {});
 
 const I18N = {
   zh: {
-    sub: "反重力 Net.Coffee 优化版 · 仅本机回环",
-    langBtn: "EN",
+    sub: "反重力 Net.Coffee 优化版",
+    langBtn: "Switch to English",
+    details: "连接设置",
+    full: "允许点击、输入、登录与标签管理。",
+    confirm: "读取页面免审批，点击、输入与导航需批准。",
+    readonly: "仅允许读取页面、快照与截图。",
+    auditNote: "密码字段自动脱敏",
+    dismiss: "收起提示",
     statusOnline: "已连接",
     statusConnecting: "连接中...",
     statusOffline: "未连接",
     statusStopped: "已急停",
-    kill: "一键急停（立即切断 AI 控制）",
-    releaseKill: "解除急停状态",
-    qsTitle: "连接成功！马上试一试",
-    qsDesc: "返回反重力客户端，直接输入下面这句话即可看到效果：",
+    kill: "急停 AI 控制",
+    releaseKill: "解除急停",
+    qsTitle: "试试你的第一条指令",
+    qsDesc: "复制后，发给已连接的 MCP 客户端。",
     qsPrompt: "你现在试着控制我Chrome浏览器，打开ip.net.coffee，看看我有哪些出口IP，以及延迟情况。",
-    qsCopy: "一键复制示例提示词",
-    qsCopied: "✓ 已复制！去反重力粘贴发送",
-    qsShowAgain: "✦ 查看新手体验提示词",
+    qsCopy: "复制提示词",
+    qsCopied: "已复制提示词",
+    qsShowAgain: "查看示例提示词",
     approvalTitle: "待人工审批操作",
     approvalBadge: "需确认",
     approve: "允许执行",
     deny: "拒绝",
-    secConn: "本机 MCP 配对连接",
+    secConn: "本机 MCP 配对",
     port: "回环端口",
     extId: "扩展 ID（可选绑定）",
     copy: "复制",
     copied: "已复制",
-    token: "配对密钥（Pairing Token）",
-    tokenStepPending: "必填 · 第 1 步",
-    tokenStepDone: "✓ 已配对认证",
-    tokenHintPrefix: "粘贴反重力给你的 64 位配对密钥（或运行 ",
-    tokenHintSuffix: " 获取）",
-    tokenPlaceholder: "在此粘贴 64 位 Pairing Token...",
+    token: "配对密钥 · Pairing Token",
+    tokenStepPending: "第 1 步",
+    tokenStepDone: "已配对",
+    tokenHintPrefix: "粘贴 64 位密钥，或运行 ",
+    tokenHintSuffix: " 获取。",
+    tokenPlaceholder: "粘贴 64 位密钥",
     show: "显示",
     hide: "隐藏",
-    autoConnect: "断线时自动尝试重连本机 MCP",
+    autoConnect: "断线时自动重连",
     connect: "连接本机 MCP",
     disconnect: "断开连接",
-    secGuard: "自动化体验与安全护栏",
-    guardBadge: "MV3 沙箱",
+    secGuard: "自动化与安全",
+    guardBadge: "Manifest V3",
     mode: "控制权限模式",
-    modeFull: "完全控制（允许点击、输入、自动登录与标签管理）",
-    modeConfirm: "操作前审批（读页免审批，点击/输入/导航需人工点允许）",
-    modeReadonly: "只读观察（仅允许读页、快照与截图，禁止交互）",
-    tabGroup: "自动归入「Antigravity」专属标签组",
-    hud: "操作页面时显示光晕边框与顶部停止横幅（按 Esc 急停）",
-    paymentGuard: "内置支付与收银台保护（默认拦截网银/收银台路由）",
-    denylist: "域名黑名单（每行一个域名，禁止 AI 访问与操作）",
+    modeFull: "完全控制",
+    modeConfirm: "操作前审批",
+    modeReadonly: "只读观察",
+    tabGroup: "自动归入标签组",
+    hud: "显示操作边框与停止横幅（Esc 急停）",
+    paymentGuard: "拦截网银与收银台操作",
+    denylist: "禁止访问的域名（每行一个）",
     savePolicy: "保存安全策略",
     saved: "✓ 已保存",
-    secAudit: "本地审计日志（密码自动脱敏）",
+    secAudit: "本地审计日志",
     exportLogs: "导出",
     clearLogs: "清空",
     emptyLogs: "暂无调用记录。AI 每次操作都会在此留痕。",
     footer: "安全硬边界：零 Shell · 零文件写入 · 零动态求值 · 零公网穿透 · 零自动热更新",
   },
   en: {
-    sub: "Antigravity Net.Coffee Extension · Loopback Only",
-    langBtn: "中文",
+    sub: "反重力 Net.Coffee 优化版",
+    langBtn: "切换到中文",
+    details: "Connection settings",
+    full: "Allow clicks, typing, sign-in and tab management.",
+    confirm: "Read freely. Approve clicks, typing and navigation.",
+    readonly: "Allow page reads, snapshots and screenshots only.",
+    auditNote: "Password fields are redacted.",
+    dismiss: "Dismiss prompt",
     statusOnline: "Connected",
     statusConnecting: "Connecting...",
     statusOffline: "Disconnected",
     statusStopped: "Kill Switch",
-    kill: "KILL SWITCH — Cut AI Control Immediately",
-    releaseKill: "Release Kill Switch",
-    qsTitle: "Connected! Try Your First Command",
-    qsDesc: "Return to Antigravity and paste this prompt to see it in action:",
+    kill: "Stop AI control",
+    releaseKill: "Release stop",
+    qsTitle: "Try your first command",
+    qsDesc: "Copy this prompt into your connected MCP client.",
     qsPrompt: "Now try controlling my Chrome browser, open ip.net.coffee, and check my exit IPs and latency.",
-    qsCopy: "Copy Sample Prompt",
-    qsCopied: "✓ Copied! Paste into Antigravity",
-    qsShowAgain: "✦ Show Quick-Try Prompt",
+    qsCopy: "Copy prompt",
+    qsCopied: "Prompt copied",
+    qsShowAgain: "Show sample prompt",
     approvalTitle: "Action Approval Required",
     approvalBadge: "Confirm",
     approve: "Approve",
     deny: "Deny",
-    secConn: "Local MCP Pairing",
+    secConn: "Local MCP pairing",
     port: "Loopback Port",
     extId: "Extension ID (Optional Pin)",
     copy: "Copy",
     copied: "Copied",
     token: "Pairing Token",
-    tokenStepPending: "Required · Step 1",
-    tokenStepDone: "✓ Paired",
-    tokenHintPrefix: "Paste your 64-char token from Antigravity (or run ",
-    tokenHintSuffix: ")",
-    tokenPlaceholder: "Paste 64-char Pairing Token here...",
+    tokenStepPending: "Step 1",
+    tokenStepDone: "Paired",
+    tokenHintPrefix: "Paste your 64-character token, or run ",
+    tokenHintSuffix: " to get it.",
+    tokenPlaceholder: "Paste 64-character token",
     show: "Show",
     hide: "Hide",
-    autoConnect: "Auto-reconnect to local MCP server",
+    autoConnect: "Reconnect automatically",
     connect: "Connect Local MCP",
     disconnect: "Disconnect",
-    secGuard: "Automation UX & Safety Guardrails",
-    guardBadge: "MV3 Sandbox",
+    secGuard: "Automation & safety",
+    guardBadge: "Manifest V3",
     mode: "Permission Mode",
-    modeFull: "Full Control (click, type, auto-login, tabs)",
-    modeConfirm: "Confirm Before Action (human approval for writes/nav)",
-    modeReadonly: "Read-Only (snapshot, read page, screenshot only)",
-    tabGroup: 'Auto-group tabs into "Antigravity" tab group',
-    hud: "Show glowing border & top Stop banner (press Esc to abort)",
-    paymentGuard: "Built-in payment & checkout guard (blocks banks & /checkout)",
-    denylist: "Domain Denylist (one domain per line, strictly blocked)",
+    modeFull: "Full control",
+    modeConfirm: "Confirm before actions",
+    modeReadonly: "Read only",
+    tabGroup: "Group tabs under",
+    hud: "Show automation HUD with Esc to stop",
+    paymentGuard: "Block banking and checkout actions",
+    denylist: "Blocked domains (one per line)",
     savePolicy: "Save Safety Policy",
     saved: "✓ Saved",
-    secAudit: "Local Audit Log (Passwords Redacted)",
+    secAudit: "Local audit log",
     exportLogs: "Export",
     clearLogs: "Clear",
     emptyLogs: "No tool calls yet. Every AI action is logged locally here.",
@@ -116,6 +128,9 @@ const I18N = {
 };
 
 const els = {
+  detailsLabel: document.getElementById("lbl-details"),
+  modeDescription: document.getElementById("mode-description"),
+  auditNote: document.getElementById("audit-note"),
   header: document.getElementById("app-header"),
   brandSub: document.getElementById("brand-sub"),
   btnLang: document.getElementById("btn-lang"),
@@ -198,10 +213,20 @@ function renderTokenHint() {
   els.lblTokenHint.append(prefix, code, suffix);
 }
 
+function updateModeDescription() {
+  els.modeDescription.textContent = t(els.selectMode.value);
+}
+
 function applyLanguage() {
   document.documentElement.lang = activeLang === "zh" ? "zh-CN" : "en";
+  els.detailsLabel.textContent = t("details");
+  els.auditNote.textContent = t("auditNote");
+  els.btnDismissQs.title = t("dismiss");
+  els.btnDismissQs.setAttribute("aria-label", t("dismiss"));
+  updateModeDescription();
   els.brandSub.textContent = t("sub");
-  els.btnLang.textContent = t("langBtn");
+  els.btnLang.title = t("langBtn");
+  els.btnLang.setAttribute("aria-label", t("langBtn"));
   els.lblKillText.textContent = t("kill");
   els.lblReleaseText.textContent = t("releaseKill");
   els.lblQsTitle.textContent = t("qsTitle");
@@ -337,6 +362,7 @@ function renderState(payload) {
     }
     els.chkAutoconnect.checked = Boolean(settings.autoConnect);
     els.selectMode.value = settings.permissionMode || "full";
+    updateModeDescription();
     els.chkTabGroup.checked = settings.autoTabGroup !== false;
     els.chkHud.checked = settings.showHud !== false;
     els.chkPaymentGuard.checked = settings.protectPaymentPages !== false;
@@ -406,6 +432,8 @@ function renderState(payload) {
 
   renderAuditLogs(auditLogs || []);
 }
+
+els.selectMode.addEventListener("change", updateModeDescription);
 
 els.btnLang.addEventListener("click", async () => {
   activeLang = activeLang === "zh" ? "en" : "zh";

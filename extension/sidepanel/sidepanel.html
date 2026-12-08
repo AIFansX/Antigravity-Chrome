@@ -10,51 +10,51 @@
 <body>
   <div class="app">
     <header id="app-header" class="header">
-      <div class="brand">
-        <div class="brand-icon-wrap">
-          <img src="../icons/icon-48.png" width="34" height="34" alt="Antigravity-Chrome icon" class="brand-icon">
-          <span class="brand-live-ring" aria-hidden="true"></span>
+      <div class="masthead">
+        <svg class="mast-orbits" aria-hidden="true" viewBox="0 0 180 100" focusable="false">
+          <g transform="rotate(-32 104 50)" fill="none" stroke="currentColor">
+            <ellipse cx="100" cy="40" rx="72" ry="21"/><ellipse cx="100" cy="45" rx="72" ry="21"/>
+            <ellipse cx="100" cy="50" rx="72" ry="21"/><ellipse cx="100" cy="55" rx="72" ry="21"/>
+            <ellipse cx="100" cy="60" rx="72" ry="21"/><ellipse cx="100" cy="65" rx="72" ry="21"/>
+          </g>
+        </svg>
+        <div class="brand-row">
+          <img src="../icons/icon-48.png" width="28" height="28" alt="">
+          <button id="btn-lang" type="button" class="lang-btn" title="Switch to English" aria-label="Switch to English">
+            <span lang="zh-CN">中文</span><span lang="en">EN</span>
+          </button>
         </div>
-        <div class="brand-meta">
-          <h1 class="brand-title">Antigravity-Chrome</h1>
-          <p id="brand-sub" class="brand-sub">反重力 Net.Coffee 优化版 · 仅本机回环</p>
-        </div>
+        <h1>Antigravity-Chrome</h1>
+        <p id="brand-sub">反重力 Net.Coffee 优化版</p>
       </div>
-      <div class="mini-actions">
-        <button id="btn-lang" type="button" class="btn btn-chip" title="Switch language / 切换语言">EN</button>
+      <div class="session-bar">
         <span id="status-pill" class="status-pill status-offline" role="status" aria-live="polite">
-          <span class="dot-wrap" aria-hidden="true">
-            <span class="dot-pulse"></span>
-            <span class="dot"></span>
-          </span>
+          <span class="dot" aria-hidden="true"></span>
           <span id="status-text">未连接</span>
         </span>
+        <button id="btn-kill" type="button" class="kill-btn">
+          <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 4h10l3 3v10l-3 3H7l-3-3V7z M9 9h6v6H9z"/></svg>
+          <span id="lbl-kill-text">急停 AI 控制</span>
+        </button>
+        <button id="btn-release-kill" type="button" class="kill-btn release hidden">
+          <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 10a8 8 0 1 1 1 7 M4 4v6h6"/></svg>
+          <span id="lbl-release-text">解除急停</span>
+        </button>
       </div>
     </header>
-
-    <section class="kill-bar" aria-label="Emergency Stop">
-      <button id="btn-kill" type="button" class="btn btn-danger">
-        <span class="btn-icon" aria-hidden="true">■</span>
-        <span id="lbl-kill-text">一键急停（立即切断 AI 控制）</span>
-      </button>
-      <button id="btn-release-kill" type="button" class="btn btn-recover hidden">
-        <span class="btn-icon" aria-hidden="true">↻</span>
-        <span id="lbl-release-text">解除急停状态</span>
-      </button>
-    </section>
 
     <section id="quickstart-card" class="card card-success hidden" aria-live="polite">
       <div class="card-header">
         <div class="title-with-spark">
-          <span class="spark-icon" aria-hidden="true">✦</span>
-          <h2 id="lbl-qs-title">连接成功！马上试一试</h2>
+          <svg class="line-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2c1.4 6.3 3.8 8.6 10 10-6.2 1.4-8.6 3.7-10 10C10.6 15.7 8.2 13.4 2 12c6.2-1.4 8.6-3.7 10-10z"/></svg>
+          <h2 id="lbl-qs-title">试试你的第一条指令</h2>
         </div>
         <button id="btn-dismiss-qs" type="button" class="btn btn-icon-only" title="收起提示" aria-label="收起提示">×</button>
       </div>
-      <p id="lbl-qs-desc" class="qs-desc">返回反重力客户端，直接输入下面这句话即可看到效果：</p>
+      <p id="lbl-qs-desc" class="qs-desc">复制后，发给已连接的 MCP 客户端。</p>
       <div id="qs-prompt-box" class="qs-prompt-box">你现在试着控制我Chrome浏览器，打开ip.net.coffee，看看我有哪些出口IP，以及延迟情况。</div>
       <div class="btn-row">
-        <button id="btn-copy-prompt" type="button" class="btn btn-success-action">一键复制示例提示词</button>
+        <button id="btn-copy-prompt" type="button" class="btn btn-success-action">复制提示词</button>
       </div>
     </section>
 
@@ -73,18 +73,18 @@
 
     <section id="conn-card" class="card" aria-labelledby="sec-conn">
       <div class="card-header">
-        <h2 id="sec-conn">本机 MCP 配对连接</h2>
+        <h2 id="sec-conn">本机 MCP 配对</h2>
         <span class="badge badge-loopback">127.0.0.1</span>
       </div>
 
       <div id="token-spotlight" class="token-spotlight token-spotlight--attention">
         <div class="token-spotlight-head">
-          <label for="input-token" id="lbl-token" class="token-title">配对密钥（Pairing Token）</label>
-          <span id="badge-token-step" class="badge badge-step">必填 · 第 1 步</span>
+          <label for="input-token" id="lbl-token" class="token-title">配对密钥 · Pairing Token</label>
+          <span id="badge-token-step" class="badge badge-step">第 1 步</span>
         </div>
-        <p id="lbl-token-hint" class="token-hint">粘贴反重力给你的 64 位配对密钥（或运行 <code>--print-token</code> 获取）</p>
+        <p id="lbl-token-hint" class="token-hint">粘贴 64 位密钥，或运行 <code>--print-token</code> 获取。</p>
         <div class="input-with-btn">
-          <input id="input-token" type="password" autocomplete="off" spellcheck="false" placeholder="在此粘贴 64 位 Pairing Token...">
+          <input id="input-token" aria-describedby="lbl-token-hint" type="password" autocomplete="off" spellcheck="false" placeholder="粘贴 64 位密钥">
           <button id="btn-toggle-token" type="button" class="btn btn-ghost">显示</button>
         </div>
       </div>
@@ -96,63 +96,64 @@
 
       <p id="conn-error" class="error-text hidden" role="alert"></p>
 
-      <div class="divider"></div>
-
-      <div class="field-grid">
-        <label class="field">
-          <span id="lbl-port">回环端口</span>
-          <input id="input-port" type="number" min="1024" max="65535" value="18765" inputmode="numeric">
-        </label>
-        <label class="field">
-          <span id="lbl-ext-id">扩展 ID（可选绑定）</span>
-          <div class="input-with-btn">
-            <input id="input-ext-id" type="text" readonly aria-label="Chrome Extension ID">
-            <button id="btn-copy-ext-id" type="button" class="btn btn-ghost">复制</button>
+      <details class="connection-details">
+        <summary><span id="lbl-details">连接设置</span></summary>
+        <div class="field-grid">
+          <label class="field">
+            <span id="lbl-port">回环端口</span>
+            <input id="input-port" type="number" min="1024" max="65535" value="18765" inputmode="numeric">
+          </label>
+          <div class="field">
+            <label for="input-ext-id" id="lbl-ext-id">扩展 ID（可选绑定）</label>
+            <div class="input-with-btn">
+              <input id="input-ext-id" type="text" readonly>
+              <button id="btn-copy-ext-id" type="button" class="btn btn-ghost">复制</button>
+            </div>
           </div>
+        </div>
+        <label class="toggle-row">
+          <span id="lbl-autoconnect">断线时自动重连</span>
+          <input id="chk-autoconnect" type="checkbox" class="toggle-switch" role="switch">
         </label>
-      </div>
-
-      <label class="toggle-row">
-        <span id="lbl-autoconnect">断线时自动尝试重连本机 MCP</span>
-        <input id="chk-autoconnect" type="checkbox" class="toggle-switch" role="switch">
-      </label>
+      </details>
     </section>
 
-    <section class="card" aria-labelledby="sec-guard">
+    <section class="card guard-card" aria-labelledby="sec-guard">
       <div class="card-header">
-        <h2 id="sec-guard">自动化体验与安全护栏</h2>
-        <span id="badge-guard" class="badge badge-accent">MV3 沙箱</span>
+        <h2 id="sec-guard">自动化与安全</h2>
+        <span id="badge-guard" class="badge badge-accent">Manifest V3</span>
       </div>
 
       <label class="field">
         <span id="lbl-mode">控制权限模式</span>
-        <select id="select-mode">
-          <option value="full">完全控制（允许点击、输入、自动登录与标签管理）</option>
-          <option value="confirm">操作前审批（读页免审批，点击/输入/导航需人工点允许）</option>
-          <option value="readonly">只读观察（仅允许读页、快照与截图，禁止交互）</option>
+        <select id="select-mode" aria-describedby="mode-description">
+          <option value="full">完全控制</option>
+          <option value="confirm">操作前审批</option>
+          <option value="readonly">只读观察</option>
         </select>
+        <small id="mode-description">允许点击、输入、登录与标签管理。</small>
       </label>
 
       <label class="toggle-row">
         <span class="toggle-label-group">
-          <span id="lbl-tabgroup">自动归入「Antigravity」专属标签组</span>
+          <span id="lbl-tabgroup">自动归入标签组</span>
           <span class="tag-pill-purple">Antigravity</span>
         </span>
         <input id="chk-tabgroup" type="checkbox" class="toggle-switch" role="switch" checked>
       </label>
 
       <label class="toggle-row">
-        <span id="lbl-hud">操作页面时显示光晕边框与顶部停止横幅（按 Esc 急停）</span>
+        <span id="lbl-hud">显示操作边框与停止横幅（Esc 急停）</span>
         <input id="chk-hud" type="checkbox" class="toggle-switch" role="switch" checked>
       </label>
 
       <label class="toggle-row">
-        <span id="lbl-payment-guard">内置支付与收银台保护（默认拦截网银/收银台路由）</span>
+        <span id="lbl-payment-guard">拦截网银与收银台操作</span>
         <input id="chk-payment-guard" type="checkbox" class="toggle-switch" role="switch" checked>
       </label>
 
       <label class="field">
-        <span id="lbl-denylist">域名黑名单（每行一个域名，禁止 AI 访问与操作）</span>
+        <span id="lbl-denylist">禁止访问的域名（每行一个）</span>
         <textarea id="textarea-denylist" rows="3" spellcheck="false" placeholder="bank.example.com&#10;vault.bitwarden.com"></textarea>
       </label>
 
@@ -162,19 +163,20 @@
       </div>
     </section>
 
-    <section class="card" aria-labelledby="sec-audit">
+    <section class="card audit-card" aria-labelledby="sec-audit">
       <div class="card-header">
-        <h2 id="sec-audit">本地审计日志（密码自动脱敏）</h2>
+        <h2 id="sec-audit">本地审计日志</h2>
         <div class="mini-actions">
           <button id="btn-export-logs" type="button" class="btn btn-ghost">导出</button>
           <button id="btn-clear-logs" type="button" class="btn btn-ghost">清空</button>
         </div>
       </div>
+      <p id="audit-note" class="muted small">密码字段自动脱敏</p>
       <ul id="audit-list" class="audit-list" aria-live="polite"></ul>
     </section>
 
     <footer class="footer">
-      <button id="btn-show-qs" type="button" class="link-btn hidden">✦ 查看新手体验提示词</button>
+      <button id="btn-show-qs" type="button" class="link-btn hidden">查看示例提示词</button>
       <p id="footer-text">安全硬边界：零 Shell · 零文件写入 · 零动态求值 · 零公网穿透 · 零自动热更新</p>
     </footer>
   </div>
