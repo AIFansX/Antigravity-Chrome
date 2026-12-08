@@ -1,7 +1,7 @@
 {
   "name": "antigravity-chrome",
   "version": "1.0.0",
-  "description": "Antigravity-Chrome (反重力 Net.Coffee 拓展) — Zero-dependency, security-hardened local MCP server & Manifest V3 Chrome extension for safe AI browser control.",
+  "description": "Antigravity-Chrome (反重力 Net.Coffee 拓展版) — Zero-dependency, security-hardened local MCP server & Manifest V3 Chrome extension for safe AI browser control.",
   "license": "MIT",
   "type": "module",
   "author": "AIFansX (Net.Coffee)",

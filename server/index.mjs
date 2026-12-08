@@ -220,7 +220,7 @@ export function createMcpMessageHandler({ bridge, protocolVersion = SUPPORTED_PR
 function printHelp() {
   process.stdout.write(
     [
-      `Antigravity-Chrome v${SERVER_VERSION} (反重力 Net.Coffee 拓展)`,
+      `Antigravity-Chrome v${SERVER_VERSION} (反重力 Net.Coffee 拓展版)`,
       "",
       "Usage:",
       "  node server/index.mjs                 Start stdio MCP server + 127.0.0.1 WebSocket bridge",

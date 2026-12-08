@@ -40,10 +40,10 @@
 
   <!-- Title & Tagline -->
   <g transform="translate(296, 86)">
-    <rect x="0" y="0" width="332" height="30" rx="15" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.45"/>
+    <rect x="0" y="0" width="350" height="30" rx="15" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.45"/>
     <circle cx="18" cy="15" r="5" fill="#34d399"/>
     <text x="32" y="20" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13.5" font-weight="600">
-      反重力 Net.Coffee 拓展 · Antigravity Extension
+      反重力 Net.Coffee 拓展版 · Antigravity Extension
     </text>
 
     <text x="0" y="88" fill="#f8fafc" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="52" font-weight="800" letter-spacing="-0.8">

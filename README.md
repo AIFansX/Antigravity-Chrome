@@ -1,10 +1,10 @@
 <div align="center">
 
 <p>
-  <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 拓展" width="100%" />
+  <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 拓展版" width="100%" />
 </p>
 
-<h3>反重力 Net.Coffee 拓展 · 安全可控的本地真实 Chrome AI 控制器</h3>
+<h3>反重力 Net.Coffee 拓展版 · 安全可控的本地真实 Chrome AI 控制器</h3>
 
 <p>
   <strong>弥补反重力（Antigravity）无法安全复用本机主力 Chrome 的高频痛点 · 零第三方依赖 · 仅 127.0.0.1 本机回环 · 开源可逐行审计</strong>
@@ -46,7 +46,7 @@
 - **手动开 `--remote-debugging-port`**：直接把整个 Chrome CDP 调试口裸奔在本机，任何本地进程甚至恶意网页都可能借机读取 HttpOnly Cookie 或劫持浏览器；
 - **安装全权远程穿透 / 桌面控制工具**：动辄默认开启全盘文件读写、无限制 PowerShell/Shell、无签名后台静默热更新、第三方免费公网隧道，把整台主力机暴露在供应链与提示词注入的高危风险中。
 
-**Antigravity-Chrome（反重力 Net.Coffee 拓展）** 正是为了**精准填补这一刚需缺口**而生：
+**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 正是为了**精准填补这一刚需缺口**而生：
 
 | 对比维度 | 内置隔离浏览器 | 传统远程桌面 / CDP 全权工具 | **Antigravity-Chrome（本项目）** |
 | :--- | :---: | :---: | :---: |
@@ -118,7 +118,7 @@
 ```text
 Antigravity-Chrome/
 ├── extension/                       # 🧩 Chrome Manifest V3 拓展目录（加载解压拓展时直接选此目录！）
-│   ├── manifest.json                #    MV3 清单（反重力 Net.Coffee 拓展 · 最小权限 · 严格 CSP）
+│   ├── manifest.json                #    MV3 清单（反重力 Net.Coffee 拓展版 · 最小权限 · 严格 CSP）
 │   ├── icons/                       #    精确尺寸 PNG 图标（16x16 / 48x48 / 128x128）
 │   ├── background/
 │   │   ├── service-worker.js        #    MV3 后台服务：回环 WS、保活看门狗、安全护栏、脱敏审计
@@ -159,12 +159,12 @@ cd Antigravity-Chrome
 
 > 不使用 Git 的用户也可以点击仓库右上角绿色 **`Code` → `Download ZIP`** 下载并解压到本地稳定目录（如 `D:\Antigravity-Chrome` 或 `~/Antigravity-Chrome`）。
 
-### 第 2 步：在 Chrome 中加载「反重力 Net.Coffee 拓展」
+### 第 2 步：在 Chrome 中加载「反重力 Net.Coffee 拓展版」
 
 1. 打开 Chrome，地址栏输入 **`chrome://extensions/`** 并回车；
 2. 开启右上角 **开发者模式（Developer mode）**；
 3. 点击左上角 **加载已解压的扩展程序（Load unpacked）**，选择本项目中的 **`extension`** 文件夹；
-4. 点击工具栏拼图图标，将 **Antigravity-Chrome · 反重力 Net.Coffee 拓展** 固定（Pin）到工具栏；
+4. 点击工具栏拼图图标，将 **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** 固定（Pin）到工具栏；
 5. 点击图标打开右侧边栏，点击 **复制** 获取本机专属的 32 位 **扩展 ID（Extension ID）**。
 
 ### 第 3 步：生成本机 256-bit Pairing Token
@@ -287,7 +287,7 @@ npm test
 
 | Contributor / Ecosystem | Role |
 | :---: | :--- |
-| **AIFansX · Net.Coffee** | 项目发起人、安全需求定义与开源维护（反重力 Net.Coffee 拓展） |
+| **AIFansX · Net.Coffee** | 项目发起人、安全需求定义与开源维护（反重力 Net.Coffee 拓展版） |
 | **Google** | Chrome Manifest V3 平台、Web 安全标准与开放开发者生态 |
 | **Gemini** | 多模态推理与代码安全审计模型支持 |
 | **Antigravity（反重力）** | 核心架构设计、零依赖 MCP 服务端实现、自动化安全测试与双语文档共创 |

@@ -161,7 +161,7 @@ Or click **`Code` → `Download ZIP`** and extract to a permanent folder.
 1. Open `chrome://extensions/` in Chrome.
 2. Enable **Developer mode** (top-right toggle).
 3. Click **Load unpacked** (top-left) and select the **`extension`** folder.
-4. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展** to your toolbar and click it to open the Side Panel.
+4. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** to your toolbar and click it to open the Side Panel.
 5. Click **Copy** next to **Extension ID** to optionally pin your exact 32-char ID in Step 4.
 
 ### Step 3: Generate Your 256-bit Pairing Token
