@@ -69,10 +69,13 @@ Please follow https://github.com/AIFansX/Antigravity-Chrome/blob/main/AI_SETUP.m
 #### Step 2: Load the Extension in Chrome & Pair (30 Seconds)
 
 1. Open `chrome://extensions/` in Chrome and toggle **Developer mode** (top-right).
-2. Click **Load unpacked** (top-left), open the `Antigravity-Chrome` folder, **click once on the inner `extension` folder**, and click **Select Folder** (do not select the outer repo folder):
+2. Click **Load unpacked** (top-left), open the `Antigravity-Chrome` folder, **click once on the inner `extension` folder**, and confirm (do not select the outer repo folder):
 
    <p align="center">
-     <img src="assets/select-extension-folder.png" alt="How to select the extension folder in Chrome" width="85%" />
+     <img src="assets/select-extension-windows.svg" alt="Windows guide: selecting the extension folder" width="100%" />
+   </p>
+   <p align="center">
+     <img src="assets/select-extension-macos.svg" alt="macOS guide: selecting the extension folder" width="100%" />
    </p>
 
 3. Pin **Antigravity-Chrome · 反重力 Net.Coffee 优化版** to your toolbar and click it to open the Side Panel.

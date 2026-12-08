@@ -69,10 +69,13 @@
 #### 第 2 步：在 Chrome 里加载插件并连接（30 秒搞定）
 
 1. 打开 Chrome，地址栏输入 **`chrome://extensions/`** 并回车，打开右上角 **开发者模式**；
-2. 点击左上角 **加载未打包的扩展程序**，打开 `Antigravity-Chrome` 目录，**单击选中里面的 `extension` 文件夹** → 点击右下角 **选择文件夹**（注意不要选外层总目录）：
+2. 点击左上角 **加载未打包的扩展程序**，打开 `Antigravity-Chrome` 目录，**单击选中里面的 `extension` 文件夹** → 点击确认（注意不要选外层总目录）：
 
    <p align="center">
-     <img src="docs/assets/select-extension-folder.png" alt="如何选择 extension 文件夹示意图" width="85%" />
+     <img src="docs/assets/select-extension-windows.svg" alt="Windows 选择 extension 文件夹示意图" width="100%" />
+   </p>
+   <p align="center">
+     <img src="docs/assets/select-extension-macos.svg" alt="macOS 选择 extension 文件夹示意图" width="100%" />
    </p>
 
 3. 点击 Chrome 右上角拼图图标，把 **Antigravity-Chrome · 反重力 Net.Coffee 优化版** 固定（Pin）到工具栏，点击它打开右侧边栏；
