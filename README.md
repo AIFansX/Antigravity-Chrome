@@ -7,10 +7,6 @@
 <h3>反重力 Net.Coffee 拓展版 · 安全可控的本地真实 Chrome AI 控制器</h3>
 
 <p>
-  <strong>弥补反重力（Antigravity）无法安全复用本机主力 Chrome 的高频痛点 · 零第三方依赖 · 仅 127.0.0.1 本机回环 · 开源可逐行审计</strong>
-</p>
-
-<p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
   <img src="https://img.shields.io/badge/Dependencies-0%20External-10b981?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3" />
@@ -39,9 +35,7 @@
 
 ## ✨ 项目简介
 
-**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 是一款专为 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 等 MCP 智能体打造的**本地真实 Chrome 浏览器安全控制器**。
-
-无需安装任何第三方依赖，无需开放公网或高危调试端口，即可让 AI 安全、透明地复用你正在使用的主力 Chrome（保留全部登录态，支持交互快照、截图、表单填写与自动登录），并随时通过侧边栏一键急停掌控边界。
+**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 让 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 等 MCP 智能体安全连接你正在使用的本地 Google Chrome——支持标签页管理、交互元素快照、截图、表单填写与自动登录，并提供侧边栏一键急停与本地脱敏审计。
 
 <p align="center">
   <img src="docs/assets/sidepanel-preview.svg" alt="Antigravity-Chrome 侧边栏控制台与页面操作角标预览" width="100%" />
@@ -150,15 +144,14 @@ CHROME_MCP_EXTENSION_ID = "<你的32位扩展ID>"
 
 - **实际情况**：Antigravity 客户端本身自带一个独立隔离的内置浏览器，适合无状态的网页搜索与常规测试，但默认无法直接接管并复用你电脑上日常正在使用的主力 Google Chrome（里面保存了企业 SSO、公司内网后台、云控制台、常用 SaaS 的长期登录态与工作标签页）。
 - **行业痛点**：如果想让 AI 操作真实 Chrome，传统方案往往走向高危极端——要么手动开启裸奔的 `--remote-debugging-port` 调试口，要么安装默认开放全盘读写、无限制 Shell、无签名后台静默热更新以及第三方免费公网穿透的全权工具，给主力机带来极大的安全与失控隐患。
-- **我们的精准定位**：**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 精准补齐了 **「安全复用本机真实主力 Chrome 登录态」** 这一刚需空白——同时坚持**绝不触碰主机 OS、零外部依赖、零公网暴露、开源 10 分钟可逐行审计**的安全底线。
+- **我们的精准定位**：**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 精准补齐了 **「安全复用本机真实主力 Chrome 登录态」** 这一刚需空白——在零侵入启动参数、绝不触碰主机 OS、零外部依赖的前提下，把真实浏览器控制权交还给用户掌控。
 
-| 对比维度 | 内置隔离浏览器 | 传统远程桌面 / CDP 全权工具 | **Antigravity-Chrome（本项目）** |
+| 对比维度 | 内置隔离浏览器 | 传统远程 / CDP 全权方案 | **Antigravity-Chrome** |
 | :--- | :---: | :---: | :---: |
-| **复用本机真实 Chrome 登录态与标签页** | ✕ 独立沙箱，反复重新登录 | ✓ 支持 | **✓ 原生直连正在使用的主力 Chrome** |
-| **免开 `--remote-debugging-port`** | ✓ | ✕ 常需改启动参数 | **✓ 装完插件即用，零侵入启动项** |
-| **系统安全边界（不破坏计算机）** | ✓ | ✕ 暴露 Shell / 全盘 / 进程 | **✓ 零 Shell、零文件写、仅限浏览器 HTTP(S)** |
-| **依赖供应链风险** | — | ✕ 数十至数百第三方包 | **✓ 0 个外部 npm 依赖，10 分钟可读完全部源码** |
-| **人工随时介入与一键急停** | 一般 | ✕ 难实时止损 | **✓ 侧边栏红色一键急停 + 三档模式 + 域名黑名单** |
+| **复用主力 Chrome 登录态** | ✕ 独立沙箱 | ✓ | **✓ 原生直连** |
+| **免开 `--remote-debugging-port`** | ✓ | ✕ 常需改启动项 | **✓ 装完插件即用** |
+| **主机安全边界** | ✓ | ✕ 暴露 Shell / 全盘 | **✓ 仅限浏览器 HTTP(S)** |
+| **人工即时止损** | 一般 | ✕ 难实时中断 | **✓ 一键急停 + 三档模式 + 黑名单** |
 
 ---
 

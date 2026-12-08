@@ -7,10 +7,6 @@
 <h3>Antigravity Net.Coffee Extension · Security-Hardened Local Real-Chrome AI Controller</h3>
 
 <p>
-  <strong>Bridging Antigravity's Real-Chrome Control Gap · Zero External Dependencies · 127.0.0.1 Loopback Only · Auditable Line-by-Line</strong>
-</p>
-
-<p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
   <img src="https://img.shields.io/badge/Dependencies-0%20External-10b981?style=flat-square" alt="Zero Dependencies" />
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3" />
@@ -39,9 +35,7 @@
 
 ## ✨ Overview
 
-**Antigravity-Chrome (Antigravity Net.Coffee Extension)** is a zero-dependency, security-hardened local Chrome controller built for **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, **Cursor**, and any MCP-compatible AI agent.
-
-Without external npm packages, public tunnels, or risky debugging flags, it lets your AI safely reuse your active desktop Chrome (keeping real logins intact with structured snapshots, screenshots, form filling, and auto-login) while keeping a red Kill Switch one click away.
+**Antigravity-Chrome (Antigravity Net.Coffee Extension)** connects **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** to your live desktop Google Chrome—supporting tab management, interactive DOM snapshots, screenshots, form filling, and auto-login with a one-click Kill Switch and password-redacted local audit log.
 
 <p align="center">
   <img src="assets/sidepanel-preview.svg" alt="Antigravity-Chrome Side Panel and On-Page HUD Preview" width="100%" />
@@ -148,15 +142,14 @@ CHROME_MCP_EXTENSION_ID = "<32-char-extension-id>"
 
 - **The Reality**: Antigravity ships with an isolated built-in browser ideal for stateless web search and testing, yet by default it cannot directly attach to and reuse your primary desktop Google Chrome—where your enterprise SSO, internal dashboards, cloud consoles, long-lived SaaS sessions, and active work tabs already live.
 - **The Industry Pain Point**: Existing workarounds to drive real Chrome typically swing to unsafe extremes—either exposing an unguarded `--remote-debugging-port` or installing full-machine agents with full-disk access, unrestricted shell execution, unsigned silent auto-updaters, and third-party public tunnels.
-- **Our Positioning**: **Antigravity-Chrome (Antigravity Net.Coffee Extension)** cleanly fills the high-demand gap of **safely reusing your real, logged-in local Chrome**—while strictly enforcing **zero host OS access, zero external dependencies, zero public network exposure, and a codebase auditable line-by-line in under 10 minutes**.
+- **Our Positioning**: **Antigravity-Chrome (Antigravity Net.Coffee Extension)** fills the high-demand gap of **safely reusing your real, logged-in local Chrome**—with zero startup flags, zero host OS access, and zero external dependencies.
 
-| Dimension | Isolated Built-in Browser | Remote Desktop / Full-CDP Bridges | **Antigravity-Chrome (This Project)** |
+| Dimension | Isolated Built-in Browser | Remote / Full-CDP Bridges | **Antigravity-Chrome** |
 | :--- | :---: | :---: | :---: |
-| **Reuse real Chrome logins & active tabs** | ✕ Clean-room profile, repeat logins | ✓ Yes | **✓ Direct control of your live Chrome** |
-| **No `--remote-debugging-port` flag** | ✓ | ✕ Often required | **✓ Load unpacked extension and go** |
-| **Host OS safety (zero computer damage)** | ✓ | ✕ Exposes shell / disk / OS | **✓ Zero shell, zero file writes, HTTP(S) tabs only** |
-| **Supply-chain auditability** | — | ✕ Dozens/hundreds of deps | **✓ 0 external npm deps — audit in 10 min** |
-| **Real-time human control & kill switch** | Limited | ✕ Hard to interrupt | **✓ Instant Red Kill Switch + 3 modes + Denylist** |
+| **Reuse live Chrome logins** | ✕ Clean-room sandbox | ✓ | **✓ Native attach** |
+| **No `--remote-debugging-port`** | ✓ | ✕ Often required | **✓ Load extension & go** |
+| **Host OS isolation** | ✓ | ✕ Exposes shell / disk | **✓ HTTP(S) tabs only** |
+| **Instant human cutoff** | Limited | ✕ Hard to interrupt | **✓ Kill Switch + 3 modes + Denylist** |
 
 ---
 
