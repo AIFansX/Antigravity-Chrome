@@ -75,7 +75,7 @@ Please follow https://github.com/AIFansX/Antigravity-Chrome/blob/main/AI_SETUP.m
      <img src="assets/select-extension-folder.png" alt="How to select the extension folder in Chrome" width="85%" />
    </p>
 
-3. Pin **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** to your toolbar and click it to open the Side Panel.
+3. Pin **Antigravity-Chrome · 反重力 Net.Coffee 优化版** to your toolbar and click it to open the Side Panel.
 4. Reload MCP servers in Antigravity (or restart the client).
 5. Paste the **Pairing Token** into the Side Panel → click **Connect Local MCP** → once the status badge turns green (**Connected**), you're ready!
 
@@ -157,18 +157,17 @@ Reload or restart your MCP client → open the Chrome Side Panel (toggle **EN / 
 
 ## ⚡ Token-Saving Engine: Multi-Step Flows in One Turn
 
-Traditional browser agents burn massive context tokens for two reasons: **1-click-per-turn round-trips** (re-sending the full conversation history every step) and **bloated full-page DOM JSON / screenshots**. `v1.2` builds three protocol-level optimizations directly in (paired with [skill/SKILL.md](../skill/SKILL.md)):
+Traditional browser agents burn massive context tokens for two reasons: **1-click-per-turn round-trips** (re-sending the full conversation history every step) and **bloated full-page DOM JSON / screenshots**. **Antigravity-Chrome (Net.Coffee 优化版)** builds three protocol-level optimizations directly in—working universally across **Antigravity, Codex, Claude Desktop, and Cursor** (paired with [skill/SKILL.md](../skill/SKILL.md)):
 
-1. **Single-Turn Workflow (`browser_run_workflow`)**: Chain up to 15 sequential actions (navigate → wait → fill → click → snapshot/read) inside Chrome in **1 MCP round-trip**, collapsing a 6-step flow from **6 turns to 1 turn (-83% turns)**.
-2. **Scoped Compact Snapshot (`browser_snapshot`)**: Pass `selector` (e.g. `"main"`, `"form"`, `"dialog[open]"`) plus `compact: true` to strip nav/footer clutter, bounding boxes, and redundant JSON keys.
-3. **Quiet Batch Reader (`browser_batch_read`)**: Read up to 6 URLs concurrently in background tabs and auto-close them afterward with zero orphan tabs.
+<p align="center">
+  <img src="assets/token-benchmark.svg" alt="Antigravity-Chrome Token-Saving Benchmark Comparison" width="100%" />
+</p>
 
-| Measured Benchmark (80-Element Page / 6-Step Flow) | Standard Mode | **Antigravity-Chrome Token-Saver** | Measured Savings |
-| :--- | :---: | :---: | :---: |
-| **Full-page element snapshot payload** | JSON `18,469` chars | `compact: true` `3,505` chars | **-81% payload size** |
-| **Scoped container snapshot (`main` 25/80)** | JSON `18,469` chars | `selector + compact` `1,203` chars | **-93% payload size** |
-| **6-step navigate / form / read pipeline** | 6 model turns | `browser_run_workflow` **1 turn** | **-83% round-trips** |
-| **Read & compare 4 web pages** | 4–8 open/read/close turns | `browser_batch_read` **1 turn** | **0 leftover tabs** |
+- **Single-Turn Workflow (`browser_run_workflow`)**: Chain up to 15 sequential actions inside Chrome in **1 MCP round-trip**, collapsing a 6-step flow from **6 turns to 1 turn (-83% turns)**.
+- **Scoped Compact Snapshot (`browser_snapshot`)**: Pass `selector` (e.g. `"main"`, `"form"`, `"dialog[open]"`) plus `compact: true` to strip nav/footer clutter and redundant JSON keys (**-81% to -93% payload size**).
+- **Quiet Batch Reader (`browser_batch_read`)**: Read up to 6 URLs concurrently in background tabs and auto-close them afterward with zero leftover tabs.
+
+> 🧪 Reproduce locally anytime via `npm run bench` (`node scripts/bench-tokens.mjs`).
 
 ---
 
@@ -246,7 +245,8 @@ Antigravity-Chrome/
 ├── tests/
 │   └── security-and-protocol.test.mjs # ✅ Live attack simulations + E2E MCP + static MV3 audit
 ├── scripts/
-│   └── generate-icons.mjs           #    Pure Node.js 4x supersampled Antigravity icon generator
+│   ├── generate-icons.mjs           #    Pure Node.js 4x supersampled Antigravity icon generator
+│   └── bench-tokens.mjs             #    Reproducible token & context payload benchmark script
 ├── docs/assets/                     #    Vector SVG banner, architecture/UI diagrams & setup screenshots
 ├── SECURITY.md                      #    Security architecture & audit guide
 └── CHROMEWEBSTORE.md                #    Chrome Web Store submission metadata & justifications

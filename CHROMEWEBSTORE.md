@@ -5,7 +5,7 @@
 ## Store Listing
 
 **Extension Name** [REQUIRED]
-Antigravity-Chrome · 反重力 Net.Coffee 拓展版
+Antigravity-Chrome · 反重力 Net.Coffee 优化版
 
 **Short Description** [REQUIRED]
 Connect local AI assistants to your active Chrome tabs with transparent visual alerts, domain denylists, audit logs, and a one-click kill switch.

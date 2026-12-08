@@ -1,10 +1,10 @@
 <div align="center">
 
 <p>
-  <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 拓展版" width="100%" />
+  <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 优化版" width="100%" />
 </p>
 
-<h3>反重力 Net.Coffee 拓展版 · 直接复用已登录主力 Chrome，单轮批处理更省 Token</h3>
+<h3>反重力 Net.Coffee 优化版 · 直接复用已登录主力 Chrome，单轮批处理更省 Token</h3>
 
 <p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
@@ -75,7 +75,7 @@
      <img src="docs/assets/select-extension-folder.png" alt="如何选择 extension 文件夹示意图" width="85%" />
    </p>
 
-3. 点击 Chrome 右上角拼图图标，把 **Antigravity-Chrome · 反重力 Net.Coffee 拓展版** 固定（Pin）到工具栏，点击它打开右侧边栏；
+3. 点击 Chrome 右上角拼图图标，把 **Antigravity-Chrome · 反重力 Net.Coffee 优化版** 固定（Pin）到工具栏，点击它打开右侧边栏；
 4. 在反重力里刷新 MCP（或重启一下反重力客户端）；
 5. 把反重力给你的 **Pairing Token** 粘贴到 Chrome 侧边栏 → 点击 **连接本机 MCP** → 顶部亮起绿色 **「已连接」** 即可开始使用！
 
@@ -143,7 +143,7 @@ node server/index.mjs --print-token
 
 - **实际情况**：Antigravity 客户端本身自带一个独立隔离的内置浏览器，适合无状态的网页搜索与常规测试，但默认无法直接接管并复用你电脑上日常正在使用的主力 Google Chrome（里面保存了企业 SSO、公司内网后台、云控制台、常用 SaaS 的长期登录态与工作标签页）。
 - **行业痛点**：如果想让 AI 操作真实 Chrome，传统方案往往走向高危极端——要么手动开启裸奔的 `--remote-debugging-port` 调试口，要么安装默认开放全盘读写、无限制 Shell、无签名后台静默热更新以及第三方免费公网穿透的全权工具，给主力机带来极大的安全与失控隐患。
-- **我们的精准定位**：**Antigravity-Chrome（反重力 Net.Coffee 拓展版）** 精准补齐了 **「安全复用本机真实主力 Chrome 登录态」** 这一刚需空白——在零侵入启动参数、绝不触碰主机 OS、零外部依赖的前提下，把真实浏览器控制权交还给用户掌控。
+- **我们的精准定位**：**Antigravity-Chrome（反重力 Net.Coffee 优化版）** 精准补齐了 **「安全复用本机真实主力 Chrome 登录态」** 这一刚需空白——在零侵入启动参数、绝不触碰主机 OS、零外部依赖的前提下，把真实浏览器控制权交还给用户掌控。
 
 | 对比维度 | 内置隔离浏览器 | 传统远程 / CDP 方案 | **Antigravity-Chrome** |
 | :--- | :---: | :---: | :---: |
@@ -157,18 +157,17 @@ node server/index.mjs --print-token
 
 ## ⚡ 省 Token 引擎：把多步操作压进一轮对话
 
-AI 操控浏览器最容易“烧穿上下文”的两大元凶：**一是每点一下就多跑一轮对话**（反复重发整段历史上下文），**二是全页 JSON 快照与高频截图过于庞大**。`v1.2` 从协议层内置了三项省 Token 能力（搭配仓库内的 [skill/SKILL.md](skill/SKILL.md) 效果最佳）：
+AI 操控浏览器最容易“烧穿上下文”的两大元凶：**一是每点一下就多跑一轮对话**（反复重发整段历史上下文），**二是全页 JSON 快照与高频截图过于庞大**。**Antigravity-Chrome（Net.Coffee 优化版）** 从 MCP 协议层内置三项省 Token 能力，**挂载到 Antigravity、Codex、Claude Desktop、Cursor 任意客户端均通用生效**（搭配 [skill/SKILL.md](skill/SKILL.md) 效果最佳）：
 
-1. **单轮多步工作流（`browser_run_workflow`）**：一次传入最多 15 步顺序指令（导航 → 等待 → 填表 → 点击 → 提取正文/快照），在 Chrome 本地连续跑完并只返回精简结果，把常见 6 步任务从 **6 轮对话压成 1 轮（减少 ~83% 往返轮次）**。
-2. **局部作用域 + 紧凑快照（`browser_snapshot`）**：支持传入 `selector`（如 `"main"` / `"form"` / `"dialog[open]"`）跳过页头、导航栏与页脚，并启用 `compact: true` 输出单行紧凑元素索引，彻底去掉坐标盒与冗余 JSON 键名。
-3. **后台批量静默读页（`browser_batch_read`）**：一次并发静默读取最多 6 个网页正文并在 `finally` 中自动关闭临时标签页，查资料无需逐页开/关。
+<p align="center">
+  <img src="docs/assets/token-benchmark.svg" alt="Antigravity-Chrome（Net.Coffee 优化版）省 Token 对比图" width="100%" />
+</p>
 
-| 实测场景（80 交互元素页面 / 6 步流程） | 传统模式 | **Antigravity-Chrome 省 Token 模式** | 实测节省 |
-| :--- | :---: | :---: | :---: |
-| **全页元素快照体积** | 标准 JSON `18,469` 字符 | `compact: true` `3,505` 字符 | **-81% 上下文体积** |
-| **局部容器紧凑快照（`main` 25/80 元素）** | 标准 JSON `18,469` 字符 | `selector + compact` `1,203` 字符 | **-93% 上下文体积** |
-| **6 步网页检索/填表流程** | 6 轮模型往返 | `browser_run_workflow` **1 轮** | **-83% 对话轮次** |
-| **同时查阅 4 个网页资料** | 4~8 轮开页/读页/关页 | `browser_batch_read` **1 轮自动清理** | **0 残留标签** |
+- **单轮多步工作流（`browser_run_workflow`）**：一次传入最多 15 步顺序指令（导航 → 等待 → 填表 → 点击 → 提取正文/快照），在 Chrome 本地连续跑完并只返回精简结果，把 6 步任务从 **6 轮压成 1 轮（-83%）**。
+- **局部作用域 + 紧凑快照（`browser_snapshot`）**：传入 `selector`（如 `"main"` / `"form"` / `"dialog[open]"`）并启用 `compact: true`，单行输出交互索引，单次快照体积直降 **81% ~ 93%**。
+- **后台批量静默读页（`browser_batch_read`）**：一次并发静默读取最多 6 个网页正文并在 `finally` 中自动关闭临时标签页，零残留标签。
+
+> 🧪 本地复现基准测算：运行 `npm run bench`（即 `node scripts/bench-tokens.mjs`）即可查看完整计算过程。
 
 ---
 
@@ -203,7 +202,7 @@ AI 操控浏览器最容易“烧穿上下文”的两大元凶：**一是每点
 - **网页内 `Esc` 即时刹停**：自动化运行时顶部横幅常驻 **`■ 停止 (Esc)`** 按钮，按键盘 `Esc` 或点击按钮立即触发急停，无需切回侧边栏。
 - **密码双层保护**：`browser_snapshot` **永不回显密码框明文**（仅返回 `masked: true` 与 `valueLength`）；本地审计日志结合 DOM 返回的 `isPassword` 标志，**即使按 `ref` 或在工作流中输入密码也 100% 自动脱敏为 `•••••• (password)`**，绝不落盘明文密码。
 
-> ℹ️ **客观边界提示**：默认路由护栏可自动阻断常见支付网关与网银，但无法识别普通商家后台里的业务操作按钮（如改价、退款、删除）；高敏感账号建议搭配侧边栏「操作前审批」模式或独立 Chrome 用户配置使用。完整威胁模型请参阅 [SECURITY.md](SECURITY.md)。
+> ℹ️ **客观边界提示**：默认路由护栏可自动阻断常见支付网关与网银，但无法识别普通后台里的业务高危按钮（如删除云资源、修改生产配置、批量发布）；高敏感账号建议搭配侧边栏「操作前审批」模式或独立 Chrome 用户配置使用。完整威胁模型请参阅 [SECURITY.md](SECURITY.md)。
 
 ---
 
@@ -228,7 +227,7 @@ AI 操控浏览器最容易“烧穿上下文”的两大元凶：**一是每点
 ```text
 Antigravity-Chrome/
 ├── extension/                       # 🧩 Chrome Manifest V3 拓展目录（加载解压拓展时直接选此目录！）
-│   ├── manifest.json                #    MV3 清单（反重力 Net.Coffee 拓展版 · 最小权限 · 严格 CSP）
+│   ├── manifest.json                #    MV3 清单（反重力 Net.Coffee 优化版 · 最小权限 · 严格 CSP）
 │   ├── icons/                       #    精确尺寸 PNG 图标（16x16 / 48x48 / 128x128）
 │   ├── background/
 │   │   ├── service-worker.js        #    MV3 后台服务：回环 WS、保活看门狗、安全护栏、脱敏审计
@@ -247,7 +246,8 @@ Antigravity-Chrome/
 ├── tests/
 │   └── security-and-protocol.test.mjs # ✅ 自动化攻击模拟 + MCP 协议端到端 + MV3 静态审计测试
 ├── scripts/
-│   └── generate-icons.mjs           #    纯 Node.js 4x 超采样 Antigravity 风格 PNG 图标生成器
+│   ├── generate-icons.mjs           #    纯 Node.js 4x 超采样 Antigravity 风格 PNG 图标生成器
+│   └── bench-tokens.mjs             #    本地可复现省 Token 与上下文载荷基准脚本
 ├── docs/
 │   ├── README_EN.md                 #    完整英文文档
 │   └── assets/                      #    矢量 Banner、架构图、侧边栏预览图与安装示意截图
@@ -330,7 +330,7 @@ npm test
 
 | Contributor / Ecosystem | Role |
 | :---: | :--- |
-| **AIFansX** | 项目发起人、安全需求定义与开源维护（反重力 Net.Coffee 拓展版） |
+| **AIFansX** | 项目发起人、安全需求定义与开源维护（反重力 Net.Coffee 优化版） |
 | **Google** | Chrome Manifest V3 平台、Web 安全标准与开放开发者生态 |
 | **Gemini** | 多模态推理与代码安全审计模型支持 |
 | **Antigravity（反重力）** | 核心架构设计、零依赖 MCP 服务端实现、自动化安全测试与双语文档共创 |

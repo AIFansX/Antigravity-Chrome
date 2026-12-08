@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Antigravity-Chrome · 反重力 Net.Coffee 拓展版",
+  "name": "Antigravity-Chrome · 反重力 Net.Coffee 优化版",
   "short_name": "Antigravity-Chrome",
   "version": "1.2.0",
   "description": "Antigravity Net.Coffee Extension — Zero-dependency, zero-debugger MCP Chrome controller with token-saving workflows, Antigravity Tab Group, payment guardrails, and instant Esc/Kill-Switch abort.",
@@ -10,7 +10,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Antigravity-Chrome · 反重力 Net.Coffee 拓展版",
+    "default_title": "Antigravity-Chrome · 反重力 Net.Coffee 优化版",
     "default_icon": {
       "16": "icons/icon-16.png",
       "48": "icons/icon-48.png",

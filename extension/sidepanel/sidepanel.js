@@ -8,7 +8,7 @@ keepalivePort.onDisconnect.addListener(() => {});
 
 const I18N = {
   zh: {
-    sub: "反重力 Net.Coffee 拓展版 · 仅本机回环",
+    sub: "反重力 Net.Coffee 优化版 · 仅本机回环",
     langBtn: "EN",
     statusOnline: "已连接",
     statusConnecting: "连接中...",

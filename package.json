@@ -1,7 +1,7 @@
 {
   "name": "antigravity-chrome",
   "version": "1.2.0",
-  "description": "Antigravity-Chrome (反重力 Net.Coffee 拓展版) — Zero-dependency, zero-debugger local MCP server & Manifest V3 Chrome extension with token-saving workflows, Antigravity Tab Group, payment guardrails, and instant Esc/Kill-Switch abort.",
+  "description": "Antigravity-Chrome (反重力 Net.Coffee 优化版) — Zero-dependency, zero-debugger local MCP server & Manifest V3 Chrome extension with token-saving workflows, Antigravity Tab Group, payment guardrails, and instant Esc/Kill-Switch abort.",
   "license": "MIT",
   "type": "module",
   "author": "AIFansX (Net.Coffee)",
@@ -24,6 +24,7 @@
     "token": "node server/index.mjs --print-token",
     "token:rotate": "node server/index.mjs --rotate-token",
     "test": "node --test tests/security-and-protocol.test.mjs",
+    "bench": "node scripts/bench-tokens.mjs",
     "generate:icons": "node scripts/generate-icons.mjs",
     "verify": "npm test"
   },

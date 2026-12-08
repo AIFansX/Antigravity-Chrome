@@ -228,7 +228,7 @@
         </g>
 
         <text x="54" y="25" fill="#f8fafc" font-family="system-ui,-apple-system,sans-serif" font-size="13.5" font-weight="800">Antigravity-Chrome</text>
-        <text x="54" y="40" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10">反重力 Net.Coffee 拓展版 · 仅本机回环</text>
+        <text x="54" y="40" fill="#94a3b8" font-family="system-ui,sans-serif" font-size="10">反重力 Net.Coffee 优化版 · 仅本机回环</text>
 
         <!-- EN Pill -->
         <rect x="254" y="15" width="32" height="24" rx="12" fill="#0b1122" stroke="#334155"/>
