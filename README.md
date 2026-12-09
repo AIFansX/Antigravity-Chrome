@@ -4,14 +4,14 @@
   <img src="docs/assets/banner.svg" alt="Antigravity-Chrome — 反重力 Net.Coffee 优化版" width="100%" />
 </p>
 
-<h3>Antigravity 自动化调用 Chrome 浏览器，超低 Token 优化方案</h3>
+<h3>Antigravity 轻量化 Chrome 自动化插件 · 零依赖、高安全、超低 Token 优化方案</h3>
 
 <p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
-  <img src="https://img.shields.io/badge/Dependencies-0%20External-10b981?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/Lightweight-0%20Deps%20%C2%B7%20%3C1MB-10b981?style=flat-square" alt="Lightweight Zero Dependencies <1MB" />
   <img src="https://img.shields.io/badge/Chrome-MV3%20%C2%B7%20Zero%20Debugger-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3 Zero Debugger" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 20" />
-  <img src="https://img.shields.io/badge/Antigravity-Net.Coffee%20Extension-8b5cf6?style=flat-square" alt="Antigravity Net.Coffee Extension" />
+  <img src="https://img.shields.io/badge/Antigravity-Net.Coffee%20Edition-8b5cf6?style=flat-square" alt="Antigravity Net.Coffee Edition" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -38,7 +38,7 @@
 
 ## ✨ 项目简介
 
-让 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 直接操控你电脑上**已经登录好的主力 Google Chrome**——告别在空白沙盒浏览器里反复输密码、掏手机扫码或切代理。
+一款 **<1MB、零外部依赖、免 `npm install`、不拉起独立重型浏览器进程** 的轻量化 Chrome 自动化 MCP 扩展——让 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 安全直连你电脑上**已经登录好的主力 Google Chrome**，告别在空白沙盒浏览器里反复输密码、掏手机扫码或切代理。
 
 - **省 Token 批处理与紧凑快照**：把「打开网页 → 填表 → 点击 → 等待 → 读正文」合并为 **1 轮** `browser_run_workflow` 执行（可选 `closeTabOnDone: true` 用完即关），配合局部作用域紧凑快照（`compact: true`）与多页静默并发阅读（`browser_batch_read`），大幅削减上下文冗余。
 - **AI 标签防泛滥 & 后台不打扰**：受控标签自动归入紫色 **`Antigravity` 专属标签组**，默认限制 **最多 3 个 AI 标签**（可配 `1/2/3/5/不限制`，超出自动关闭最早 AI 标签，绝不误关你的原生标签）；支持 **侧边栏一键清空**、**空闲自动关闭（5/15/30 分钟）** 与 **后台打开不抢当前焦点**。

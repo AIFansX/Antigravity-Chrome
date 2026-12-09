@@ -4,14 +4,14 @@
   <img src="assets/en/banner.svg" alt="Antigravity-Chrome — Antigravity Net.Coffee Edition" width="100%" />
 </p>
 
-<h3>Antigravity Chrome Automation · Ultra-Low Token Optimization</h3>
+<h3>Lightweight Chrome Automation for Antigravity · Zero-Dependency, Guarded &amp; Ultra-Low Token</h3>
 
 <p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
-  <img src="https://img.shields.io/badge/Dependencies-0%20External-10b981?style=flat-square" alt="Zero Dependencies" />
+  <img src="https://img.shields.io/badge/Lightweight-0%20Deps%20%C2%B7%20%3C1MB-10b981?style=flat-square" alt="Lightweight Zero Dependencies <1MB" />
   <img src="https://img.shields.io/badge/Chrome-MV3%20%C2%B7%20Zero%20Debugger-38bdf8?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3 Zero Debugger" />
   <img src="https://img.shields.io/badge/Node.js-%E2%89%A520-339933?style=flat-square&logo=nodedotjs&logoColor=white" alt="Node.js >= 20" />
-  <img src="https://img.shields.io/badge/Antigravity-Net.Coffee%20Extension-8b5cf6?style=flat-square" alt="Antigravity Net.Coffee Extension" />
+  <img src="https://img.shields.io/badge/Antigravity-Net.Coffee%20Edition-8b5cf6?style=flat-square" alt="Antigravity Net.Coffee Edition" />
   <a href="../LICENSE"><img src="https://img.shields.io/badge/License-MIT-f59e0b?style=flat-square" alt="MIT License" /></a>
 </p>
 
@@ -38,7 +38,7 @@
 
 ## ✨ Overview
 
-Let **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** directly operate your **already signed-in desktop Google Chrome**—no more re-typing passwords, scanning 2FA QR codes, or re-configuring proxies inside a blank sandbox browser.
+A **<1MB, zero-dependency, no-`npm install`, zero-extra-browser-process** lightweight Chrome automation MCP extension—letting **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** safely operate your **already signed-in desktop Google Chrome** without re-typing passwords, scanning 2FA QR codes, or re-configuring proxies inside a blank sandbox browser.
 
 - **Token-Saving Workflows & Compact Snapshots**: Run multi-step sequences (`navigate → wait → fill → click → read`) in **1 turn** via `browser_run_workflow` (with optional `closeTabOnDone: true`), paired with scoped compact snapshots (`compact: true`) and background `browser_batch_read` to dramatically reduce context bloat.
 - **Anti-Tab-Sprawl & Background Mode**: Controlled tabs auto-group into a purple **`Antigravity`** Tab Group with a configurable **AI tab cap (default: 3; options `1/2/3/5/Unlimited`)** that recycles the oldest AI-opened tab automatically (never touching your own tabs), plus **1-click Close AI tabs**, optional **idle auto-close (5/15/30 min)**, and **background tab opening (no focus steal)**.
