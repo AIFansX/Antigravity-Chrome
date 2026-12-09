@@ -1,10 +1,10 @@
 <div align="center">
 
 <p>
-  <img src="assets/banner.svg" alt="Antigravity-Chrome — Antigravity Net.Coffee Extension" width="100%" />
+  <img src="assets/en/banner.svg" alt="Antigravity-Chrome — Antigravity Net.Coffee Edition" width="100%" />
 </p>
 
-<h3>Antigravity Net.Coffee Extension · Reuse Your Live Signed-In Chrome, Save Tokens with Single-Turn Workflows</h3>
+<h3>Antigravity Chrome Automation · Ultra-Low Token Optimization</h3>
 
 <p>
   <a href="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml"><img src="https://github.com/AIFansX/Antigravity-Chrome/actions/workflows/ci.yml/badge.svg" alt="Security & Protocol CI" /></a>
@@ -45,7 +45,7 @@ Let **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** d
 - **Visible & Instantly Stoppable**: Controlled tabs automatically group into a purple **`Antigravity`** Tab Group with a glowing viewport border & top **`■ Stop (Esc)`** banner; includes built-in banking/checkout route guards and password-redacted local audit logs.
 
 <p align="center">
-  <img src="assets/sidepanel-preview.svg" alt="Antigravity-Chrome Tab Group, Live Automation Banner, and Side Panel Preview" width="100%" />
+  <img src="assets/en/sidepanel-preview.svg" alt="Antigravity-Chrome Tab Group, Live Automation Banner, and Side Panel Preview" width="100%" />
 </p>
 <p align="center"><sub>Visual Preview: Purple Antigravity Tab Group · Glowing Automation Border &amp; Top Esc Abort Banner · Connected Breathing Light &amp; Quick-Try Prompt · Payment Guard · Redacted Audit Log</sub></p>
 
@@ -72,10 +72,10 @@ Please follow https://github.com/AIFansX/Antigravity-Chrome/blob/main/AI_SETUP.m
 2. Click **Load unpacked** (top-left), open the `Antigravity-Chrome` folder, **click once on the inner `extension` folder**, and confirm (do not select the outer repo folder):
 
    <p align="center">
-     <img src="assets/select-extension-windows.svg" alt="Windows guide: selecting the extension folder" width="100%" />
+     <img src="assets/en/select-extension-windows.svg" alt="Windows guide: selecting the extension folder" width="100%" />
    </p>
    <p align="center">
-     <img src="assets/select-extension-macos.svg" alt="macOS guide: selecting the extension folder" width="100%" />
+     <img src="assets/en/select-extension-macos.svg" alt="macOS guide: selecting the extension folder" width="100%" />
    </p>
 
 3. Pin **Antigravity-Chrome · 反重力 Net.Coffee 优化版** to your toolbar and click it to open the Side Panel.
@@ -160,10 +160,10 @@ Reload or restart your MCP client → open the Chrome Side Panel (toggle **EN / 
 
 ## ⚡ Token-Saving Engine: Multi-Step Flows in One Turn
 
-Traditional browser agents burn massive context tokens for two reasons: **1-click-per-turn round-trips** (re-sending the full conversation history every step) and **bloated full-page DOM JSON / screenshots**. **Antigravity-Chrome (Net.Coffee 优化版)** builds three protocol-level optimizations directly in—working universally across **Antigravity, Codex, Claude Desktop, and Cursor** (paired with [skill/SKILL.md](../skill/SKILL.md)):
+Traditional browser agents burn massive context tokens for two reasons: **1-click-per-turn round-trips** (re-sending the full conversation history every step) and **bloated full-page DOM JSON / screenshots**. **Antigravity-Chrome (Net.Coffee Edition)** builds three protocol-level optimizations directly in—working universally across **Antigravity, Codex, Claude Desktop, and Cursor** (paired with [skill/SKILL.md](../skill/SKILL.md)):
 
 <p align="center">
-  <img src="assets/token-benchmark.svg" alt="Antigravity-Chrome Token-Saving Benchmark Comparison" width="100%" />
+  <img src="assets/en/token-benchmark.svg" alt="Antigravity-Chrome Token-Saving Benchmark Comparison" width="100%" />
 </p>
 
 - **Single-Turn Workflow (`browser_run_workflow`)**: Chain up to 15 sequential actions inside Chrome in **1 MCP round-trip**, collapsing a 6-step flow from **6 turns to 1 turn (-83% turns)**.
@@ -179,7 +179,7 @@ Traditional browser agents burn massive context tokens for two reasons: **1-clic
 Security here is enforced as **code-level hard invariants** verified by automated attack tests—not marketing claims.
 
 <p align="center">
-  <img src="assets/architecture.svg" alt="Antigravity-Chrome Four-Layer Defense-in-Depth Architecture" width="100%" />
+  <img src="assets/en/architecture.svg" alt="Antigravity-Chrome Four-Layer Defense-in-Depth Architecture" width="100%" />
 </p>
 
 ### 1. Zero External Runtime Dependencies (Supply-Chain Immunity)
@@ -250,7 +250,7 @@ Antigravity-Chrome/
 ├── scripts/
 │   ├── generate-icons.mjs           #    Pure Node.js 4x supersampled Antigravity icon generator
 │   └── bench-tokens.mjs             #    Reproducible token & context payload benchmark script
-├── docs/assets/                     #    Vector SVG banner, architecture/UI diagrams & setup screenshots
+├── docs/assets/                     #    Bilingual (ZH/EN) vector SVG banner, architecture/UI & setup guides
 ├── SECURITY.md                      #    Security architecture & audit guide
 └── CHROMEWEBSTORE.md                #    Chrome Web Store submission metadata & justifications
 ```
