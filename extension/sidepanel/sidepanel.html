@@ -142,6 +142,39 @@
         <input id="chk-tabgroup" type="checkbox" class="toggle-switch" role="switch" checked>
       </label>
 
+      <div class="tab-lifecycle-box">
+        <div class="tab-limit-grid">
+          <label class="field compact-field">
+            <span id="lbl-max-tabs">AI 标签上限</span>
+            <select id="select-max-tabs">
+              <option value="1">1 个</option>
+              <option value="2">2 个</option>
+              <option value="3" selected>3 个（默认）</option>
+              <option value="5">5 个</option>
+              <option value="0">不限制</option>
+            </select>
+          </label>
+          <label class="field compact-field">
+            <span id="lbl-idle-close">空闲自动关闭</span>
+            <select id="select-idle-close">
+              <option value="0" selected>关闭（手动）</option>
+              <option value="5">5 分钟</option>
+              <option value="15">15 分钟</option>
+              <option value="30">30 分钟</option>
+            </select>
+          </label>
+        </div>
+        <div class="tab-cleanup-row">
+          <span id="lbl-tab-cap-hint" class="muted small">超出自动关闭最早 AI 标签</span>
+          <button id="btn-close-ai-tabs" type="button" class="btn btn-compact" disabled>关闭 AI 标签 (0)</button>
+        </div>
+      </div>
+
+      <label class="toggle-row">
+        <span id="lbl-bg-tabs">后台打开 AI 标签（不抢当前焦点）</span>
+        <input id="chk-bg-tabs" type="checkbox" class="toggle-switch" role="switch">
+      </label>
+
       <label class="toggle-row">
         <span id="lbl-hud">显示操作边框与停止横幅（Esc 急停）</span>
         <input id="chk-hud" type="checkbox" class="toggle-switch" role="switch" checked>
@@ -152,10 +185,16 @@
         <input id="chk-payment-guard" type="checkbox" class="toggle-switch" role="switch" checked>
       </label>
 
-      <label class="field">
-        <span id="lbl-denylist">禁止访问的域名（每行一个）</span>
+      <div class="field">
+        <div class="field-head">
+          <label for="textarea-denylist" id="lbl-denylist">域名访问规则（每行一个）</label>
+          <select id="select-domain-mode" class="inline-select" aria-label="域名规则模式">
+            <option value="denylist" selected>黑名单 · 禁止</option>
+            <option value="allowlist">白名单 · 仅允许</option>
+          </select>
+        </div>
         <textarea id="textarea-denylist" rows="3" spellcheck="false" placeholder="bank.example.com&#10;vault.bitwarden.com"></textarea>
-      </label>
+      </div>
 
       <div class="btn-row">
         <button id="btn-save-policy" type="button" class="btn btn-secondary">保存安全策略</button>

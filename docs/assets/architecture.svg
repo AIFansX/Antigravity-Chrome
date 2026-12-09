@@ -40,7 +40,7 @@
   <text x="408" y="393" font-size="25" fill="#f5f5fc" font-weight="650">MV3 Service Worker</text>
   <text x="408" y="420" font-size="16" fill="#b0bad1" >扩展内执行权限检查与人工审批策略</text>
   <text x="817" y="392" font-size="17" fill="#91ddd0" font-family="Consolas, Menlo, monospace">Policy gate</text>
-  <text x="817" y="420" font-size="15" fill="#c5ccdb" >拦截支付、收银台与域名黑名单操作</text>
+  <text x="817" y="420" font-size="15" fill="#c5ccdb" >拦截支付、收银台与域名黑/白名单</text>
   <path d="M360 448 L1152 448" stroke="#34394a" fill="none" />
   <path d="M186 450l5 5 5-5" fill="none" stroke="#aeb3cc"/>
   <g transform="translate(191 498)"><path d="M-112 -1l112 -39 112 39v7l-112 39-112-39z" fill="#252a40" stroke="#b99fe8" stroke-opacity=".62"/><path d="M-112 -1l112 -39 112 39-112 40z" fill="url(#slate)" stroke="#b99fe8" stroke-opacity=".86"/><path d="M-88 -1l88 -30 88 30-88 30z" fill="none" stroke="#b99fe8" stroke-opacity=".31"/><path transform="matrix(1.55 -.32 .79 .78 0 0)" d="M-17 -11h15l4 4h14v18h-33z M-16 -2h31" fill="none" stroke="#b99fe8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
@@ -48,9 +48,9 @@
   <circle cx="341" cy="498" r="2" fill="#b99fe8" />
   <text x="361" y="501" font-size="15" fill="#b99fe8" font-family="Consolas, Menlo, monospace">04</text>
   <text x="408" y="494" font-size="25" fill="#f5f5fc" font-weight="650">Controlled Chrome Tabs</text>
-  <text x="408" y="521" font-size="16" fill="#b0bad1" >Antigravity 紫色标签组  /  复用当前登录态</text>
+  <text x="408" y="521" font-size="16" fill="#b0bad1" >Antigravity 标签组（默认上限 3 个）/ 复用登录态</text>
   <text x="817" y="493" font-size="17" fill="#b99fe8" font-family="Consolas, Menlo, monospace">Chrome APIs</text>
-  <text x="817" y="521" font-size="15" fill="#c5ccdb" >受控页面显示 HUD，按 Esc 可立即急停</text>
+  <text x="817" y="521" font-size="15" fill="#c5ccdb" >后台不抢焦点、空闲清理与 Esc 急停</text>
   <path d="M48 554 L1152 554" stroke="#353b4c" fill="none" />
   <circle cx="53" cy="580" r="4" fill="#81d7b2" />
   <text x="70" y="586" font-size="16" fill="#c3ccda" >全链路位于本机</text>

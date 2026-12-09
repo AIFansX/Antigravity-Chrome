@@ -372,7 +372,7 @@ test("End-to-end: WebSocket auth enforcement and MCP JSON-RPC 2.0 tool execution
     assert.equal(snapRes.result.isError, undefined);
     assert.match(snapRes.result.content[0].text, /^\[UNTRUSTED_PAGE_SNAPSHOT\]/);
 
-    // Test single-turn workflow round-trip
+    // Test single-turn workflow round-trip (including optional closeTabOnDone)
     const wfRes = await handleRpc({
       jsonrpc: "2.0",
       id: 6,
@@ -380,6 +380,7 @@ test("End-to-end: WebSocket auth enforcement and MCP JSON-RPC 2.0 tool execution
       params: {
         name: "browser_run_workflow",
         arguments: {
+          closeTabOnDone: true,
           steps: [
             { action: "navigate", params: { url: "https://ip.net.coffee" } },
             { action: "wait_for", params: { delayMs: 300 } },
@@ -392,6 +393,7 @@ test("End-to-end: WebSocket auth enforcement and MCP JSON-RPC 2.0 tool execution
     const parsedWf = JSON.parse(wfRes.result.content[0].text);
     assert.equal(parsedWf.echoedTool, "browser_run_workflow");
     assert.equal(parsedWf.echoedArgs.steps.length, 3);
+    assert.equal(parsedWf.echoedArgs.closeTabOnDone, true);
 
     goodConn.socket.destroy();
   } finally {
@@ -459,4 +461,19 @@ test("Static Audit: Manifest V3 compliance, zero dependencies, valid PNG icons, 
   assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "banner.svg")), true, "Missing Hero Banner SVG");
   assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "architecture.svg")), true, "Missing Architecture SVG");
   assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "sidepanel-preview.svg")), true, "Missing Side Panel Preview SVG");
+  assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "en", "banner.svg")), true, "Missing EN Hero Banner SVG");
+  assert.equal(fs.existsSync(path.join(ROOT, "docs", "assets", "en", "sidepanel-preview.svg")), true, "Missing EN Side Panel Preview SVG");
+
+  // Verify v1.3 tab lifecycle & domain policy invariants exist in service worker and Side Panel
+  const swSrc = fs.readFileSync(path.join(ROOT, "extension", "background", "service-worker.js"), "utf8");
+  assert.match(swSrc, /maxAiTabs:\s*3/, "Expected default maxAiTabs: 3 in service-worker.js");
+  assert.match(swSrc, /idleCloseMinutes:\s*0/, "Expected default idleCloseMinutes: 0 in service-worker.js");
+  assert.match(swSrc, /backgroundTabs:\s*false/, "Expected default backgroundTabs: false in service-worker.js");
+  assert.match(swSrc, /domainPolicyMode:\s*"denylist"/, "Expected default domainPolicyMode in service-worker.js");
+  assert.match(swSrc, /CLOSE_AI_TABS/, "Expected CLOSE_AI_TABS message handler in service-worker.js");
+  assert.match(html, /id="select-max-tabs"/, "Expected max AI tabs control in sidepanel.html");
+  assert.match(html, /id="select-idle-close"/, "Expected idle auto-close control in sidepanel.html");
+  assert.match(html, /id="btn-close-ai-tabs"/, "Expected one-click close AI tabs button in sidepanel.html");
+  assert.match(html, /id="chk-bg-tabs"/, "Expected background tabs toggle in sidepanel.html");
+  assert.match(html, /id="select-domain-mode"/, "Expected domain policy mode selector in sidepanel.html");
 });

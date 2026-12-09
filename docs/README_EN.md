@@ -40,14 +40,14 @@
 
 Let **Antigravity**, **Gemini**, **Codex**, **Claude Desktop**, and **Cursor** directly operate your **already signed-in desktop Google Chrome**—no more re-typing passwords, scanning 2FA QR codes, or re-configuring proxies inside a blank sandbox browser.
 
-- **Token-Saving Workflows & Compact Snapshots**: Run multi-step sequences (`navigate → wait → fill → click → read`) in **1 turn** via `browser_run_workflow`, pair with scoped compact snapshots (`compact: true`) and background `browser_batch_read` to dramatically reduce context bloat.
-- **Zero `debugger` Permission, Zero Yellow Banner**: Pure Manifest V3 (`scripting` + `tabGroups`)—no Chrome launch flags and no intrusive *"started debugging this browser"* infobar.
-- **Visible & Instantly Stoppable**: Controlled tabs automatically group into a purple **`Antigravity`** Tab Group with a glowing viewport border & top **`■ Stop (Esc)`** banner; includes built-in banking/checkout route guards and password-redacted local audit logs.
+- **Token-Saving Workflows & Compact Snapshots**: Run multi-step sequences (`navigate → wait → fill → click → read`) in **1 turn** via `browser_run_workflow` (with optional `closeTabOnDone: true`), paired with scoped compact snapshots (`compact: true`) and background `browser_batch_read` to dramatically reduce context bloat.
+- **Anti-Tab-Sprawl & Background Mode**: Controlled tabs auto-group into a purple **`Antigravity`** Tab Group with a configurable **AI tab cap (default: 3; options `1/2/3/5/Unlimited`)** that recycles the oldest AI-opened tab automatically (never touching your own tabs), plus **1-click Close AI tabs**, optional **idle auto-close (5/15/30 min)**, and **background tab opening (no focus steal)**.
+- **Zero `debugger`, Visible & Instantly Stoppable**: Pure Manifest V3 (`scripting` + `tabGroups`) with zero yellow debug bar; glowing viewport border & top **`■ Stop (Esc)`** banner; built-in **banking/checkout guards**, **Denylist / Allowlist** domain modes, password redaction, and scheduled local audit log auto-cleanup (`1h / 8h / 1d / 7d / 30d`).
 
 <p align="center">
-  <img src="assets/en/sidepanel-preview.svg" alt="Antigravity-Chrome Tab Group, Live Automation Banner, and Side Panel Preview" width="100%" />
+  <img src="assets/en/sidepanel-preview.svg" alt="Antigravity-Chrome Tab Group, AI Tab Cap, Background Mode, and Side Panel Preview" width="100%" />
 </p>
-<p align="center"><sub>Visual Preview: Purple Antigravity Tab Group · Glowing Automation Border &amp; Top Esc Abort Banner · Connected Breathing Light &amp; Quick-Try Prompt · Payment Guard · Redacted Audit Log</sub></p>
+<p align="center"><sub>Visual Preview: Purple Antigravity Tab Group · Glowing Automation Border &amp; Esc Abort Banner · AI Tab Cap, Idle Cleanup &amp; 1-Click Close · Background Mode · Allowlist/Denylist &amp; Payment Guard</sub></p>
 
 ---
 
@@ -200,9 +200,10 @@ Every upgrade request on `/bridge` passes **four mandatory checks**:
 ### 4. Minimal MV3 Permissions & Zero Arbitrary Code Evaluation
 - **Never requests high-risk permissions**: Declares only `tabs`, `tabGroups`, `scripting`, `storage`, `sidePanel`, `alarms`—**never `debugger`, `cookies`, `downloads`, `history`, `bookmarks`, `nativeMessaging`, `userScripts`, or `management`**.
 - **Zero dynamic code evaluation**: No `browser_eval`, no `eval()`, no `new Function()`. Every page action uses fixed parameterized DOM helpers in [dom-actions.js](../extension/background/dom-actions.js).
-- **Dual-layer protocol blocking & Built-in Payment Guard**: Both server and extension hard-block `chrome://`, `chrome-extension://`, `edge://`, `file://`, `javascript:`, `data:`, `about:`, and `blob:`; the extension also enables a **Payment & Checkout Guard** by default (blocking major banking portals, Stripe/PayPal/Alipay/WeChat Pay, and `/checkout`, `/pay/`, `/payment` routes).
+- **Dual-layer protocol blocking, Allowlist/Denylist & Built-in Payment Guard**: Both server and extension hard-block `chrome://`, `chrome-extension://`, `edge://`, `file://`, `javascript:`, `data:`, `about:`, and `blob:`; switch freely between **Denylist mode** (block listed hosts) and **Allowlist mode** (permit ONLY trusted hosts); built-in **Payment & Checkout Guard** stays enabled by default (blocking major banking portals, Stripe/PayPal/Alipay/WeChat Pay, and `/checkout`, `/pay/`, `/payment` routes).
+- **AI Tab Cap & Safe Auto-Cleanup**: Limits AI-opened tabs to **3 by default** (`1/2/3/5/Unlimited`, auto-recycling the oldest AI tab when full), with **1-click Close AI tabs** and optional **idle auto-close (`5/15/30 min`)**—automatic cleanup only touches AI-created tabs and never closes user tabs or your Chrome window.
 - **In-Page `Esc` Instant Abort**: The glowing top automation banner includes a live **`■ Stop (Esc)`** button—press `Esc` or click it anytime to trigger the Kill Switch immediately without switching to the Side Panel.
-- **Two-layer password protection**: `browser_snapshot` never echoes password field values (returns `masked: true` + `valueLength`), and local audit logs automatically redact password inputs to `•••••• (password)`—even when targeted only by snapshot `ref` or inside `browser_run_workflow`.
+- **Two-layer password protection & scheduled audit cleanup**: `browser_snapshot` never echoes password values (`masked: true` + `valueLength`), local audit logs automatically redact password inputs to `•••••• (password)`, and you can configure automatic log retention (`1h` / `8h` / `1d` / `7d` / `30d` / `Manual`).
 
 > ℹ️ **Honest Boundary Note**: Built-in URL rules guard banking/checkout gateways automatically, but cannot identify arbitrary business actions (like refunds or deletions) inside normal admin dashboards. Use **Confirm Before Action** mode or a separate Chrome profile for high-stakes financial accounts. Full threat model: [SECURITY.md](../SECURITY.md).
 
@@ -215,7 +216,8 @@ Manifest V3 extensions often suffer from silent worker termination, stale UI sta
 | Common Failure Mode | Antigravity-Chrome Solution |
 | :--- | :--- |
 | **MV3 Service Worker 30s idle disconnect** | **4-layer keepalive & recovery**: 20s WebSocket ping + `chrome.alarms` 0.5-min reconnect watchdog + Side Panel keepalive port + `chrome.runtime.onStartup` auto-reconnect. |
-| **Stale "Connected" state after worker restart** | Settings live in `chrome.storage.local` and runtime state in `chrome.storage.session`; every wake-up reconciles against live `socket.readyState` and updates toolbar badges (`ON` / `STOP`). |
+| **Stale "Connected" state after worker restart** | Settings live in `chrome.storage.local` and runtime state in `chrome.storage.session`; every wake-up reconciles against live `socket.readyState` and updates the Aurora Violet toolbar orb & stop indicator. |
+| **Runaway tabs opened by AI loops** | Built-in **AI Tab Cap (default: 3; `1/2/3/5/Unlimited`)**, optional **idle auto-close (`5/15/30 min`)**, **1-click Close AI tabs**, and **background tab opening (no focus steal)** keep your workspace clean. |
 | **React / Vue / Angular inputs ignore `.value`** | `browser_type` and `browser_fill_form` use native `HTMLInputElement.prototype` value setters plus realistic `focus` → `InputEvent('input')` → `change` → `requestSubmit()` sequences. |
 | **Flaky selectors & Shadow DOM elements** | `browser_snapshot` traverses open Shadow DOM, filters hidden elements, assigns deterministic `e1, e2...` refs, and resolves accessible names (`aria-label`, `<label for>`, `placeholder`). |
 | **Hung pages freezing the AI session** | Bounded per-tool timeouts (30s/45s), 16MB frame memory cap with RFC 6455 fragmentation support, and immediate rejection of all pending promises on disconnect or Kill Switch. |
@@ -265,18 +267,18 @@ Antigravity-Chrome/
 
 | Tool | Description | Access |
 | :--- | :--- | :---: |
-| `browser_run_workflow` | Execute up to 15 sequential actions in ONE MCP round-trip to cut turns & tokens | Pipeline |
+| `browser_run_workflow` | Execute up to 15 sequential actions in ONE MCP round-trip (optional `closeTabOnDone: true` auto-closes AI tabs) | Pipeline |
 | `browser_batch_read` | Quietly read up to 6 URLs in background tabs and auto-close temporary worker tabs | Read |
 
 #### 📑 Status & Tabs (5)
 
 | Tool | Description | Access |
 | :--- | :--- | :---: |
-| `browser_status` | Inspect bridge connection, safety mode, payment guard, kill switch & active tab | Read |
-| `browser_list_tabs` | List open tabs with denylist, payment-guard & protected-page indicators | Read |
-| `browser_open_tab` | Open a new tab at an `http(s)://` URL (auto-grouped in purple `Antigravity` group) | Action |
-| `browser_switch_tab` | Focus an existing tab by ID (respects denylist) | Action |
-| `browser_close_tab` | Close a tab by ID (respects denylist) | Action |
+| `browser_status` | Inspect bridge connection, safety/allowlist mode, AI tab cap & count, payment guard & active tab | Read |
+| `browser_list_tabs` | List open tabs with allowlist/denylist, payment-guard & protected-page indicators | Read |
+| `browser_open_tab` | Open a new tab in purple `Antigravity` group (enforces AI tab cap auto-recycling & background mode) | Action |
+| `browser_switch_tab` | Focus an existing tab by ID (respects domain policy) | Action |
+| `browser_close_tab` | Close a tab by ID (respects domain policy) | Action |
 
 #### 🧭 Navigation (4)
 

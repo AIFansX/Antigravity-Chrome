@@ -55,9 +55,29 @@ const I18N = {
     modeConfirm: "操作前审批",
     modeReadonly: "只读观察",
     tabGroup: "自动归入标签组",
+    maxTabs: "AI 标签上限",
+    maxTabs1: "1 个",
+    maxTabs2: "2 个",
+    maxTabs3: "3 个（默认）",
+    maxTabs5: "5 个",
+    maxTabsUnlimited: "不限制",
+    idleClose: "空闲自动关闭",
+    idleOff: "关闭（手动）",
+    idle5m: "5 分钟",
+    idle15m: "15 分钟",
+    idle30m: "30 分钟",
+    tabCapHint: "超出自动关闭最早 AI 标签",
+    tabCapHintUnlimited: "不限制数量 · 可随时一键清理",
+    closeAiTabs: "关闭 AI 标签",
+    closedAiTabs: "✓ 已关闭 AI 标签",
+    bgTabs: "后台打开 AI 标签（不抢当前焦点）",
     hud: "显示操作边框与停止横幅（Esc 急停）",
     paymentGuard: "拦截网银与收银台操作",
-    denylist: "禁止访问的域名（每行一个）",
+    denylist: "域名访问规则（每行一个）",
+    domainModeDeny: "黑名单 · 禁止",
+    domainModeAllow: "白名单 · 仅允许",
+    domainPlaceholderDeny: "bank.example.com\nvault.bitwarden.com",
+    domainPlaceholderAllow: "github.com\nlocalhost",
     savePolicy: "保存安全策略",
     saved: "✓ 已保存",
     secAudit: "本地审计日志",
@@ -122,9 +142,29 @@ const I18N = {
     modeConfirm: "Confirm before actions",
     modeReadonly: "Read only",
     tabGroup: "Group tabs under",
+    maxTabs: "Max AI tabs",
+    maxTabs1: "1 tab",
+    maxTabs2: "2 tabs",
+    maxTabs3: "3 tabs (default)",
+    maxTabs5: "5 tabs",
+    maxTabsUnlimited: "Unlimited",
+    idleClose: "Idle auto-close",
+    idleOff: "Off (manual)",
+    idle5m: "5 min",
+    idle15m: "15 min",
+    idle30m: "30 min",
+    tabCapHint: "Oldest AI tab auto-closes when full",
+    tabCapHintUnlimited: "No cap · close anytime in 1 click",
+    closeAiTabs: "Close AI tabs",
+    closedAiTabs: "✓ Closed AI tabs",
+    bgTabs: "Open AI tabs in background (no focus steal)",
     hud: "Show automation HUD with Esc to stop",
     paymentGuard: "Block banking and checkout actions",
-    denylist: "Blocked domains (one per line)",
+    denylist: "Domain rules (one per line)",
+    domainModeDeny: "Denylist · Block",
+    domainModeAllow: "Allowlist · Only allow",
+    domainPlaceholderDeny: "bank.example.com\nvault.bitwarden.com",
+    domainPlaceholderAllow: "github.com\nlocalhost",
     savePolicy: "Save Safety Policy",
     saved: "✓ Saved",
     secAudit: "Local audit log",
@@ -191,9 +231,18 @@ const els = {
   badgeGuard: document.getElementById("badge-guard"),
   lblMode: document.getElementById("lbl-mode"),
   lblTabGroup: document.getElementById("lbl-tabgroup"),
+  lblMaxTabs: document.getElementById("lbl-max-tabs"),
+  lblIdleClose: document.getElementById("lbl-idle-close"),
+  lblTabCapHint: document.getElementById("lbl-tab-cap-hint"),
+  selectMaxTabs: document.getElementById("select-max-tabs"),
+  selectIdleClose: document.getElementById("select-idle-close"),
+  btnCloseAiTabs: document.getElementById("btn-close-ai-tabs"),
+  lblBgTabs: document.getElementById("lbl-bg-tabs"),
+  chkBgTabs: document.getElementById("chk-bg-tabs"),
   lblHud: document.getElementById("lbl-hud"),
   lblPaymentGuard: document.getElementById("lbl-payment-guard"),
   lblDenylist: document.getElementById("lbl-denylist"),
+  selectDomainMode: document.getElementById("select-domain-mode"),
   selectMode: document.getElementById("select-mode"),
   chkTabGroup: document.getElementById("chk-tabgroup"),
   chkHud: document.getElementById("chk-hud"),
@@ -229,6 +278,33 @@ function renderTokenHint() {
   code.textContent = "--print-token";
   const suffix = document.createTextNode(t("tokenHintSuffix"));
   els.lblTokenHint.append(prefix, code, suffix);
+}
+
+let lastAiTabCount = 0;
+
+function updateTabCapHint() {
+  const cap = Number(els.selectMaxTabs.value);
+  els.lblTabCapHint.textContent = cap === 0 ? t("tabCapHintUnlimited") : t("tabCapHint");
+}
+
+function updateDomainPlaceholder() {
+  els.textareaDenylist.placeholder =
+    els.selectDomainMode.value === "allowlist" ? t("domainPlaceholderAllow") : t("domainPlaceholderDeny");
+}
+
+function updateCloseAiTabsButton(count = lastAiTabCount) {
+  lastAiTabCount = Math.max(0, Number(count) || 0);
+  els.btnCloseAiTabs.textContent = `${t("closeAiTabs")} (${lastAiTabCount})`;
+  els.btnCloseAiTabs.disabled = lastAiTabCount === 0;
+}
+
+function flashPolicySaved(msg) {
+  els.policySaved.textContent = msg || t("saved");
+  setTimeout(() => {
+    if (els.policySaved.textContent === (msg || t("saved"))) {
+      els.policySaved.textContent = "";
+    }
+  }, 1800);
 }
 
 function updateModeDescription() {
@@ -274,9 +350,26 @@ function applyLanguage() {
   els.selectMode.options[1].textContent = t("modeConfirm");
   els.selectMode.options[2].textContent = t("modeReadonly");
   els.lblTabGroup.textContent = t("tabGroup");
+  els.lblMaxTabs.textContent = t("maxTabs");
+  els.selectMaxTabs.options[0].textContent = t("maxTabs1");
+  els.selectMaxTabs.options[1].textContent = t("maxTabs2");
+  els.selectMaxTabs.options[2].textContent = t("maxTabs3");
+  els.selectMaxTabs.options[3].textContent = t("maxTabs5");
+  els.selectMaxTabs.options[4].textContent = t("maxTabsUnlimited");
+  els.lblIdleClose.textContent = t("idleClose");
+  els.selectIdleClose.options[0].textContent = t("idleOff");
+  els.selectIdleClose.options[1].textContent = t("idle5m");
+  els.selectIdleClose.options[2].textContent = t("idle15m");
+  els.selectIdleClose.options[3].textContent = t("idle30m");
+  updateTabCapHint();
+  updateCloseAiTabsButton(lastAiTabCount);
+  els.lblBgTabs.textContent = t("bgTabs");
   els.lblHud.textContent = t("hud");
   els.lblPaymentGuard.textContent = t("paymentGuard");
   els.lblDenylist.textContent = t("denylist");
+  els.selectDomainMode.options[0].textContent = t("domainModeDeny");
+  els.selectDomainMode.options[1].textContent = t("domainModeAllow");
+  updateDomainPlaceholder();
   els.btnSavePolicy.textContent = t("savePolicy");
   els.secAudit.textContent = t("secAudit");
   els.lblAuditRetention.textContent = t("auditRetention");
@@ -390,13 +483,20 @@ function renderState(payload) {
     els.selectMode.value = settings.permissionMode || "full";
     updateModeDescription();
     els.chkTabGroup.checked = settings.autoTabGroup !== false;
+    els.selectMaxTabs.value = String(settings.maxAiTabs ?? 3);
+    els.selectIdleClose.value = String(settings.idleCloseMinutes ?? 0);
+    updateTabCapHint();
+    els.chkBgTabs.checked = Boolean(settings.backgroundTabs);
     els.chkHud.checked = settings.showHud !== false;
     els.chkPaymentGuard.checked = settings.protectPaymentPages !== false;
+    els.selectDomainMode.value = settings.domainPolicyMode === "allowlist" ? "allowlist" : "denylist";
+    updateDomainPlaceholder();
     els.selectAuditRetention.value = String(settings.auditRetentionHours ?? 168);
     els.textareaDenylist.value = Array.isArray(settings.denylist) ? settings.denylist.join("\n") : "";
   }
 
   const rs = runtimeState || {};
+  updateCloseAiTabsButton(rs.aiTabCount ?? 0);
   const isNowConnected = Boolean(rs.connected && !rs.killSwitchActive);
 
   els.statusPill.classList.remove("status-online", "status-connecting", "status-offline", "status-stopped");
@@ -461,6 +561,45 @@ function renderState(payload) {
 }
 
 els.selectMode.addEventListener("change", updateModeDescription);
+
+els.selectMaxTabs.addEventListener("change", async () => {
+  updateTabCapHint();
+  const res = await sendBg({
+    type: "SAVE_SETTINGS",
+    payload: { maxAiTabs: Number(els.selectMaxTabs.value) },
+  });
+  if (res?.ok) flashPolicySaved();
+});
+
+els.selectIdleClose.addEventListener("change", async () => {
+  const res = await sendBg({
+    type: "SAVE_SETTINGS",
+    payload: { idleCloseMinutes: Number(els.selectIdleClose.value) },
+  });
+  if (res?.ok) flashPolicySaved();
+});
+
+els.chkBgTabs.addEventListener("change", async () => {
+  const res = await sendBg({
+    type: "SAVE_SETTINGS",
+    payload: { backgroundTabs: els.chkBgTabs.checked },
+  });
+  if (res?.ok) flashPolicySaved();
+});
+
+els.selectDomainMode.addEventListener("change", () => {
+  updateDomainPlaceholder();
+});
+
+els.btnCloseAiTabs.addEventListener("click", async () => {
+  const res = await sendBg({ type: "CLOSE_AI_TABS" });
+  if (res?.ok) {
+    updateCloseAiTabsButton(0);
+    if (res.closedCount > 0) {
+      flashPolicySaved(`${t("closedAiTabs")} (${res.closedCount})`);
+    }
+  }
+});
 
 els.selectAuditRetention.addEventListener("change", async () => {
   const hours = Number(els.selectAuditRetention.value);
@@ -569,17 +708,18 @@ els.btnSavePolicy.addEventListener("click", async () => {
     payload: {
       permissionMode: els.selectMode.value,
       autoTabGroup: els.chkTabGroup.checked,
+      maxAiTabs: Number(els.selectMaxTabs.value),
+      idleCloseMinutes: Number(els.selectIdleClose.value),
+      backgroundTabs: els.chkBgTabs.checked,
       showHud: els.chkHud.checked,
       protectPaymentPages: els.chkPaymentGuard.checked,
+      domainPolicyMode: els.selectDomainMode.value,
       denylist,
       autoConnect: els.chkAutoconnect.checked,
     },
   });
   if (res?.ok) {
-    els.policySaved.textContent = t("saved");
-    setTimeout(() => {
-      els.policySaved.textContent = "";
-    }, 1800);
+    flashPolicySaved();
   }
 });
 

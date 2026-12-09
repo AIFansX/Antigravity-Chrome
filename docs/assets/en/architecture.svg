@@ -40,7 +40,7 @@
   <text x="408" y="393" font-size="25" fill="#f5f5fc" font-weight="650">MV3 Service Worker</text>
   <text x="408" y="420" font-size="15.5" fill="#b0bad1">Permission modes &amp; human approval gate</text>
   <text x="805" y="392" font-size="17" fill="#91ddd0" font-family="Consolas, Menlo, monospace">Policy gate</text>
-  <text x="805" y="420" font-size="14.5" fill="#c5ccdb">Blocks payment, checkout &amp; denylisted hosts</text>
+  <text x="805" y="420" font-size="14.5" fill="#c5ccdb">Payment guard &amp; domain allowlist/denylist</text>
   <path d="M360 448 L1152 448" stroke="#34394a" fill="none" />
   <path d="M186 450l5 5 5-5" fill="none" stroke="#aeb3cc"/>
   <g transform="translate(191 498)"><path d="M-112 -1l112 -39 112 39v7l-112 39-112-39z" fill="#252a40" stroke="#b99fe8" stroke-opacity=".62"/><path d="M-112 -1l112 -39 112 39-112 40z" fill="url(#slate)" stroke="#b99fe8" stroke-opacity=".86"/><path d="M-88 -1l88 -30 88 30-88 30z" fill="none" stroke="#b99fe8" stroke-opacity=".31"/><path transform="matrix(1.55 -.32 .79 .78 0 0)" d="M-17 -11h15l4 4h14v18h-33z M-16 -2h31" fill="none" stroke="#b99fe8" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>
@@ -48,9 +48,9 @@
   <circle cx="341" cy="498" r="2" fill="#b99fe8" />
   <text x="361" y="501" font-size="15" fill="#b99fe8" font-family="Consolas, Menlo, monospace">04</text>
   <text x="408" y="494" font-size="25" fill="#f5f5fc" font-weight="650">Controlled Chrome Tabs</text>
-  <text x="408" y="521" font-size="15.5" fill="#b0bad1">Purple Antigravity group  /  live logins</text>
+  <text x="408" y="521" font-size="15.5" fill="#b0bad1">Antigravity group (3-tab cap)  /  live logins</text>
   <text x="805" y="493" font-size="17" fill="#b99fe8" font-family="Consolas, Menlo, monospace">Chrome APIs</text>
-  <text x="805" y="521" font-size="14.5" fill="#c5ccdb">Live automation HUD with instant Esc stop</text>
+  <text x="805" y="521" font-size="14.5" fill="#c5ccdb">Background mode, idle cleanup &amp; Esc stop</text>
   <path d="M48 554 L1152 554" stroke="#353b4c" fill="none" />
   <circle cx="53" cy="580" r="4" fill="#81d7b2" />
   <text x="70" y="586" font-size="15.5" fill="#c3ccda">100% local execution · zero external telemetry</text>

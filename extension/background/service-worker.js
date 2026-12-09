@@ -34,6 +34,10 @@ const DEFAULT_SETTINGS = {
   permissionMode: "full", // "full" | "confirm" | "readonly"
   showHud: true,
   autoTabGroup: true,
+  maxAiTabs: 3, // 0 = unlimited, 1 | 2 | 3 | 5
+  idleCloseMinutes: 0, // 0 = off, 5 | 15 | 30
+  backgroundTabs: false, // true = open AI tabs in background without stealing focus
+  domainPolicyMode: "denylist", // "denylist" | "allowlist"
   protectPaymentPages: true,
   auditRetentionHours: 168, // 0 = manual, 1, 8, 24, 168 (7d), 720 (30d)
   dismissedQuickstart: false,
@@ -42,6 +46,8 @@ const DEFAULT_SETTINGS = {
 };
 
 const ALLOWED_AUDIT_RETENTION_HOURS = new Set([0, 1, 8, 24, 168, 720]);
+const ALLOWED_MAX_AI_TABS = new Set([0, 1, 2, 3, 5]);
+const ALLOWED_IDLE_CLOSE_MINUTES = new Set([0, 5, 15, 30]);
 
 const READ_ONLY_TOOLS = new Set([
   "browser_status",
@@ -73,6 +79,7 @@ const BUILTIN_PAYMENT_PATHS = ["/checkout", "/cashier", "/pay/", "/payment", "/b
 
 const RECONNECT_ALARM = "chrome-mcp-pilot-watchdog";
 const AUDIT_PRUNE_ALARM = "antigravity-chrome-audit-prune";
+const IDLE_TAB_CLEANUP_ALARM = "antigravity-chrome-idle-tabs";
 const MAX_AUDIT_ENTRIES = 200;
 
 let socket = null;
@@ -102,6 +109,24 @@ function sanitizeSettingsPatch(raw = {}) {
   }
   if (raw.autoTabGroup !== undefined) {
     clean.autoTabGroup = Boolean(raw.autoTabGroup);
+  }
+  if (raw.maxAiTabs !== undefined) {
+    const cap = Number(raw.maxAiTabs);
+    if (ALLOWED_MAX_AI_TABS.has(cap)) {
+      clean.maxAiTabs = cap;
+    }
+  }
+  if (raw.idleCloseMinutes !== undefined) {
+    const mins = Number(raw.idleCloseMinutes);
+    if (ALLOWED_IDLE_CLOSE_MINUTES.has(mins)) {
+      clean.idleCloseMinutes = mins;
+    }
+  }
+  if (raw.backgroundTabs !== undefined) {
+    clean.backgroundTabs = Boolean(raw.backgroundTabs);
+  }
+  if (["denylist", "allowlist"].includes(raw.domainPolicyMode)) {
+    clean.domainPolicyMode = raw.domainPolicyMode;
   }
   if (raw.protectPaymentPages !== undefined) {
     clean.protectPaymentPages = Boolean(raw.protectPaymentPages);
@@ -267,17 +292,152 @@ function publicSettingsView(settings) {
   };
 }
 
+async function syncIdleCleanupAlarm(idleCloseMinutes) {
+  try {
+    if (idleCloseMinutes && idleCloseMinutes > 0) {
+      await chrome.alarms.create(IDLE_TAB_CLEANUP_ALARM, { periodInMinutes: 1 });
+    } else {
+      await chrome.alarms.clear(IDLE_TAB_CLEANUP_ALARM);
+    }
+  } catch {}
+}
+
+async function getManagedAiTabIds() {
+  const { managedAiTabs = [] } = await chrome.storage.session.get({ managedAiTabs: [] });
+  return Array.isArray(managedAiTabs) ? managedAiTabs.filter((id) => Number.isInteger(id) && id > 0) : [];
+}
+
+async function saveManagedAiTabIds(ids) {
+  const unique = Array.from(new Set(ids.filter((id) => Number.isInteger(id) && id > 0)));
+  await chrome.storage.session.set({ managedAiTabs: unique });
+  return unique;
+}
+
+async function touchToolActivity() {
+  await chrome.storage.session.set({ lastToolActivityAt: Date.now() }).catch(() => {});
+}
+
+async function reconcileManagedTabs() {
+  const [savedIds, allTabs] = await Promise.all([
+    getManagedAiTabIds(),
+    chrome.tabs.query({}).catch(() => []),
+  ]);
+  const liveById = new Map(allTabs.map((t) => [t.id, t]));
+  const liveManagedIds = savedIds.filter((id) => {
+    const tab = liveById.get(id);
+    return Boolean(tab && !tab.pinned);
+  });
+  if (liveManagedIds.length !== savedIds.length) {
+    await saveManagedAiTabIds(liveManagedIds);
+  }
+  return { managedIds: liveManagedIds, allTabs, liveById };
+}
+
+async function getAntigravityGroupTabIds(allTabs = null) {
+  if (!chrome.tabGroups?.query) return [];
+  try {
+    const groups = await chrome.tabGroups.query({ title: ANTIGRAVITY_GROUP_TITLE });
+    if (!groups.length) return [];
+    const groupIds = new Set(groups.map((g) => g.id));
+    const tabs = allTabs || (await chrome.tabs.query({}));
+    return tabs.filter((t) => t.id && !t.pinned && groupIds.has(t.groupId)).map((t) => t.id);
+  } catch {
+    return [];
+  }
+}
+
+async function getAiTabStats() {
+  const { managedIds, allTabs } = await reconcileManagedTabs();
+  const groupIds = await getAntigravityGroupTabIds(allTabs);
+  const closeable = new Set([...managedIds, ...groupIds]);
+  return {
+    managedCount: managedIds.length,
+    groupCount: groupIds.length,
+    closeableCount: closeable.size,
+  };
+}
+
+async function safeRemoveTabs(tabIds) {
+  const uniqueIds = Array.from(new Set(tabIds.filter((id) => Number.isInteger(id) && id > 0)));
+  if (uniqueIds.length === 0) return [];
+  const allTabs = await chrome.tabs.query({}).catch(() => []);
+  const liveById = new Map(allTabs.map((t) => [t.id, t]));
+  const toClose = uniqueIds.filter((id) => liveById.has(id));
+  if (toClose.length === 0) return [];
+
+  // Prevent accidentally closing an entire Chrome window if all its tabs are in toClose
+  const byWindowTotal = new Map();
+  const byWindowClose = new Map();
+  for (const t of allTabs) {
+    byWindowTotal.set(t.windowId, (byWindowTotal.get(t.windowId) || 0) + 1);
+  }
+  for (const id of toClose) {
+    const wId = liveById.get(id).windowId;
+    byWindowClose.set(wId, (byWindowClose.get(wId) || 0) + 1);
+  }
+  for (const [wId, closeCount] of byWindowClose.entries()) {
+    if (closeCount >= (byWindowTotal.get(wId) || 0)) {
+      await chrome.tabs.create({ windowId: wId, active: false }).catch(() => {});
+    }
+  }
+
+  await chrome.tabs.remove(toClose).catch(async () => {
+    for (const id of toClose) {
+      await chrome.tabs.remove(id).catch(() => {});
+    }
+  });
+
+  const closedSet = new Set(toClose);
+  const prevManaged = await getManagedAiTabIds();
+  await saveManagedAiTabIds(prevManaged.filter((id) => !closedSet.has(id)));
+  return toClose;
+}
+
+async function enforceAiTabCapBeforeOpen(settings) {
+  const cap = Number(settings?.maxAiTabs) || 0;
+  if (cap <= 0) return [];
+  const { managedIds, liveById } = await reconcileManagedTabs();
+  if (managedIds.length < cap) return [];
+
+  const needToClose = managedIds.length - cap + 1;
+  // Prefer evicting oldest inactive AI-opened tabs first, then oldest active AI-opened tabs
+  const ordered = [
+    ...managedIds.filter((id) => !liveById.get(id)?.active),
+    ...managedIds.filter((id) => liveById.get(id)?.active),
+  ];
+  const victims = ordered.slice(0, needToClose);
+  return await safeRemoveTabs(victims);
+}
+
+async function closeAllAiTabs({ includeGroupTabs = true, reason = "manual" } = {}) {
+  const { managedIds, allTabs } = await reconcileManagedTabs();
+  const groupIds = includeGroupTabs ? await getAntigravityGroupTabIds(allTabs) : [];
+  const targets = Array.from(new Set([...managedIds, ...groupIds]));
+  if (targets.length === 0) {
+    await broadcastState();
+    return { ok: true, closedCount: 0, closedTabIds: [] };
+  }
+  const closedTabIds = await safeRemoveTabs(targets);
+  await appendAuditLog({
+    tool: reason === "idle" ? "IDLE_AUTO_CLOSE_TABS" : "CLOSE_AI_TABS",
+    ok: true,
+    args: { closedCount: closedTabIds.length, reason },
+  });
+  return { ok: true, closedCount: closedTabIds.length, closedTabIds };
+}
+
 async function broadcastState() {
   try {
-    const [settings, runtimeState, { auditLogs = [] }] = await Promise.all([
+    const [settings, runtimeState, { auditLogs = [] }, aiTabStats] = await Promise.all([
       getSettings(),
       getRuntimeState(),
       chrome.storage.local.get({ auditLogs: [] }),
+      getAiTabStats(),
     ]);
     await chrome.runtime.sendMessage({
       type: "STATE_UPDATE",
       settings: publicSettingsView(settings),
-      runtimeState,
+      runtimeState: { ...runtimeState, aiTabCount: aiTabStats.closeableCount, managedAiTabCount: aiTabStats.managedCount },
       auditLogs: auditLogs.slice(0, 60),
       extensionId: chrome.runtime.id,
     });
@@ -296,21 +456,40 @@ function isAllowedHttpUrl(rawUrl) {
   }
 }
 
-function matchesDenylist(rawUrl, denylist = []) {
-  if (!Array.isArray(denylist) || denylist.length === 0) return "";
+function matchesDomainRule(rawUrl, rules = []) {
+  if (!Array.isArray(rules) || rules.length === 0) return "";
   let host = "";
   try {
     host = new URL(rawUrl).hostname.toLowerCase();
   } catch {
     return "";
   }
-  for (const rawPattern of denylist) {
+  for (const rawPattern of rules) {
     const pattern = String(rawPattern || "").trim().toLowerCase();
     if (!pattern) continue;
     const clean = pattern.replace(/^\*\./, "");
     if (host === clean || host.endsWith(`.${clean}`)) {
       return pattern;
     }
+  }
+  return "";
+}
+
+function getDomainPolicyBlockReason(rawUrl, settings) {
+  const mode = settings?.domainPolicyMode === "allowlist" ? "allowlist" : "denylist";
+  const rules = Array.isArray(settings?.denylist) ? settings.denylist : [];
+  if (mode === "allowlist") {
+    if (rules.length === 0) {
+      return "Allowlist mode is active with no allowed domains configured in Antigravity-Chrome Side Panel.";
+    }
+    if (!matchesDomainRule(rawUrl, rules)) {
+      return `Blocked by user domain allowlist (${rawUrl}).`;
+    }
+    return "";
+  }
+  const denied = matchesDomainRule(rawUrl, rules);
+  if (denied) {
+    return `Blocked by user domain denylist rule "${denied}" (${rawUrl}).`;
   }
   return "";
 }
@@ -344,9 +523,9 @@ function assertUrlPermitted(rawUrl, settings) {
       `Blocked privileged or non-HTTP(S) URL (${rawUrl || "unknown"}). Antigravity-Chrome only accesses http:// and https:// pages.`
     );
   }
-  const denied = matchesDenylist(rawUrl, settings.denylist);
-  if (denied) {
-    throw new Error(`Blocked by user domain denylist rule "${denied}" (${rawUrl}).`);
+  const domainErr = getDomainPolicyBlockReason(rawUrl, settings);
+  if (domainErr) {
+    throw new Error(domainErr);
   }
   const paymentHit = matchesPaymentGuard(rawUrl, settings);
   if (paymentHit) {
@@ -572,19 +751,30 @@ async function executeTool(tool, args = {}, { skipApproval = false } = {}) {
   }
 
   if (tool === "browser_status") {
-    const tab = await resolveTargetTab(null).catch(() => null);
+    const [tab, aiTabStats] = await Promise.all([
+      resolveTargetTab(null).catch(() => null),
+      getAiTabStats(),
+    ]);
     return {
       ok: true,
       extensionName: chrome.runtime.getManifest().name,
       extensionVersion: chrome.runtime.getManifest().version,
       permissionMode: settings.permissionMode,
+      domainPolicyMode: settings.domainPolicyMode === "allowlist" ? "allowlist" : "denylist",
       protectPaymentPages: settings.protectPaymentPages !== false,
       autoTabGroup: settings.autoTabGroup !== false,
+      backgroundTabs: Boolean(settings.backgroundTabs),
+      maxAiTabs: Number(settings.maxAiTabs ?? 3),
+      idleCloseMinutes: Number(settings.idleCloseMinutes ?? 0),
+      managedAiTabCount: aiTabStats.managedCount,
+      aiTabCount: aiTabStats.closeableCount,
       killSwitchActive: state.killSwitchActive,
       denylistCount: settings.denylist.length,
       activeTab: tab ? { tabId: tab.id, title: tab.title, url: tab.url } : null,
     };
   }
+
+  await touchToolActivity();
 
   if (tool === "browser_list_tabs") {
     const queryOpts = args.currentWindowOnly ? { currentWindow: true } : {};
@@ -603,7 +793,7 @@ async function executeTool(tool, args = {}, { skipApproval = false } = {}) {
         url: t.url || "",
         blocked:
           !isAllowedHttpUrl(t.url) ||
-          Boolean(matchesDenylist(t.url, settings.denylist)) ||
+          Boolean(getDomainPolicyBlockReason(t.url, settings)) ||
           Boolean(matchesPaymentGuard(t.url, settings)),
       })),
     };
@@ -679,9 +869,20 @@ async function executeTool(tool, args = {}, { skipApproval = false } = {}) {
       }
     }
 
+    let closedTabOnDone = false;
+    if (args.closeTabOnDone === true && currentTabId) {
+      const { managedIds } = await reconcileManagedTabs();
+      if (managedIds.includes(currentTabId)) {
+        const removed = await safeRemoveTabs([currentTabId]);
+        closedTabOnDone = removed.includes(currentTabId);
+        await broadcastState();
+      }
+    }
+
     return {
       ok: summaries.every((s) => s.ok),
       tabId: currentTabId,
+      ...(closedTabOnDone ? { closedTabOnDone: true } : {}),
       completedSteps: summaries.filter((s) => s.ok).length,
       totalSteps: steps.length,
       ...lastMeta,
@@ -753,17 +954,24 @@ async function executeTool(tool, args = {}, { skipApproval = false } = {}) {
   if (tool === "browser_open_tab") {
     assertUrlPermitted(args.url, settings);
 
+    const evictedTabIds = await enforceAiTabCapBeforeOpen(settings);
+    const shouldActivate = settings.backgroundTabs ? false : args.active !== false;
     const created = await chrome.tabs.create({
       url: args.url,
-      active: args.active !== false,
+      active: shouldActivate,
     });
+    const prevManaged = await getManagedAiTabIds();
+    await saveManagedAiTabIds([...prevManaged, created.id]);
     await ensureAntigravityTabGroup(created.id, settings);
+    await broadcastState();
     const finalTab = args.waitForLoad === false ? created : await waitForTabComplete(created.id);
     await maybeShowHud(finalTab.id, settings, "已打开新标签页", "Opened tab");
     return {
       ok: true,
       tabId: finalTab.id,
       windowId: finalTab.windowId,
+      active: shouldActivate,
+      ...(evictedTabIds.length > 0 ? { evictedTabIds } : {}),
       title: finalTab.title || "",
       url: finalTab.url || args.url,
     };
@@ -771,8 +979,8 @@ async function executeTool(tool, args = {}, { skipApproval = false } = {}) {
 
   if (tool === "browser_switch_tab") {
     const existing = await chrome.tabs.get(args.tabId);
-    const denied = matchesDenylist(existing?.url || "", settings.denylist);
-    if (denied) throw new Error(`Blocked switching to denylisted domain "${denied}".`);
+    const domainErr = getDomainPolicyBlockReason(existing?.url || "", settings);
+    if (domainErr) throw new Error(domainErr);
 
     const tab = await chrome.tabs.update(args.tabId, { active: true });
     if (tab?.windowId) {
@@ -783,10 +991,11 @@ async function executeTool(tool, args = {}, { skipApproval = false } = {}) {
 
   if (tool === "browser_close_tab") {
     const existing = await chrome.tabs.get(args.tabId);
-    const denied = matchesDenylist(existing?.url || "", settings.denylist);
-    if (denied) throw new Error(`Blocked closing denylisted domain "${denied}".`);
+    const domainErr = getDomainPolicyBlockReason(existing?.url || "", settings);
+    if (domainErr) throw new Error(domainErr);
 
-    await chrome.tabs.remove(args.tabId);
+    await safeRemoveTabs([args.tabId]);
+    await broadcastState();
     return { ok: true, closedTabId: args.tabId };
   }
 
@@ -1114,6 +1323,8 @@ chrome.runtime.onInstalled.addListener(async () => {
   if (!settings) {
     await chrome.storage.local.set({ settings: DEFAULT_SETTINGS });
   }
+  const merged = await getSettings();
+  await syncIdleCleanupAlarm(merged.idleCloseMinutes);
   await chrome.alarms.create(AUDIT_PRUNE_ALARM, { periodInMinutes: 30 }).catch(() => {});
   await pruneStoredAuditLogs().catch(() => {});
 });
@@ -1122,8 +1333,17 @@ chrome.runtime.onStartup.addListener(async () => {
   await chrome.alarms.create(AUDIT_PRUNE_ALARM, { periodInMinutes: 30 }).catch(() => {});
   await pruneStoredAuditLogs().catch(() => {});
   const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
+  await syncIdleCleanupAlarm(settings.idleCloseMinutes);
   if (!state.killSwitchActive && settings.autoConnect && settings.token) {
     await connectBridge().catch(() => {});
+  }
+});
+
+chrome.tabs.onRemoved.addListener(async (tabId) => {
+  const prev = await getManagedAiTabIds();
+  if (prev.includes(tabId)) {
+    await saveManagedAiTabIds(prev.filter((id) => id !== tabId));
+    await broadcastState();
   }
 });
 
@@ -1133,6 +1353,22 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     const after = (await pruneStoredAuditLogs()).length;
     if (after !== before) {
       await broadcastState();
+    }
+    return;
+  }
+  if (alarm.name === IDLE_TAB_CLEANUP_ALARM) {
+    const [settings, { lastToolActivityAt = 0 }] = await Promise.all([
+      getSettings(),
+      chrome.storage.session.get({ lastToolActivityAt: 0 }),
+    ]);
+    if (!settings.idleCloseMinutes || settings.idleCloseMinutes <= 0) {
+      await syncIdleCleanupAlarm(0);
+      return;
+    }
+    const { managedIds } = await reconcileManagedTabs();
+    if (managedIds.length === 0) return;
+    if (lastToolActivityAt > 0 && Date.now() - lastToolActivityAt >= settings.idleCloseMinutes * 60_000) {
+      await closeAllAiTabs({ includeGroupTabs: false, reason: "idle" });
     }
     return;
   }
@@ -1154,9 +1390,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   (async () => {
     try {
       if (message?.type === "GET_STATE") {
-        const [settings, runtimeState] = await Promise.all([
+        const [settings, runtimeState, aiTabStats] = await Promise.all([
           getSettings(),
           getRuntimeState(),
+          getAiTabStats(),
         ]);
         const auditLogs = await pruneStoredAuditLogs(settings.auditRetentionHours);
         sendResponse({
@@ -1165,7 +1402,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
             ...publicSettingsView(settings),
             token: settings.token, // sent once on initial panel hydration
           },
-          runtimeState,
+          runtimeState: {
+            ...runtimeState,
+            aiTabCount: aiTabStats.closeableCount,
+            managedAiTabCount: aiTabStats.managedCount,
+          },
           auditLogs: auditLogs.slice(0, 60),
           extensionId: chrome.runtime.id,
         });
@@ -1174,11 +1415,20 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
 
       if (message?.type === "SAVE_SETTINGS") {
         const next = await saveSettings(message.payload || {});
+        if (message.payload?.idleCloseMinutes !== undefined) {
+          await syncIdleCleanupAlarm(next.idleCloseMinutes);
+        }
         if (message.payload?.auditRetentionHours !== undefined) {
           await pruneStoredAuditLogs(next.auditRetentionHours);
           await broadcastState();
         }
         sendResponse({ ok: true, settings: publicSettingsView(next) });
+        return;
+      }
+
+      if (message?.type === "CLOSE_AI_TABS") {
+        const res = await closeAllAiTabs({ includeGroupTabs: true, reason: "manual" });
+        sendResponse(res);
         return;
       }
 

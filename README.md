@@ -40,14 +40,14 @@
 
 让 **Antigravity（反重力）**、**Gemini**、**Codex**、**Claude Desktop**、**Cursor** 直接操控你电脑上**已经登录好的主力 Google Chrome**——告别在空白沙盒浏览器里反复输密码、掏手机扫码或切代理。
 
-- **省 Token 批处理与紧凑快照**：把「打开网页 → 填表 → 点击 → 等待 → 读正文」合并为 **1 轮** `browser_run_workflow` 执行，配合局部作用域紧凑快照（`compact: true`）与多页静默并发阅读（`browser_batch_read`），大幅削减上下文冗余。
-- **不申请 `debugger` 权限，无黄色调试条**：基于纯 Manifest V3 `scripting` + `tabGroups`，无需改 Chrome 启动参数，不弹顶部「已开始调试此浏览器」提示条。
-- **一眼可见、随时刹停**：受控标签自动归入紫色 **`Antigravity` 专属标签组**，网页亮起光晕边框与顶部停止横幅，按 **`Esc`** 或点侧边栏红色急停立即切断；默认内置网银与收银台路由保护，密码框永不回显。
+- **省 Token 批处理与紧凑快照**：把「打开网页 → 填表 → 点击 → 等待 → 读正文」合并为 **1 轮** `browser_run_workflow` 执行（可选 `closeTabOnDone: true` 用完即关），配合局部作用域紧凑快照（`compact: true`）与多页静默并发阅读（`browser_batch_read`），大幅削减上下文冗余。
+- **AI 标签防泛滥 & 后台不打扰**：受控标签自动归入紫色 **`Antigravity` 专属标签组**，默认限制 **最多 3 个 AI 标签**（可配 `1/2/3/5/不限制`，超出自动关闭最早 AI 标签，绝不误关你的原生标签）；支持 **侧边栏一键清空**、**空闲自动关闭（5/15/30 分钟）** 与 **后台打开不抢当前焦点**。
+- **不申请 `debugger` 权限，一眼可见随时刹停**：纯 Manifest V3 `scripting` + `tabGroups`，无黄色调试条；网页亮起光晕边框与顶部 **`Esc`** 停止横幅，内置 **网银/收银台护栏**、**域名黑/白名单双模式**，密码框永不回显且审计日志支持自动清理（1h / 8h / 1d / 7d / 30d）。
 
 <p align="center">
-  <img src="docs/assets/sidepanel-preview.svg" alt="Antigravity-Chrome 紫色专属标签组、实时自动化横幅与侧边栏控制台预览" width="100%" />
+  <img src="docs/assets/sidepanel-preview.svg" alt="Antigravity-Chrome 紫色专属标签组、AI 标签上限、后台不抢焦点与侧边栏控制台预览" width="100%" />
 </p>
-<p align="center"><sub>可视化控制台预览：紫色 Antigravity 专属标签组 · 窗口光晕边框与顶部 Esc 急停横幅 · 连接成功呼吸灯与体验提示词 · 支付护栏 · 密码脱敏审计</sub></p>
+<p align="center"><sub>可视化控制台预览：紫色 Antigravity 标签组 · 窗口光晕边框与 Esc 急停横幅 · AI 标签上限 / 空闲清理 / 一键关闭 · 后台不抢焦点 · 黑白名单与支付护栏</sub></p>
 
 ---
 
@@ -201,9 +201,10 @@ AI 操控浏览器最容易“烧穿上下文”的两大元凶：**一是每点
 ### 4. 最小权限 Manifest V3 & 零任意脚本执行
 - **绝不申请高危权限**：[extension/manifest.json](extension/manifest.json) 仅申请 `tabs`、`tabGroups`、`scripting`、`storage`、`sidePanel`、`alarms`，**绝不申请 `debugger`、`cookies`、`downloads`、`history`、`bookmarks`、`nativeMessaging`、`userScripts`、`management`**。
 - **零动态代码求值**：不提供 `browser_eval`，全仓库无 `eval()` / `new Function()`。所有页面操控全部基于 [dom-actions.js](extension/background/dom-actions.js) 中预定义的固定参数化 DOM 原语。
-- **双层危险协议拦截 & 内置支付护栏**：服务端与扩展均硬编码阻断 `chrome://`、`chrome-extension://`、`edge://`、`file://`、`javascript:`、`data:`、`about:`、`blob:`；扩展默认开启**支付与收银台保护**（拦截常见网银、支付宝、微信支付、Stripe、PayPal 及 `/checkout`、`/pay/`、`/payment` 等路由）。
+- **双层危险协议拦截、域名黑/白名单 & 内置支付护栏**：服务端与扩展均硬编码阻断 `chrome://`、`chrome-extension://`、`edge://`、`file://`、`javascript:`、`data:`、`about:`、`blob:`；支持自由切换 **黑名单模式**（禁止指定域名）或 **白名单模式**（仅允许访问指定受信任域名）；默认开启**支付与收银台保护**（拦截常见网银、支付宝、微信支付、Stripe、PayPal 及 `/checkout`、`/pay/`、`/payment` 等路由）。
+- **AI 标签防泛滥 & 零误关保护**：默认限制最多同时存在 **3 个 AI 打开的标签**（超出自动关闭最早的 AI 标签，支持 `1/2/3/5/不限制`），支持 **一键清空 AI 标签** 与 **空闲 5/15/30 分钟自动关闭**；自动清理仅针对 AI 自己创建的标签，绝不误关用户原有标签或整个浏览器窗口。
 - **网页内 `Esc` 即时刹停**：自动化运行时顶部横幅常驻 **`■ 停止 (Esc)`** 按钮，按键盘 `Esc` 或点击按钮立即触发急停，无需切回侧边栏。
-- **密码双层保护**：`browser_snapshot` **永不回显密码框明文**（仅返回 `masked: true` 与 `valueLength`）；本地审计日志结合 DOM 返回的 `isPassword` 标志，**即使按 `ref` 或在工作流中输入密码也 100% 自动脱敏为 `•••••• (password)`**，绝不落盘明文密码。
+- **密码双层保护 & 审计日志定时清理**：`browser_snapshot` **永不回显密码框明文**（仅返回 `masked: true` 与 `valueLength`）；本地审计日志结合 DOM 返回的 `isPassword` 标志 100% 自动脱敏为 `•••••• (password)`，并支持侧边栏配置自动清理周期（`1 小时` / `8 小时` / `1 天` / `7 天` / `30 天` / `手动`）。
 
 > ℹ️ **客观边界提示**：默认路由护栏可自动阻断常见支付网关与网银，但无法识别普通后台里的业务高危按钮（如删除云资源、修改生产配置、批量发布）；高敏感账号建议搭配侧边栏「操作前审批」模式或独立 Chrome 用户配置使用。完整威胁模型请参阅 [SECURITY.md](SECURITY.md)。
 
@@ -216,7 +217,8 @@ AI 操控浏览器最容易“烧穿上下文”的两大元凶：**一是每点
 | 常见顽疾 | Antigravity-Chrome 的工程解决方案 |
 | :--- | :--- |
 | **MV3 Service Worker 30 秒休眠掉线** | **四重保活与自愈机制**：20 秒 WebSocket 心跳 Ping + `chrome.alarms` 0.5 分钟重连看门狗 + Side Panel 活跃 Keepalive Port + `chrome.runtime.onStartup` 随 Chrome 启动自动重连。 |
-| **SW 重启后 UI 显示“假在线”** | 所有配置持久化于 `chrome.storage.local`，会话状态存入 `chrome.storage.session`；每次唤醒自动与真实 `socket.readyState` 强一致对账并刷新工具栏角标（`ON` / `STOP` / `...`）。 |
+| **SW 重启后 UI 显示“假在线”** | 所有配置持久化于 `chrome.storage.local`，会话状态存入 `chrome.storage.session`；每次唤醒自动与真实 `socket.readyState` 强一致对账并刷新工具栏极光紫在线状态点与急停角标。 |
+| **AI 连续操作把标签页开爆** | 内置 **AI 标签数量上限（默认 3 个，可调 1/2/3/5/不限制）** 与 **空闲自动清理（5/15/30 分钟）**，侧边栏支持一键清空 AI 标签组，并可开启 **后台打开（不抢焦点）** 避免打断当前浏览。 |
 | **React / Vue / Angular 受控登录框填值无效** | `browser_type` 与 `browser_fill_form` 不直接粗暴改 `el.value`，而是调用 `HTMLInputElement.prototype` 原生 value setter 并完整派发 `focus` → `InputEvent('input')` → `change` → 表单 `requestSubmit()`，原生兼容主流 SPA 框架。 |
 | **动态页面元素找不到 / Shadow DOM 点不到** | `browser_snapshot` 自动穿透开放 `Shadow DOM`，过滤不可见元素并为每个可交互节点打上确定性 `data-mcp-pilot-ref="eN"` 标签，结合 `aria-label` / `<label for>` / `placeholder` 提取精准语义，显著减少 AI 点错或幻觉。 |
 | **页面卡死导致整个 AI 对话挂起** | **全链路防御性超时与资源封顶**：单次工具调用内置 30s/45s 超时保护；RFC 6455 帧解析器严格支持分片帧与 16MB 单帧上限（防 OOM）；WebSocket 断开或触发急停瞬间立即 reject 全部挂起请求，绝不死锁。 |
@@ -268,18 +270,18 @@ Antigravity-Chrome/
 
 | 工具 | 说明 | 类型 |
 | :--- | :--- | :---: |
-| `browser_run_workflow` | 单轮顺序执行最多 15 步操作（导航/点击/填表/等待/快照/读页），大幅削减对话轮次 | 复合 |
+| `browser_run_workflow` | 单轮顺序执行最多 15 步操作（可选 `closeTabOnDone: true` 跑完自动关闭 AI 标签），大幅削减对话轮次 | 复合 |
 | `browser_batch_read` | 静默后台并发读取最多 6 个网页正文并在结束后自动清理临时标签页 | 只读 |
 
 #### 📑 状态与标签页（5）
 
 | 工具 | 说明 | 类型 |
 | :--- | :--- | :---: |
-| `browser_status` | 查询连接状态、权限模式、支付护栏、急停状态与活动标签页 | 只读 |
-| `browser_list_tabs` | 列出所有标签页，自动标注黑名单、支付保护与受保护系统页 | 只读 |
-| `browser_open_tab` | 新建标签页并打开 `http(s)://` 网址（自动归入紫色 `Antigravity` 标签组） | 交互 |
-| `browser_switch_tab` | 切换到指定标签页并置前窗口（受黑名单保护） | 交互 |
-| `browser_close_tab` | 关闭指定标签页（受黑名单保护） | 交互 |
+| `browser_status` | 查询连接状态、权限/黑白名单模式、AI 标签上限与数量、支付护栏与活动标签页 | 只读 |
+| `browser_list_tabs` | 列出所有标签页，自动标注黑/白名单、支付保护与受保护系统页 | 只读 |
+| `browser_open_tab` | 新建标签页并归入紫色 `Antigravity` 标签组（遵循 AI 标签上限自动回收旧标签与后台不抢焦点设置） | 交互 |
+| `browser_switch_tab` | 切换到指定标签页并置前窗口（受黑/白名单保护） | 交互 |
+| `browser_close_tab` | 关闭指定标签页（受黑/白名单保护） | 交互 |
 
 #### 🧭 页面导航（4）
 

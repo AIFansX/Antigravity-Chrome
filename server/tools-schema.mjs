@@ -46,7 +46,7 @@ export const TOOL_DEFINITIONS = [
   {
     name: "browser_status",
     description:
-      "Check Antigravity-Chrome extension connection status, active permission mode, kill-switch state, and active tab summary.",
+      "Check Antigravity-Chrome extension connection status, active permission mode, domain policy mode (denylist/allowlist), AI tab cap & active count, kill-switch state, and active tab summary.",
     inputSchema: {
       type: "object",
       properties: {},
@@ -73,12 +73,12 @@ export const TOOL_DEFINITIONS = [
   {
     name: "browser_open_tab",
     description:
-      "Open a new Chrome tab and navigate to an http(s):// URL. Waits for initial page load unless waitForLoad is false.",
+      "Open a new Chrome tab in the Antigravity tab group and navigate to an http(s):// URL. Enforces the user's AI tab cap (default: 3; automatically closes the oldest AI-opened tab when exceeded) and respects background-tab mode. Prefer reusing an existing AI tab via browser_navigate for sequential lookups.",
     inputSchema: {
       type: "object",
       properties: {
         url: { type: "string", description: "Target http:// or https:// URL." },
-        active: { type: "boolean", description: "Whether to focus the new tab (default: true)." },
+        active: { type: "boolean", description: "Whether to focus the new tab (default: true; overridden to false if user enabled background AI tabs)." },
         waitForLoad: { type: "boolean", description: "Wait until tab finishes loading (default: true)." },
       },
       required: ["url"],
@@ -434,6 +434,10 @@ export const TOOL_DEFINITIONS = [
         compactOutput: {
           type: "boolean",
           description: "Return concise step summaries plus only the last snapshot/read payload to save tokens (default: true).",
+        },
+        closeTabOnDone: {
+          type: "boolean",
+          description: "Automatically close the workflow tab when finished (only closes tabs created by AI; never closes the user's own tabs).",
         },
         steps: {
           type: "array",
