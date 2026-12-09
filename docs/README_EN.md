@@ -144,17 +144,21 @@ Reload or restart your MCP client → open the Chrome Side Panel (toggle **EN / 
 
 ## 🎯 Pain Points & Positioning
 
-- **The Reality**: Antigravity ships with an isolated built-in browser ideal for stateless web search and testing, yet by default it cannot directly attach to and reuse your primary desktop Google Chrome—where your enterprise SSO, internal dashboards, cloud consoles, long-lived SaaS sessions, and active work tabs already live.
-- **The Industry Pain Point**: Existing workarounds to drive real Chrome typically swing to unsafe extremes—either exposing an unguarded `--remote-debugging-port` or installing full-machine agents with full-disk access, unrestricted shell execution, unsigned silent auto-updaters, and third-party public tunnels.
-- **Our Positioning**: **Antigravity-Chrome (Antigravity Net.Coffee Extension)** fills the high-demand gap of **safely reusing your real, logged-in local Chrome**—with zero startup flags, zero host OS access, and zero external dependencies.
+- **The Reality**: Antigravity ships with an isolated built-in browser ideal for stateless search/testing, and Google's official **Chrome DevTools MCP** excels at deep frontend debugging over CDP. Yet connecting full CDP (`evaluate_script` arbitrary JS, raw network headers/cookies, no payment guard, no domain allowlist/denylist, no multi-step token batching) directly to your daily signed-in Chrome—where enterprise SSO, cloud consoles, banking, and SaaS tabs live—leaves a wide blast radius.
+- **The Industry Pain Point**: Third-party workarounds often swing even further—either exposing an unguarded `--remote-debugging-port` or bundling full-disk access, unrestricted shell execution, unsigned silent auto-updaters, and public tunnels.
+- **Our Positioning**: **Antigravity-Chrome (Antigravity Net.Coffee Edition)** is purpose-built for **safe, ultra-low-token daily automation on your real Chrome**—**complementary** to Chrome DevTools MCP, with zero CDP, zero `eval`, zero external npm dependencies, and built-in human guardrails.
 
-| Dimension | Isolated Built-in Browser | Remote / CDP Bridges | **Antigravity-Chrome** |
+| Dimension | Isolated Built-in Browser | Official Chrome DevTools MCP | **Antigravity-Chrome** |
 | :--- | :---: | :---: | :---: |
-| **Reuse live Chrome logins** | ✕ Clean-room sandbox | ✓ | **✓ Native attach** |
-| **No flags / No yellow debug bar** | ✓ | ✕ Needs CDP / `debugger` | **✓ Pure MV3 & zero flags** |
-| **Host OS isolation** | ✓ | ✕ Often exposes shell / disk | **✓ HTTP(S) tabs only** |
-| **Token-saving execution** | ✕ 1 action per turn | ✕ Heavy screenshots | **✓ Workflows + compact snapshots** |
-| **Instant human cutoff** | Limited | ✕ Hard to interrupt | **✓ `Esc` / Kill Switch + Payment Guard** |
+| **Primary Focus** | Stateless sandbox browsing | Deep web debugging (Network / LCP / Heap) | **Safe daily automation on live Chrome** |
+| **Reuse live Chrome logins** | ✕ Clean-room sandbox | △ Requires remote debugging / `--autoConnect` | **✓ Pure MV3 attach, no debug port** |
+| **Privilege & Audit Surface** | ✓ Isolated | ✕ Full CDP (`evaluate_script` + npm deps) | **✓ Zero `debugger` / Zero `eval` / Zero deps** |
+| **Guardrails for Daily Profile** | Basic | ✕ No payment guard, allowlist, or approval UI | **✓ Payment Guard + Allowlist/Denylist + Approval + Redacted Logs** |
+| **Token-Saving Execution** | ✕ 1 action per turn | ✕ Primarily step-by-step atomic calls | **✓ 15-step workflow + compact snapshots + batch reader** |
+| **Tab Hygiene & Focus** | Basic | ✕ No tab cap or auto-cleanup | **✓ Purple group + 3-tab cap + idle cleanup + background mode** |
+| **Instant Human Cutoff** | Limited | △ Disconnect from debugger side | **✓ In-page `Esc` stop + Side Panel Kill Switch** |
+
+> 💡 **When to use which (Complementary)**: Use official **Chrome DevTools MCP** for **Network inspection, LCP/performance traces, Heap memory profiling, and CSS debugging**; use **Antigravity-Chrome** for **safe everyday automation on your signed-in Chrome with strict guardrails and minimal token usage**.
 
 ---
 
