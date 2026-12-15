@@ -30,7 +30,7 @@ import {
 const DEFAULT_SETTINGS = {
   port: 18765,
   token: "",
-  autoConnect: false,
+  autoConnect: true,
   permissionMode: "full", // "full" | "confirm" | "readonly"
   showHud: true,
   autoTabGroup: true,
@@ -174,6 +174,7 @@ async function getRuntimeState() {
       connected: false,
       connecting: false,
       killSwitchActive: false,
+      manuallyDisconnected: false,
       lastError: "",
       connectedAt: null,
       pendingApproval: null,
@@ -1160,7 +1161,7 @@ function disconnectBridge(reason = "") {
   }
 }
 
-async function connectBridge() {
+async function connectBridge({ silent = false } = {}) {
   const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
   if (state.killSwitchActive) {
     throw new Error("Kill Switch is active. Release Kill Switch before connecting.");
@@ -1178,7 +1179,10 @@ async function connectBridge() {
   }
 
   disconnectBridge("Reconnecting");
-  await updateRuntimeState({ connecting: true, lastError: "" });
+  await updateRuntimeState({
+    connecting: !silent,
+    ...(silent ? {} : { lastError: "", manuallyDisconnected: false }),
+  });
 
   // STRICT SECURITY INVARIANT: Connect ONLY to 127.0.0.1 loopback, never pass token in URL
   const wsUrl = `ws://127.0.0.1:${port}/bridge`;
@@ -1207,6 +1211,7 @@ async function connectBridge() {
       await updateRuntimeState({
         connected: true,
         connecting: false,
+        manuallyDisconnected: false,
         lastError: "",
         connectedAt: new Date().toISOString(),
       });
@@ -1276,7 +1281,8 @@ async function connectBridge() {
         connecting: false,
         connectedAt: null,
         lastError:
-          cur.lastError || (ev.code === 4003 ? "Pairing Token verification failed" : ev.reason || ""),
+          cur.lastError ||
+          (ev.code === 4003 ? "Pairing Token verification failed" : silent ? "" : ev.reason || ""),
       });
     }
   });
@@ -1286,7 +1292,11 @@ async function connectBridge() {
       await updateRuntimeState({
         connected: false,
         connecting: false,
-        lastError: `Cannot reach local MCP server at 127.0.0.1:${port}. Ensure Antigravity / MCP server is running.`,
+        ...(silent
+          ? {}
+          : {
+              lastError: `Cannot reach local MCP server at 127.0.0.1:${port}. Ensure Antigravity / MCP server is running.`,
+            }),
       });
     }
   });
@@ -1327,6 +1337,10 @@ chrome.runtime.onInstalled.addListener(async () => {
   await syncIdleCleanupAlarm(merged.idleCloseMinutes);
   await chrome.alarms.create(AUDIT_PRUNE_ALARM, { periodInMinutes: 30 }).catch(() => {});
   await pruneStoredAuditLogs().catch(() => {});
+  if (merged.autoConnect && merged.token) {
+    await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
+    await connectBridge({ silent: true }).catch(() => {});
+  }
 });
 
 chrome.runtime.onStartup.addListener(async () => {
@@ -1334,8 +1348,9 @@ chrome.runtime.onStartup.addListener(async () => {
   await pruneStoredAuditLogs().catch(() => {});
   const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
   await syncIdleCleanupAlarm(settings.idleCloseMinutes);
-  if (!state.killSwitchActive && settings.autoConnect && settings.token) {
-    await connectBridge().catch(() => {});
+  if (!state.killSwitchActive && !state.manuallyDisconnected && settings.autoConnect && settings.token) {
+    await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
+    await connectBridge({ silent: true }).catch(() => {});
   }
 });
 
@@ -1374,9 +1389,9 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
   }
   if (alarm.name !== RECONNECT_ALARM) return;
   const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
-  if (state.killSwitchActive || !settings.autoConnect || !settings.token) return;
+  if (state.killSwitchActive || state.manuallyDisconnected || !settings.autoConnect || !settings.token) return;
   if (!socket || socket.readyState === WebSocket.CLOSED) {
-    await connectBridge().catch(() => {});
+    await connectBridge({ silent: true }).catch(() => {});
   }
 });
 
@@ -1418,6 +1433,11 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         if (message.payload?.idleCloseMinutes !== undefined) {
           await syncIdleCleanupAlarm(next.idleCloseMinutes);
         }
+        if (message.payload?.autoConnect === false) {
+          await chrome.alarms.clear(RECONNECT_ALARM);
+        } else if (message.payload?.autoConnect === true && next.token) {
+          await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
+        }
         if (message.payload?.auditRetentionHours !== undefined) {
           await pruneStoredAuditLogs(next.auditRetentionHours);
           await broadcastState();
@@ -1436,18 +1456,22 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         if (message.payload) {
           await saveSettings(message.payload);
         }
-        await updateRuntimeState({ killSwitchActive: false });
-        const res = await connectBridge();
+        await updateRuntimeState({ killSwitchActive: false, manuallyDisconnected: false });
+        const res = await connectBridge({ silent: false });
         sendResponse(res);
         return;
       }
 
       if (message?.type === "DISCONNECT") {
-        await saveSettings({ autoConnect: false });
         await chrome.alarms.clear(RECONNECT_ALARM);
         disconnectBridge("Disconnected by user");
         await clearHudOnActiveTabs();
-        await updateRuntimeState({ connected: false, connecting: false, lastError: "" });
+        await updateRuntimeState({
+          connected: false,
+          connecting: false,
+          manuallyDisconnected: true,
+          lastError: "",
+        });
         sendResponse({ ok: true });
         return;
       }

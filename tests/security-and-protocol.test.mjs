@@ -466,6 +466,7 @@ test("Static Audit: Manifest V3 compliance, zero dependencies, valid PNG icons, 
 
   // Verify v1.3 tab lifecycle & domain policy invariants exist in service worker and Side Panel
   const swSrc = fs.readFileSync(path.join(ROOT, "extension", "background", "service-worker.js"), "utf8");
+  assert.match(swSrc, /autoConnect:\s*true/, "Expected default autoConnect: true in service-worker.js");
   assert.match(swSrc, /maxAiTabs:\s*3/, "Expected default maxAiTabs: 3 in service-worker.js");
   assert.match(swSrc, /idleCloseMinutes:\s*0/, "Expected default idleCloseMinutes: 0 in service-worker.js");
   assert.match(swSrc, /backgroundTabs:\s*false/, "Expected default backgroundTabs: false in service-worker.js");

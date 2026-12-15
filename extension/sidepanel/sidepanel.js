@@ -468,6 +468,9 @@ function renderState(payload) {
   if (settings && settings.dismissedQuickstart !== undefined) {
     dismissedQuickstart = Boolean(settings.dismissedQuickstart);
   }
+  if (settings && settings.autoConnect !== undefined) {
+    els.chkAutoconnect.checked = settings.autoConnect !== false;
+  }
 
   if (!initializedForm && settings) {
     initializedForm = true;
@@ -479,7 +482,7 @@ function renderState(payload) {
     if (typeof settings.token === "string") {
       els.inputToken.value = settings.token;
     }
-    els.chkAutoconnect.checked = Boolean(settings.autoConnect);
+    els.chkAutoconnect.checked = settings.autoConnect !== false;
     els.selectMode.value = settings.permissionMode || "full";
     updateModeDescription();
     els.chkTabGroup.checked = settings.autoTabGroup !== false;
@@ -678,6 +681,13 @@ els.btnConnect.addEventListener("click", async () => {
 
 els.btnDisconnect.addEventListener("click", async () => {
   await sendBg({ type: "DISCONNECT" });
+});
+
+els.chkAutoconnect.addEventListener("change", async () => {
+  await sendBg({
+    type: "SAVE_SETTINGS",
+    payload: { autoConnect: els.chkAutoconnect.checked },
+  });
 });
 
 els.btnKill.addEventListener("click", async () => {
