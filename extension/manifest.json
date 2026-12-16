@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Antigravity-Chrome · 反重力 Net.Coffee 优化版",
   "short_name": "Antigravity-Chrome",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Antigravity Net.Coffee Edition — Zero-dependency, zero-debugger MCP Chrome controller with token-saving workflows, AI tab cap & idle cleanup, background mode, allowlist/denylist, payment guardrails, and instant Esc/Kill-Switch abort.",
   "icons": {
     "16": "icons/icon-16.png",
