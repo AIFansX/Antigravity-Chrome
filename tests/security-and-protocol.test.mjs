@@ -466,7 +466,12 @@ test("Static Audit: Manifest V3 compliance, zero dependencies, valid PNG icons, 
 
   // Verify v1.3 tab lifecycle & domain policy invariants exist in service worker and Side Panel
   const swSrc = fs.readFileSync(path.join(ROOT, "extension", "background", "service-worker.js"), "utf8");
+  const wsBridgeSrc = fs.readFileSync(path.join(ROOT, "server", "ws-bridge.mjs"), "utf8");
+  assert.match(wsBridgeSrc, /setKeepAlive\?\.\(true,\s*15_000\)/, "Expected TCP keepalive on upgraded WS socket");
   assert.match(swSrc, /autoConnect:\s*true/, "Expected default autoConnect: true in service-worker.js");
+  assert.match(swSrc, /HEARTBEAT_INTERVAL_MS\s*=\s*12_000/, "Expected 12s MV3 heartbeat in service-worker.js");
+  assert.match(swSrc, /PONG_TIMEOUT_MS\s*=\s*28_000/, "Expected pong liveness timeout in service-worker.js");
+  assert.match(swSrc, /scheduleQuickReconnect/, "Expected immediate backoff reconnect in service-worker.js");
   assert.match(swSrc, /maxAiTabs:\s*3/, "Expected default maxAiTabs: 3 in service-worker.js");
   assert.match(swSrc, /idleCloseMinutes:\s*0/, "Expected default idleCloseMinutes: 0 in service-worker.js");
   assert.match(swSrc, /backgroundTabs:\s*false/, "Expected default backgroundTabs: false in service-worker.js");

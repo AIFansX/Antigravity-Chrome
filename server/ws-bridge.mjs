@@ -118,7 +118,7 @@ function attachWsFrameParser(socket, initialHead, { onText, onClose }) {
 
   const pingTimer = setInterval(() => {
     sendFrame(0x9, Buffer.from("keepalive"));
-  }, 20_000);
+  }, 15_000);
   pingTimer.unref?.();
 
   const processFrames = () => {
@@ -286,6 +286,9 @@ export class ExtensionBridge {
       }
 
       const accept = crypto.createHash("sha1").update(check.wsKey + WS_GUID).digest("base64");
+      socket.setTimeout?.(0);
+      socket.setNoDelay?.(true);
+      socket.setKeepAlive?.(true, 15_000);
       socket.write(
         "HTTP/1.1 101 Switching Protocols\r\n" +
           "Upgrade: websocket\r\n" +
@@ -333,7 +336,7 @@ export class ExtensionBridge {
             this.activeExtensionVersion = String(msg.version || "unknown").slice(0, 32);
             this.connectedAt = new Date().toISOString();
             this.logger(`[bridge] Authenticated Chrome extension ${check.extensionId} (v${this.activeExtensionVersion}).`);
-            ws.sendJson({ type: "auth_ok", serverVersion: "1.0.0", port: actualPort });
+            ws.sendJson({ type: "auth_ok", serverVersion: "1.3.2", port: actualPort });
             return;
           }
 

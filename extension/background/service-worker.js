@@ -81,9 +81,17 @@ const RECONNECT_ALARM = "chrome-mcp-pilot-watchdog";
 const AUDIT_PRUNE_ALARM = "antigravity-chrome-audit-prune";
 const IDLE_TAB_CLEANUP_ALARM = "antigravity-chrome-idle-tabs";
 const MAX_AUDIT_ENTRIES = 200;
+const HEARTBEAT_INTERVAL_MS = 12_000;
+const PONG_TIMEOUT_MS = 28_000;
+const CONNECT_TIMEOUT_MS = 8_000;
+const RECONNECT_BACKOFF_MS = [1000, 2000, 5000, 10_000, 15_000];
 
 let socket = null;
 let heartbeatTimer = null;
+let reconnectTimer = null;
+let connectTimeoutTimer = null;
+let lastPongAt = 0;
+let reconnectAttempt = 0;
 const pendingApprovals = new Map();
 
 // Synchronous top-level MV3 setup
@@ -1150,8 +1158,30 @@ function stopHeartbeat() {
   }
 }
 
+function clearReconnectTimer() {
+  if (reconnectTimer) {
+    clearTimeout(reconnectTimer);
+    reconnectTimer = null;
+  }
+}
+
+function clearConnectTimeout() {
+  if (connectTimeoutTimer) {
+    clearTimeout(connectTimeoutTimer);
+    connectTimeoutTimer = null;
+  }
+}
+
+function isSocketHealthy() {
+  if (!socket || socket.readyState !== WebSocket.OPEN) return false;
+  if (lastPongAt > 0 && Date.now() - lastPongAt > PONG_TIMEOUT_MS) return false;
+  return true;
+}
+
 function disconnectBridge(reason = "") {
   stopHeartbeat();
+  clearConnectTimeout();
+  lastPongAt = 0;
   if (socket) {
     const old = socket;
     socket = null;
@@ -1159,6 +1189,30 @@ function disconnectBridge(reason = "") {
       old.close(1000, reason || "User disconnected");
     } catch {}
   }
+}
+
+function scheduleQuickReconnect() {
+  clearReconnectTimer();
+  const delay = RECONNECT_BACKOFF_MS[Math.min(reconnectAttempt, RECONNECT_BACKOFF_MS.length - 1)];
+  reconnectAttempt += 1;
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    void ensureBridgeConnectedIfEnabled().catch(() => {});
+  }, delay);
+}
+
+async function ensureBridgeConnectedIfEnabled() {
+  const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
+  if (state.killSwitchActive || state.manuallyDisconnected || !settings.autoConnect || !settings.token) {
+    return false;
+  }
+  await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
+  if (isSocketHealthy()) return true;
+  if (socket && socket.readyState === WebSocket.CONNECTING && connectTimeoutTimer) {
+    return false;
+  }
+  await connectBridge({ silent: true }).catch(() => {});
+  return true;
 }
 
 async function connectBridge({ silent = false } = {}) {
@@ -1174,7 +1228,8 @@ async function connectBridge({ silent = false } = {}) {
     throw new Error("Port must be an integer between 1024 and 65535.");
   }
 
-  if (socket && socket.readyState === WebSocket.OPEN) {
+  clearReconnectTimer();
+  if (isSocketHealthy()) {
     return { ok: true, alreadyConnected: true };
   }
 
@@ -1189,7 +1244,25 @@ async function connectBridge({ silent = false } = {}) {
   const ws = new WebSocket(wsUrl);
   socket = ws;
 
+  connectTimeoutTimer = setTimeout(() => {
+    if (socket === ws && ws.readyState === WebSocket.CONNECTING) {
+      disconnectBridge("Connect timeout");
+      void updateRuntimeState({
+        connected: false,
+        connecting: false,
+        ...(silent
+          ? {}
+          : {
+              lastError: `Timed out connecting to 127.0.0.1:${port}. Ensure Antigravity / MCP server is running.`,
+            }),
+      });
+      scheduleQuickReconnect();
+    }
+  }, CONNECT_TIMEOUT_MS);
+
   ws.addEventListener("open", () => {
+    if (socket !== ws) return;
+    clearConnectTimeout();
     ws.send(
       JSON.stringify({
         type: "auth",
@@ -1200,6 +1273,9 @@ async function connectBridge({ silent = false } = {}) {
   });
 
   ws.addEventListener("message", async (event) => {
+    if (socket === ws) {
+      lastPongAt = Date.now();
+    }
     let msg;
     try {
       msg = JSON.parse(String(event.data || ""));
@@ -1207,7 +1283,13 @@ async function connectBridge({ silent = false } = {}) {
       return;
     }
 
+    if (msg.type === "pong") {
+      return;
+    }
+
     if (msg.type === "auth_ok") {
+      reconnectAttempt = 0;
+      lastPongAt = Date.now();
       await updateRuntimeState({
         connected: true,
         connecting: false,
@@ -1215,17 +1297,39 @@ async function connectBridge({ silent = false } = {}) {
         lastError: "",
         connectedAt: new Date().toISOString(),
       });
-      await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 });
+      await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
       stopHeartbeat();
       heartbeatTimer = setInterval(() => {
-        if (socket === ws && ws.readyState === WebSocket.OPEN) {
-          ws.send(JSON.stringify({ type: "ping", ts: Date.now() }));
+        if (socket !== ws) {
+          stopHeartbeat();
+          return;
         }
-      }, 20_000);
+        if (ws.readyState !== WebSocket.OPEN) {
+          disconnectBridge("Socket not open");
+          scheduleQuickReconnect();
+          return;
+        }
+        if (lastPongAt > 0 && Date.now() - lastPongAt > PONG_TIMEOUT_MS) {
+          disconnectBridge("Heartbeat pong timeout");
+          void updateRuntimeState({ connected: false, connecting: false, connectedAt: null });
+          scheduleQuickReconnect();
+          return;
+        }
+        try {
+          ws.send(JSON.stringify({ type: "ping", ts: Date.now() }));
+          // Touch lightweight Chrome API so MV3 service worker idle timer resets reliably
+          chrome.runtime.getPlatformInfo?.(() => {});
+        } catch {
+          disconnectBridge("Heartbeat send failed");
+          scheduleQuickReconnect();
+        }
+      }, HEARTBEAT_INTERVAL_MS);
       return;
     }
 
     if (msg.type === "auth_error") {
+      clearReconnectTimer();
+      await chrome.alarms.clear(RECONNECT_ALARM).catch(() => {});
       await updateRuntimeState({
         connected: false,
         connecting: false,
@@ -1275,20 +1379,34 @@ async function connectBridge({ silent = false } = {}) {
     if (socket === ws) {
       socket = null;
       stopHeartbeat();
-      const cur = await getRuntimeState();
+      clearConnectTimeout();
+      lastPongAt = 0;
+      const [latestSettings, cur] = await Promise.all([getSettings(), getRuntimeState()]);
+      const isAuthFailure = ev.code === 4003;
       await updateRuntimeState({
         connected: false,
         connecting: false,
         connectedAt: null,
         lastError:
           cur.lastError ||
-          (ev.code === 4003 ? "Pairing Token verification failed" : silent ? "" : ev.reason || ""),
+          (isAuthFailure ? "Pairing Token verification failed" : silent ? "" : ev.reason || ""),
       });
+      if (
+        !isAuthFailure &&
+        !cur.killSwitchActive &&
+        !cur.manuallyDisconnected &&
+        latestSettings.autoConnect &&
+        latestSettings.token
+      ) {
+        await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
+        scheduleQuickReconnect();
+      }
     }
   });
 
   ws.addEventListener("error", async () => {
     if (socket === ws) {
+      clearConnectTimeout();
       await updateRuntimeState({
         connected: false,
         connecting: false,
@@ -1308,14 +1426,15 @@ async function triggerKillSwitch() {
   for (const [, waiter] of pendingApprovals) {
     await waiter.resolve(false);
   }
+  clearReconnectTimer();
   disconnectBridge("Kill Switch activated");
   await clearHudOnActiveTabs();
   await chrome.alarms.clear(RECONNECT_ALARM);
-  await saveSettings({ autoConnect: false });
   await updateRuntimeState({
     connected: false,
     connecting: false,
     killSwitchActive: true,
+    manuallyDisconnected: true,
     pendingApproval: null,
     lastError: "Kill Switch active: local bridge disconnected and all AI actions blocked.",
   });
@@ -1327,30 +1446,35 @@ async function triggerKillSwitch() {
 }
 
 // Synchronous top-level MV3 listeners
-chrome.runtime.onInstalled.addListener(async () => {
+chrome.runtime.onInstalled.addListener(async (details) => {
   await chrome.sidePanel.setPanelBehavior({ openPanelOnActionClick: true }).catch(() => {});
   const { settings } = await chrome.storage.local.get("settings");
   if (!settings) {
-    await chrome.storage.local.set({ settings: DEFAULT_SETTINGS });
+    await chrome.storage.local.set({ settings: { ...DEFAULT_SETTINGS, autoConnectMigratedV132: true } });
+  } else if (details?.reason === "update" && !settings.autoConnectMigratedV132) {
+    // One-time migration: recover users whose autoConnect was turned off by older default/Kill Switch behavior
+    await chrome.storage.local.set({
+      settings: { ...DEFAULT_SETTINGS, ...settings, autoConnect: true, autoConnectMigratedV132: true },
+    });
   }
   const merged = await getSettings();
   await syncIdleCleanupAlarm(merged.idleCloseMinutes);
   await chrome.alarms.create(AUDIT_PRUNE_ALARM, { periodInMinutes: 30 }).catch(() => {});
   await pruneStoredAuditLogs().catch(() => {});
-  if (merged.autoConnect && merged.token) {
-    await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
-    await connectBridge({ silent: true }).catch(() => {});
-  }
+  await ensureBridgeConnectedIfEnabled().catch(() => {});
 });
 
 chrome.runtime.onStartup.addListener(async () => {
   await chrome.alarms.create(AUDIT_PRUNE_ALARM, { periodInMinutes: 30 }).catch(() => {});
   await pruneStoredAuditLogs().catch(() => {});
-  const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
+  const settings = await getSettings();
   await syncIdleCleanupAlarm(settings.idleCloseMinutes);
-  if (!state.killSwitchActive && !state.manuallyDisconnected && settings.autoConnect && settings.token) {
-    await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
-    await connectBridge({ silent: true }).catch(() => {});
+  await ensureBridgeConnectedIfEnabled().catch(() => {});
+});
+
+chrome.windows?.onFocusChanged?.addListener((windowId) => {
+  if (windowId !== chrome.windows.WINDOW_ID_NONE) {
+    void ensureBridgeConnectedIfEnabled().catch(() => {});
   }
 });
 
@@ -1388,15 +1512,12 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
     return;
   }
   if (alarm.name !== RECONNECT_ALARM) return;
-  const [settings, state] = await Promise.all([getSettings(), getRuntimeState()]);
-  if (state.killSwitchActive || state.manuallyDisconnected || !settings.autoConnect || !settings.token) return;
-  if (!socket || socket.readyState === WebSocket.CLOSED) {
-    await connectBridge({ silent: true }).catch(() => {});
-  }
+  await ensureBridgeConnectedIfEnabled().catch(() => {});
 });
 
 chrome.runtime.onConnect.addListener((port) => {
   if (port.name === "sidepanel-keepalive") {
+    void ensureBridgeConnectedIfEnabled().catch(() => {});
     port.onDisconnect.addListener(() => {});
   }
 });
@@ -1410,6 +1531,15 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           getRuntimeState(),
           getAiTabStats(),
         ]);
+        if (
+          !runtimeState.connected &&
+          !runtimeState.killSwitchActive &&
+          !runtimeState.manuallyDisconnected &&
+          settings.autoConnect &&
+          settings.token
+        ) {
+          void ensureBridgeConnectedIfEnabled().catch(() => {});
+        }
         const auditLogs = await pruneStoredAuditLogs(settings.auditRetentionHours);
         sendResponse({
           ok: true,
@@ -1434,9 +1564,10 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
           await syncIdleCleanupAlarm(next.idleCloseMinutes);
         }
         if (message.payload?.autoConnect === false) {
+          clearReconnectTimer();
           await chrome.alarms.clear(RECONNECT_ALARM);
         } else if (message.payload?.autoConnect === true && next.token) {
-          await chrome.alarms.create(RECONNECT_ALARM, { periodInMinutes: 0.5 }).catch(() => {});
+          await ensureBridgeConnectedIfEnabled().catch(() => {});
         }
         if (message.payload?.auditRetentionHours !== undefined) {
           await pruneStoredAuditLogs(next.auditRetentionHours);
@@ -1456,6 +1587,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         if (message.payload) {
           await saveSettings(message.payload);
         }
+        reconnectAttempt = 0;
         await updateRuntimeState({ killSwitchActive: false, manuallyDisconnected: false });
         const res = await connectBridge({ silent: false });
         sendResponse(res);
@@ -1463,6 +1595,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       }
 
       if (message?.type === "DISCONNECT") {
+        clearReconnectTimer();
         await chrome.alarms.clear(RECONNECT_ALARM);
         disconnectBridge("Disconnected by user");
         await clearHudOnActiveTabs();
@@ -1483,7 +1616,7 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
       }
 
       if (message?.type === "RELEASE_KILL_SWITCH") {
-        await updateRuntimeState({ killSwitchActive: false, lastError: "" });
+        await updateRuntimeState({ killSwitchActive: false, manuallyDisconnected: true, lastError: "" });
         sendResponse({ ok: true });
         return;
       }
@@ -1511,3 +1644,6 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
   })();
   return true;
 });
+
+// Auto-heal local MCP bridge whenever Chrome wakes the MV3 Service Worker
+void ensureBridgeConnectedIfEnabled().catch(() => {});

@@ -19,7 +19,7 @@ import { TOOL_DEFINITIONS, validateToolCall } from "./tools-schema.mjs";
 import { ExtensionBridge } from "./ws-bridge.mjs";
 
 const SERVER_NAME = "antigravity-chrome";
-const SERVER_VERSION = "1.3.1";
+const SERVER_VERSION = "1.3.2";
 const SUPPORTED_PROTOCOL_VERSION = "2025-03-26";
 
 function logErr(msg) {
