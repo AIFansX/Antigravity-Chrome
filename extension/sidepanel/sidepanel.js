@@ -3,8 +3,21 @@
  * Pure event-driven bilingual UI (zh / en), zero inline scripts, strict CSP compliant.
  */
 
-const keepalivePort = chrome.runtime.connect({ name: "sidepanel-keepalive" });
-keepalivePort.onDisconnect.addListener(() => {});
+let uiPort = null;
+function connectUiPort() {
+  try {
+    uiPort = chrome.runtime.connect({ name: "sidepanel-keepalive" });
+    uiPort.onDisconnect.addListener(() => {
+      uiPort = null;
+      setTimeout(() => {
+        connectUiPort();
+        void hydrateInitialState();
+      }, 1000);
+    });
+  } catch {
+    uiPort = null;
+  }
+}
 
 const I18N = {
   zh: {
@@ -457,7 +470,21 @@ function renderAuditLogs(logs = []) {
   }
 }
 
-function renderState(payload) {
+let hydratedFromGetState = false;
+let tokenHydrated = false;
+let tokenDirty = false;
+let connectInFlight = false;
+let lastStateRevision = 0;
+
+function renderState(payload, { isHydration = false } = {}) {
+  if (!payload || typeof payload !== "object") return;
+  if (!isHydration && typeof payload.revision === "number" && payload.revision < lastStateRevision) {
+    return;
+  }
+  if (typeof payload.revision === "number" && payload.revision > lastStateRevision) {
+    lastStateRevision = payload.revision;
+  }
+
   latestStatePayload = payload;
   const { settings, runtimeState, auditLogs, extensionId } = payload;
 
@@ -472,16 +499,19 @@ function renderState(payload) {
     els.chkAutoconnect.checked = settings.autoConnect !== false;
   }
 
-  if (!initializedForm && settings) {
+  // Hydrate credentials strictly from GET_STATE so an early STATE_UPDATE never drops the token
+  if (isHydration && settings && !tokenHydrated && !tokenDirty && typeof settings.token === "string") {
+    tokenHydrated = true;
+    els.inputToken.value = settings.token;
+  }
+
+  if (!initializedForm && settings && (isHydration || hydratedFromGetState)) {
     initializedForm = true;
     if (settings.uiLang === "zh" || settings.uiLang === "en") {
       activeLang = settings.uiLang;
     }
     applyLanguage();
     els.inputPort.value = String(settings.port || 18765);
-    if (typeof settings.token === "string") {
-      els.inputToken.value = settings.token;
-    }
     els.chkAutoconnect.checked = settings.autoConnect !== false;
     els.selectMode.value = settings.permissionMode || "full";
     updateModeDescription();
@@ -543,6 +573,7 @@ function renderState(payload) {
     els.btnShowQs.classList.toggle("hidden", !dismissedQuickstart);
   } else {
     els.btnConnect.classList.remove("hidden");
+    els.btnConnect.disabled = Boolean(rs.killSwitchActive || !hydratedFromGetState || connectInFlight);
     els.btnDisconnect.classList.add("hidden");
     els.quickstartCard.classList.add("hidden");
     els.btnShowQs.classList.add("hidden");
@@ -665,22 +696,35 @@ els.btnShowQs.addEventListener("click", async () => {
   await sendBg({ type: "SAVE_SETTINGS", payload: { dismissedQuickstart: false } });
 });
 
+els.inputToken.addEventListener("input", () => {
+  tokenDirty = true;
+});
+
 els.btnConnect.addEventListener("click", async () => {
+  if (connectInFlight) return;
+  connectInFlight = true;
+  els.btnConnect.disabled = true;
   showError("");
-  const port = Number(els.inputPort.value) || 18765;
-  const token = els.inputToken.value.trim();
-  const autoConnect = els.chkAutoconnect.checked;
-  const res = await sendBg({
-    type: "CONNECT",
-    payload: { port, token, autoConnect },
-  });
-  if (!res?.ok && res?.error) {
-    showError(res.error);
+  try {
+    const port = Number(els.inputPort.value) || 18765;
+    const token = els.inputToken.value.trim();
+    const autoConnect = els.chkAutoconnect.checked;
+    const res = await sendBg({
+      type: "CONNECT",
+      payload: { port, token, autoConnect },
+    });
+    if (!res?.ok && res?.error) {
+      showError(res.error);
+    }
+  } finally {
+    connectInFlight = false;
+    if (latestStatePayload) renderState(latestStatePayload);
   }
 });
 
 els.btnDisconnect.addEventListener("click", async () => {
-  await sendBg({ type: "DISCONNECT" });
+  const res = await sendBg({ type: "DISCONNECT" });
+  if (!res?.ok && res?.error) showError(res.error);
 });
 
 els.chkAutoconnect.addEventListener("change", async () => {
@@ -691,11 +735,13 @@ els.chkAutoconnect.addEventListener("change", async () => {
 });
 
 els.btnKill.addEventListener("click", async () => {
-  await sendBg({ type: "KILL_SWITCH" });
+  const res = await sendBg({ type: "KILL_SWITCH" });
+  if (!res?.ok && res?.error) showError(res.error);
 });
 
 els.btnReleaseKill.addEventListener("click", async () => {
-  await sendBg({ type: "RELEASE_KILL_SWITCH" });
+  const res = await sendBg({ type: "RELEASE_KILL_SWITCH" });
+  if (!res?.ok && res?.error) showError(res.error);
 });
 
 els.btnApprove.addEventListener("click", async () => {
@@ -753,8 +799,17 @@ chrome.runtime.onMessage.addListener((message) => {
   }
 });
 
-applyLanguage();
-const initial = await sendBg({ type: "GET_STATE" });
-if (initial?.ok) {
-  renderState(initial);
+async function hydrateInitialState() {
+  try {
+    const initial = await sendBg({ type: "GET_STATE" });
+    if (initial?.ok) {
+      hydratedFromGetState = true;
+      renderState(initial, { isHydration: true });
+    }
+  } catch {}
 }
+
+els.btnConnect.disabled = true;
+applyLanguage();
+connectUiPort();
+await hydrateInitialState();

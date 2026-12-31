@@ -19,7 +19,7 @@ import { TOOL_DEFINITIONS, validateToolCall } from "./tools-schema.mjs";
 import { ExtensionBridge } from "./ws-bridge.mjs";
 
 const SERVER_NAME = "antigravity-chrome";
-const SERVER_VERSION = "1.3.2";
+const SERVER_VERSION = "1.3.3";
 const SUPPORTED_PROTOCOL_VERSION = "2025-03-26";
 
 function logErr(msg) {
@@ -125,7 +125,7 @@ export function createMcpMessageHandler({ bridge, protocolVersion = SUPPORTED_PR
         if (toolName === "browser_status") {
           const bridgeStatus = bridge.getStatus();
           if (!bridgeStatus.connected) {
-            const payload = { ...bridgeStatus, extension: null };
+            const payload = { ...bridgeStatus, applicationResponsive: false, extension: null };
             return {
               jsonrpc: "2.0",
               id,
@@ -134,15 +134,33 @@ export function createMcpMessageHandler({ bridge, protocolVersion = SUPPORTED_PR
               },
             };
           }
-          const extStatus = await bridge.callExtension("browser_status", {});
-          const payload = { ...bridgeStatus, extension: extStatus };
-          return {
-            jsonrpc: "2.0",
-            id,
-            result: {
-              content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
-            },
-          };
+          try {
+            const extStatus = await bridge.callExtension("browser_status", {}, { timeoutMs: 3_000, waitForConnectMs: 0 });
+            const latestBridgeStatus = bridge.getStatus();
+            const payload = { ...latestBridgeStatus, applicationResponsive: true, extension: extStatus };
+            return {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+              },
+            };
+          } catch (statusErr) {
+            const latestBridgeStatus = bridge.getStatus();
+            const payload = {
+              ...latestBridgeStatus,
+              applicationResponsive: false,
+              extension: null,
+              statusError: statusErr instanceof Error ? statusErr.message : String(statusErr),
+            };
+            return {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                content: [{ type: "text", text: JSON.stringify(payload, null, 2) }],
+              },
+            };
+          }
         }
 
         const timeoutMs =
